@@ -1,19 +1,34 @@
-// initDAGGraph renders an interactive Sugiyama-layered DAG visualization
-// into the element identified by containerId. The DAG data (nodes + edges)
-// is read from a JSON script element identified by
-// dataScriptId.
+// initDAGGraph renders an interactive Sugiyama-layered DAG visualization into
+// the element identified by containerId. The DAG data (nodes + edges) is read
+// from a JSON script element identified by dataScriptId.
+//
+// options is optional and may set:
+//   direction: "TB" (top-to-bottom, default) or "LR" (left-to-right)
+//   edgeLabels: true to draw Edge.Label text on the edge (default: tooltip only)
+//   label: accessible name for the graph
 //
 // The function is idempotent: calling it multiple times on the same container
 // is a no-op (it checks for an existing <svg> child).
-function initDAGGraph(containerId, dataScriptId) {
+function initDAGGraph(containerId, dataScriptId, options) {
+  var options = options || {};
+  var horizontal = options.direction === "LR";
+
   var container = document.getElementById(containerId);
-  if (!container) return;
-  if (container.querySelector("svg")) return;
+  if (!container || container.querySelector("svg")) return;
 
   var dataEl = document.getElementById(dataScriptId);
   if (!dataEl) return;
 
-  var data = JSON.parse(dataEl.textContent);
+  var data;
+  try {
+    data = JSON.parse(dataEl.textContent);
+  } catch (err) {
+    container.innerHTML +=
+      '<div class="panel-empty"><div class="empty-text">Invalid DAG data</div>' +
+      '<div class="empty-hint">The embedded graph data could not be parsed</div></div>';
+    return;
+  }
+
   var nodes = data.nodes || [];
   var edges = data.edges || [];
 
@@ -25,7 +40,8 @@ function initDAGGraph(containerId, dataScriptId) {
     return;
   }
 
-  // Build ID → index map and internal arrays
+  // Build ID → index map and internal arrays. A duplicated ID binds to its last
+  // occurrence.
   var idMap = {};
   nodes.forEach(function (n, i) {
     idMap[n.id] = i;
@@ -35,23 +51,36 @@ function initDAGGraph(containerId, dataScriptId) {
     padX = 50,
     padY = 50,
     gapX = 24,
-    gapY = 56,
-    charW = 7.2;
+    gapAcross = 48,
+    narrowCharW = 7.2,
+    wideCharW = 11,
+    widePattern =
+      /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6\u{1F300}-\u{1FAFF}\u{20000}-\u{3FFFD}]/u;
+
+  // labelWidth estimates the rendered width of a label by counting code points,
+  // so surrogate pairs (emoji) count once and East Asian wide glyphs count
+  // double. UTF-16 length over-estimates emoji and under-estimates CJK.
+  function labelWidth(label) {
+    var width = 0;
+    for (var ch of label) width += widePattern.test(ch) ? wideCharW : narrowCharW;
+    return Math.max(width + 20, 80);
+  }
 
   var renderNodes = nodes.map(function (n) {
     var label = n.label || n.id;
-    var w = Math.max(label.length * charW + 20, 80);
     return {
       id: n.id,
       label: label,
       color: n.color || "var(--accent)",
       tooltip: n.tooltip || n.id,
       error: !!n.error,
-      w: w,
+      w: labelWidth(label),
       h: nodeH,
     };
   });
 
+  // Edges with an unknown endpoint are dropped; duplicate From/To pairs are
+  // deduplicated.
   var intEdges = [];
   var edgeSet = {};
   edges.forEach(function (e) {
@@ -59,13 +88,13 @@ function initDAGGraph(containerId, dataScriptId) {
       t = idMap[e.to];
     if (s === undefined || t === undefined) return;
     var ek = s + "->" + t;
-    if (!edgeSet[ek]) {
-      edgeSet[ek] = true;
-      intEdges.push({ source: s, target: t, label: e.label || "" });
-    }
+    if (edgeSet[ek]) return;
+    edgeSet[ek] = true;
+    intEdges.push({ source: s, target: t, label: e.label || "" });
   });
 
-  // Phase 1: Rank assignment (longest path from roots via Kahn's algorithm)
+  // Phase 1: Rank assignment (longest path from roots via Kahn's algorithm).
+  // Nodes on a cycle are never visited and stay at rank 0.
   var inDeg = new Array(renderNodes.length).fill(0);
   var adj = new Array(renderNodes.length).fill(null).map(function () {
     return [];
@@ -108,14 +137,85 @@ function initDAGGraph(containerId, dataScriptId) {
     maxRank = Math.max(maxRank, rank[i]);
   });
 
+  // Lanes are the vertices the layout works on: one per real node, plus one
+  // small dummy per layer that an edge skips. Dummies give a long edge a
+  // routing point in every layer it crosses, so it bends around the nodes in
+  // between instead of passing through them.
+  var laneReal = [];
+  var laneRank = [];
+  var laneAlong = [];
+  renderNodes.forEach(function (_, i) {
+    laneReal.push(i);
+    laneRank.push(rank[i]);
+    laneAlong.push(renderNodes[i].w);
+  });
+
+  var laneEdges = [];
+  var chains = [];
+  intEdges.forEach(function (e) {
+    var lanes = [e.source];
+    var prev = e.source;
+    for (var r = rank[e.source] + 1; r < rank[e.target]; r++) {
+      var dummy = laneReal.length;
+      laneReal.push(-1);
+      laneRank.push(r);
+      laneAlong.push(8);
+      laneEdges.push({ source: prev, target: dummy });
+      lanes.push(dummy);
+      prev = dummy;
+    }
+    laneEdges.push({ source: prev, target: e.target });
+    lanes.push(e.target);
+    chains.push({ source: e.source, target: e.target, label: e.label, lanes: lanes });
+  });
+
   var layers = new Array(maxRank + 1).fill(null).map(function () {
     return [];
   });
-  renderNodes.forEach(function (_, i) {
-    layers[rank[i]].push(i);
+  laneRank.forEach(function (r, i) {
+    layers[r].push(i);
   });
 
-  // Phase 2: Barycenter ordering (4-pass forward+backward to reduce crossings)
+  var laneAdj = laneReal.map(function () {
+    return [];
+  });
+  var laneRadj = laneReal.map(function () {
+    return [];
+  });
+  laneEdges.forEach(function (e) {
+    laneAdj[e.source].push(e.target);
+    laneRadj[e.target].push(e.source);
+  });
+
+  function countCrossings() {
+    var crossings = 0;
+    for (var r = 0; r < layers.length - 1; r++) {
+      var position = {};
+      layers[r + 1].forEach(function (v, j) {
+        position[v] = j;
+      });
+      var downs = [];
+      layers[r].forEach(function (v, j) {
+        laneAdj[v].forEach(function (u) {
+          if (laneRank[u] === r + 1) downs.push([j, position[u]]);
+        });
+      });
+      for (var a = 0; a < downs.length; a++) {
+        for (var b = a + 1; b < downs.length; b++) {
+          if (downs[a][1] > downs[b][1]) crossings++;
+        }
+      }
+    }
+    return crossings;
+  }
+
+  // Phase 2: Barycenter ordering (4-pass forward+backward). The ordering with
+  // the fewest edge crossings is kept: barycenter passes do not converge
+  // monotonically.
+  var bestLayers = layers.map(function (layer) {
+    return layer.slice();
+  });
+  var bestCrossings = countCrossings();
   for (var pass = 0; pass < 4; pass++) {
     var forward = pass % 2 === 0;
     for (
@@ -125,13 +225,13 @@ function initDAGGraph(containerId, dataScriptId) {
     ) {
       var layer = layers[r];
       var adjLayer = layers[forward ? r - 1 : r + 1];
-      if (!adjLayer) continue;
+      if (!adjLayer || !layer.length) continue;
       var posMap = {};
       adjLayer.forEach(function (u, j) {
         posMap[u] = j;
       });
       var bary = layer.map(function (v) {
-        var neighbors = forward ? radj[v] : adj[v];
+        var neighbors = forward ? laneRadj[v] : laneAdj[v];
         if (!neighbors.length) return layer.indexOf(v);
         var positions = neighbors.map(function (n) {
           return posMap[n] !== undefined ? posMap[n] : 0;
@@ -152,78 +252,114 @@ function initDAGGraph(containerId, dataScriptId) {
         return layer[i];
       });
     }
+    var crossings = countCrossings();
+    if (crossings < bestCrossings) {
+      bestCrossings = crossings;
+      bestLayers = layers.map(function (l) {
+        return l.slice();
+      });
+    }
   }
+  layers = bestLayers;
 
-  // Phase 3: Centered positions, then median-alignment to straighten edges
-  var pos = new Array(renderNodes.length).fill(0);
+  // Phase 3: Centered positions, then median-alignment sweeps to straighten
+  // edges. Sweeps alternate direction so neither end of the graph is favoured.
+  // A lane point lives in "layer space": u runs along a layer, v across layers.
+  var pos = new Array(laneReal.length).fill(0);
   layers.forEach(function (layer) {
     var totalW =
       layer.reduce(function (s, v) {
-        return s + renderNodes[v].w;
+        return s + laneAlong[v];
       }, 0) +
       (layer.length - 1) * gapX;
     var x = -totalW / 2;
     layer.forEach(function (v) {
-      pos[v] = x + renderNodes[v].w / 2;
-      x += renderNodes[v].w + gapX;
+      pos[v] = x + laneAlong[v] / 2;
+      x += laneAlong[v] + gapX;
     });
   });
-  for (var r = 1; r < layers.length; r++) {
-    layers[r].forEach(function (v) {
-      var preds = radj[v];
-      if (preds.length === 0) return;
-      var sorted = preds
-        .map(function (p) {
-          return pos[p];
-        })
-        .sort(function (a, b) {
-          return a - b;
-        });
-      var mid = sorted[Math.floor(sorted.length / 2)];
-      var ci = layers[r].indexOf(v);
-      var minL =
-        ci > 0 ? pos[layers[r][ci - 1]] + renderNodes[layers[r][ci - 1]].w / 2 + gapX : -Infinity;
-      var maxR =
-        ci < layers[r].length - 1
-          ? pos[layers[r][ci + 1]] - renderNodes[layers[r][ci + 1]].w / 2 - gapX
-          : Infinity;
-      pos[v] = Math.max(minL, Math.min(maxR, mid));
-    });
+  for (var sweep = 0; sweep < 3; sweep++) {
+    var downward = sweep % 2 === 0;
+    for (
+      var rr = downward ? 1 : layers.length - 2;
+      downward ? rr < layers.length : rr >= 0;
+      downward ? rr++ : rr--
+    ) {
+      layers[rr].forEach(function (v, ci) {
+        var neighbors = downward ? laneRadj[v] : laneAdj[v];
+        if (neighbors.length === 0) return;
+        var sorted = neighbors
+          .map(function (p) {
+            return pos[p];
+          })
+          .sort(function (a, b) {
+            return a - b;
+          });
+        var mid = sorted[Math.floor(sorted.length / 2)];
+        var minL = ci > 0 ? pos[layers[rr][ci - 1]] + laneAlong[layers[rr][ci - 1]] / 2 + gapX : -Infinity;
+        var maxR =
+          ci < layers[rr].length - 1
+            ? pos[layers[rr][ci + 1]] - laneAlong[layers[rr][ci + 1]] / 2 - gapX
+            : Infinity;
+        pos[v] = Math.max(minL, Math.min(maxR, mid));
+      });
+    }
   }
 
-  // Compute SVG bounds
-  var maxW = 0;
-  layers.forEach(function (layer) {
-    if (!layer.length) return;
-    var left = Math.min.apply(
-      null,
-      layer.map(function (v) {
-        return pos[v] - renderNodes[v].w / 2;
-      }),
-    );
-    var right = Math.max.apply(
-      null,
-      layer.map(function (v) {
-        return pos[v] + renderNodes[v].w / 2;
-      }),
-    );
-    if (right - left > maxW) maxW = right - left;
+  // Map layer space to SVG space. In an LR layout the layers stack sideways but
+  // the node box keeps its width (text stays horizontal), so along/across swap.
+  function across(i) {
+    if (laneReal[i] === -1) return 8;
+    return horizontal ? renderNodes[laneReal[i]].w : nodeH;
+  }
+  var maxAcross = 0;
+  laneReal.forEach(function (_, i) {
+    maxAcross = Math.max(maxAcross, across(i));
   });
-  var totalH = (maxRank + 1) * (nodeH + gapY) - gapY;
-  var svgW = maxW + padX * 2;
-  var svgH = totalH + padY * 2;
+  var pitch = maxAcross + gapAcross;
+  var totalV = maxRank * pitch + maxAcross;
+
+  var uMin = Infinity,
+    uMax = -Infinity;
+  laneReal.forEach(function (_, i) {
+    uMin = Math.min(uMin, pos[i] - laneAlong[i] / 2);
+    uMax = Math.max(uMax, pos[i] + laneAlong[i] / 2);
+  });
+  var uCenter = (uMin + uMax) / 2;
+  var boxW = (horizontal ? totalV : uMax - uMin) + padX * 2;
+  var boxH = (horizontal ? uMax - uMin : totalV) + padY * 2;
+  var boxX = -boxW / 2,
+    boxY = -boxH / 2;
+
+  // toX/toY place a lane point in SVG space; dv offsets it along the across
+  // axis (positive = towards the next layer), in layer-space units.
+  function laneV(i, dv) {
+    return laneRank[i] * pitch + maxAcross / 2 + dv;
+  }
+  function toX(i, dv) {
+    return horizontal ? boxX + padX + laneV(i, dv) : pos[i] - uCenter;
+  }
+  function toY(i, dv) {
+    return horizontal ? pos[i] - uCenter : -padY + laneV(i, dv);
+  }
 
   // Build SVG
   var ns = "http://www.w3.org/2000/svg";
   var svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", -svgW / 2 + " " + -padY + " " + svgW + " " + svgH);
+  svg.setAttribute("viewBox", boxX + " " + boxY + " " + boxW + " " + boxH);
+  svg.setAttribute("role", "group");
+  svg.setAttribute("aria-label", options.label || "DAG graph");
   svg.style.height = "100%";
 
-  // Arrow markers
+  // Arrow markers are scoped to the container: SVG ids are document-global,
+  // so two graphs on one page would otherwise share (or hide) each other's.
+  var markerBase = containerId + "-dag-";
+  var markerRef = "url(#" + markerBase + "arrow)";
+  var markerHLRef = "url(#" + markerBase + "arrow-hl)";
   var defs = document.createElementNS(ns, "defs");
   [
-    { id: "arrow", fill: "var(--border-active)" },
-    { id: "arrow-hl", fill: "var(--accent)" },
+    { id: markerBase + "arrow", fill: "var(--border-active)" },
+    { id: markerBase + "arrow-hl", fill: "var(--accent)" },
   ].forEach(function (m) {
     var marker = document.createElementNS(ns, "marker");
     marker.setAttribute("id", m.id);
@@ -241,58 +377,77 @@ function initDAGGraph(containerId, dataScriptId) {
   });
   svg.appendChild(defs);
 
-  // Layer depth labels
+  // Layer depth labels (decorative).
   layers.forEach(function (layer, r) {
     if (!layer.length) return;
     var label = document.createElementNS(ns, "text");
     label.classList.add("graph-layer-label");
-    label.setAttribute("x", -svgW / 2 + 6);
-    label.setAttribute("y", r * (nodeH + gapY) + nodeH / 2 + 4);
+    label.setAttribute("aria-hidden", "true");
+    label.setAttribute("x", boxX + 6);
+    label.setAttribute("y", horizontal ? -padY + r * pitch + 16 : -padY + r * pitch + nodeH / 2 + 4);
     label.textContent = "L" + r;
     svg.appendChild(label);
   });
 
-  // Edges as cubic bezier curves
+  // Each edge is a cubic bezier chain through its routing points (source,
+  // dummies, target).
+  function routePath(points) {
+    var d = "M " + points[0][0] + " " + points[0][1];
+    for (var i = 1; i < points.length; i++) {
+      var from = points[i - 1],
+        to = points[i];
+      var dv = (to[1] - from[1]) * 0.4;
+      d +=
+        " C " +
+        from[0] +
+        " " +
+        (from[1] + dv) +
+        ", " +
+        to[0] +
+        " " +
+        (to[1] - dv) +
+        ", " +
+        to[0] +
+        " " +
+        to[1];
+    }
+    return d;
+  }
+
   var edgeEls = [];
-  intEdges.forEach(function (e) {
-    var sx = pos[e.source],
-      sy = rank[e.source] * (nodeH + gapY) + nodeH;
-    var tx = pos[e.target],
-      ty = rank[e.target] * (nodeH + gapY);
+  chains.forEach(function (chain) {
+    // Exit below the source, enter above the target, pass through each dummy.
+    var last = chain.lanes.length - 1;
+    var points = chain.lanes.map(function (lane, i) {
+      var dv = i === 0 ? across(lane) / 2 : i === last ? -across(lane) / 2 : 0;
+      return [toX(lane, dv), toY(lane, dv)];
+    });
     var g = document.createElementNS(ns, "g");
     g.classList.add("graph-edge");
-    g.dataset.source = e.source;
-    g.dataset.target = e.target;
+    g.dataset.source = chain.source;
+    g.dataset.target = chain.target;
     var p = document.createElementNS(ns, "path");
-    p.setAttribute(
-      "d",
-      "M " +
-        sx +
-        " " +
-        sy +
-        " C " +
-        sx +
-        " " +
-        (sy + gapY * 0.4) +
-        ", " +
-        tx +
-        " " +
-        (ty - gapY * 0.4) +
-        ", " +
-        tx +
-        " " +
-        ty,
-    );
-    p.setAttribute("marker-end", "url(#arrow)");
+    p.setAttribute("d", routePath(points));
+    p.setAttribute("marker-end", markerRef);
     g.appendChild(p);
 
-    // Labelled edges expose their relationship text as a native SVG tooltip,
-    // so hovering the edge shows it without adding layout clutter.
-    if (e.label) {
-      g.dataset.label = e.label;
-      var edgeTitle = document.createElementNS(ns, "title");
-      edgeTitle.textContent = e.label;
-      g.appendChild(edgeTitle);
+    if (chain.label) {
+      g.dataset.label = chain.label;
+      var title = document.createElementNS(ns, "title");
+      title.textContent = chain.label;
+      g.appendChild(title);
+      if (options.edgeLabels) {
+        var a = points[Math.floor((points.length - 1) / 2)],
+          b = points[Math.floor((points.length - 1) / 2) + 1];
+        var text = document.createElementNS(ns, "text");
+        text.classList.add("graph-edge-label");
+        text.setAttribute("aria-hidden", "true");
+        text.setAttribute("x", (a[0] + b[0]) / 2);
+        text.setAttribute("y", (a[1] + b[1]) / 2);
+        text.setAttribute("text-anchor", "middle");
+        text.textContent = chain.label;
+        g.appendChild(text);
+      }
     }
 
     svg.appendChild(g);
@@ -302,23 +457,27 @@ function initDAGGraph(containerId, dataScriptId) {
   // Nodes with left color accent bar
   var nodeEls = {};
   renderNodes.forEach(function (n, i) {
-    var cx = pos[i],
-      cy = rank[i] * (nodeH + gapY);
+    var cx = toX(i, 0),
+      cy = toY(i, 0);
     var g = document.createElementNS(ns, "g");
-    g.setAttribute("transform", "translate(" + (cx - n.w / 2) + "," + cy + ")");
+    g.setAttribute("transform", "translate(" + (cx - n.w / 2) + "," + (cy - nodeH / 2) + ")");
     g.classList.add("graph-node");
     g.dataset.id = i;
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", n.tooltip);
+    g.setAttribute("aria-pressed", "false");
 
     var rect = document.createElementNS(ns, "rect");
     rect.setAttribute("width", n.w);
-    rect.setAttribute("height", n.h);
+    rect.setAttribute("height", nodeH);
     rect.setAttribute("fill", "var(--surface)");
     rect.setAttribute("stroke", n.color);
     g.appendChild(rect);
 
     var accent = document.createElementNS(ns, "rect");
     accent.setAttribute("width", 4);
-    accent.setAttribute("height", n.h);
+    accent.setAttribute("height", nodeH);
     accent.setAttribute("fill", n.color);
     g.appendChild(accent);
 
@@ -335,15 +494,11 @@ function initDAGGraph(containerId, dataScriptId) {
 
     var text = document.createElementNS(ns, "text");
     text.setAttribute("x", n.w / 2 + 2);
-    text.setAttribute("y", n.h / 2);
+    text.setAttribute("y", nodeH / 2);
     text.setAttribute("text-anchor", "middle");
     text.setAttribute("dominant-baseline", "central");
     text.textContent = n.label;
     g.appendChild(text);
-
-    var title = document.createElementNS(ns, "title");
-    title.textContent = n.tooltip;
-    g.appendChild(title);
 
     svg.appendChild(g);
     nodeEls[i] = g;
@@ -352,7 +507,7 @@ function initDAGGraph(containerId, dataScriptId) {
   container.appendChild(svg);
 
   // Pan & Zoom
-  var vb = { x: -svgW / 2, y: -padY, w: svgW, h: svgH };
+  var vb = { x: boxX, y: boxY, w: boxW, h: boxH };
   function applyVB() {
     svg.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h);
   }
@@ -377,20 +532,25 @@ function initDAGGraph(containerId, dataScriptId) {
     { passive: false },
   );
 
+  // Mouse panning uses pointer capture on the SVG, so no listener outlives it.
   var drag = null;
-  svg.addEventListener("mousedown", function (e) {
+  svg.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
     if (e.target.closest(".graph-node")) return;
     drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y };
+    svg.setPointerCapture(e.pointerId);
   });
-  window.addEventListener("mousemove", function (e) {
+  svg.addEventListener("pointermove", function (e) {
     if (!drag) return;
     var rect = svg.getBoundingClientRect();
     vb.x = drag.vx - ((e.clientX - drag.x) / rect.width) * vb.w;
     vb.y = drag.vy - ((e.clientY - drag.y) / rect.height) * vb.h;
     applyVB();
   });
-  window.addEventListener("mouseup", function () {
-    drag = null;
+  ["pointerup", "pointercancel"].forEach(function (type) {
+    svg.addEventListener(type, function () {
+      drag = null;
+    });
   });
 
   // Touch support: 1-finger pan, 2-finger pinch-zoom
@@ -458,56 +618,85 @@ function initDAGGraph(containerId, dataScriptId) {
     });
   if (graphFit)
     graphFit.addEventListener("click", function () {
-      vb = { x: -svgW / 2, y: -padY, w: svgW, h: svgH };
+      vb = { x: boxX, y: boxY, w: boxW, h: boxH };
       applyVB();
     });
 
-  // Click-to-highlight connected subgraph
+  // Click-to-highlight: the selected node plus everything upstream and
+  // downstream of it stays lit; unrelated nodes and edges are dimmed.
   var selected = null;
+  function reach(start, next) {
+    var seen = {};
+    var stack = [start];
+    seen[start] = true;
+    while (stack.length) {
+      var current = stack.pop();
+      next[current].forEach(function (neighbor) {
+        if (seen[neighbor]) return;
+        seen[neighbor] = true;
+        stack.push(neighbor);
+      });
+    }
+    return seen;
+  }
   function clearHL() {
     Object.keys(nodeEls).forEach(function (id) {
       nodeEls[id].classList.remove("highlighted", "dimmed");
+      nodeEls[id].setAttribute("aria-pressed", "false");
     });
     edgeEls.forEach(function (g) {
       g.classList.remove("highlighted", "dimmed");
-      g.querySelector("path").setAttribute("marker-end", "url(#arrow)");
+      g.querySelector("path").setAttribute("marker-end", markerRef);
     });
     selected = null;
   }
+  function select(nid) {
+    var downstream = reach(nid, adj);
+    var upstream = reach(nid, radj);
+    Object.keys(nodeEls).forEach(function (oid) {
+      var k = parseInt(oid);
+      var og = nodeEls[oid];
+      var connected = !!downstream[k] || !!upstream[k];
+      og.classList.toggle("dimmed", !connected);
+      og.classList.toggle("highlighted", k === nid);
+      og.setAttribute("aria-pressed", k === nid ? "true" : "false");
+    });
+    edgeEls.forEach(function (eg) {
+      var s = parseInt(eg.dataset.source),
+        t = parseInt(eg.dataset.target);
+      // The conjunctions yield undefined (not false) for unconnected endpoints.
+      var isHL = !!((downstream[s] && downstream[t]) || (upstream[s] && upstream[t]));
+      eg.classList.toggle("dimmed", !isHL);
+      eg.classList.toggle("highlighted", isHL);
+      eg.querySelector("path").setAttribute("marker-end", isHL ? markerHLRef : markerRef);
+    });
+    selected = nid;
+  }
   Object.keys(nodeEls).forEach(function (id) {
     var g = nodeEls[id];
+    function toggle() {
+      var nid = parseInt(id);
+      if (selected === nid) clearHL();
+      else select(nid);
+    }
     g.addEventListener("click", function (e) {
       e.stopPropagation();
-      var nid = parseInt(id);
-      if (selected === nid) {
-        clearHL();
-        return;
+      toggle();
+    });
+    // Enter fires on keydown and Space on keyup, matching native <button>.
+    g.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        toggle();
+      } else if (e.key === " ") {
+        e.preventDefault();
       }
-      selected = nid;
-      var connected = {};
-      connected[nid] = true;
-      intEdges.forEach(function (e) {
-        if (e.source === nid || e.target === nid) {
-          connected[e.source] = true;
-          connected[e.target] = true;
-        }
-      });
-      Object.keys(nodeEls).forEach(function (oid) {
-        var og = nodeEls[oid];
-        og.classList.toggle("dimmed", !connected[parseInt(oid)]);
-        og.classList.toggle("highlighted", parseInt(oid) === nid);
-      });
-      edgeEls.forEach(function (eg) {
-        var s = parseInt(eg.dataset.source),
-          t = parseInt(eg.dataset.target);
-        var isHL = s === nid || t === nid;
-        eg.classList.toggle("dimmed", !isHL);
-        eg.classList.toggle("highlighted", isHL);
-        eg.querySelector("path").setAttribute(
-          "marker-end",
-          isHL ? "url(#arrow-hl)" : "url(#arrow)",
-        );
-      });
+    });
+    g.addEventListener("keyup", function (e) {
+      if (e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
     });
   });
   svg.addEventListener("click", function (e) {
