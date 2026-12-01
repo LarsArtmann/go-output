@@ -296,7 +296,8 @@ function initDAGGraph(containerId, dataScriptId, options) {
             return a - b;
           });
         var mid = sorted[Math.floor(sorted.length / 2)];
-        var minL = ci > 0 ? pos[layers[rr][ci - 1]] + laneAlong[layers[rr][ci - 1]] / 2 + gapX : -Infinity;
+        var minL =
+          ci > 0 ? pos[layers[rr][ci - 1]] + laneAlong[layers[rr][ci - 1]] / 2 + gapX : -Infinity;
         var maxR =
           ci < layers[rr].length - 1
             ? pos[layers[rr][ci + 1]] - laneAlong[layers[rr][ci + 1]] / 2 - gapX
@@ -384,7 +385,10 @@ function initDAGGraph(containerId, dataScriptId, options) {
     label.classList.add("graph-layer-label");
     label.setAttribute("aria-hidden", "true");
     label.setAttribute("x", boxX + 6);
-    label.setAttribute("y", horizontal ? -padY + r * pitch + 16 : -padY + r * pitch + nodeH / 2 + 4);
+    label.setAttribute(
+      "y",
+      horizontal ? -padY + r * pitch + 16 : -padY + r * pitch + nodeH / 2 + 4,
+    );
     label.textContent = "L" + r;
     svg.appendChild(label);
   });

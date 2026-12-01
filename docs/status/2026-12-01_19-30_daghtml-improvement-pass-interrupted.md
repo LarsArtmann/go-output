@@ -22,42 +22,42 @@ is finished. No commit was made by hand.
 
 All in `daghtml/graph.js` (uncommitted) and `daghtml/jstest/graph.test.mjs` (new, untracked).
 
-| Item | Evidence |
-| --- | --- |
-| Arrow-marker IDs scoped to the container (`<id>-dag-arrow`), fixing the multi-graph / hidden-tab collision | `marker ids are scoped to their container` |
-| Long edges routed through one dummy vertex per skipped layer, so they bend around intermediate nodes instead of through them | `long edges are routed...`, `a long edge bends around...` (samples the bezier against the middle node's box) |
-| Crossing count kept across barycenter passes; the best of the four orderings wins | `barycenter ordering removes an avoidable crossing` |
-| Label width estimated per code point with East Asian wide glyphs counted double | `label width counts code points...` |
-| Mouse panning moved to pointer capture on the SVG; the two `window` listeners are gone | `mouse panning moves the viewBox and stays on the SVG` |
-| Keyboard access: nodes are `tabindex=0 role=button` with `aria-pressed`, Enter on keydown, Space on keyup; SVG has `role=group` + `aria-label`; layer and edge-label text are `aria-hidden` | `nodes are keyboard operable buttons`, `decorative text is hidden...` |
-| Highlight is transitive (all upstream and downstream of the selected node) | `highlight keeps the whole upstream...` |
-| Left-to-right layout (`options.direction = "LR"`) | `left-to-right layout advances along x` |
-| Optional visible edge labels (`options.edgeLabels`), tooltip retained | `edge labels are drawn only on request` |
-| Malformed JSON shows an error panel instead of throwing | `malformed data shows...` |
-| Bug found by the new tests and fixed: an unconnected edge gave `isHL === undefined`, which `classList.toggle` reads as "flip", so dimmed edges also got `highlighted` | covered by the highlight test |
-| Behavioural JS test harness (Node `node:test` + minimal DOM stub), 15 tests | `node --test` 15/15 |
+| Item                                                                                                                                                                                        | Evidence                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Arrow-marker IDs scoped to the container (`<id>-dag-arrow`), fixing the multi-graph / hidden-tab collision                                                                                  | `marker ids are scoped to their container`                                                                   |
+| Long edges routed through one dummy vertex per skipped layer, so they bend around intermediate nodes instead of through them                                                                | `long edges are routed...`, `a long edge bends around...` (samples the bezier against the middle node's box) |
+| Crossing count kept across barycenter passes; the best of the four orderings wins                                                                                                           | `barycenter ordering removes an avoidable crossing`                                                          |
+| Label width estimated per code point with East Asian wide glyphs counted double                                                                                                             | `label width counts code points...`                                                                          |
+| Mouse panning moved to pointer capture on the SVG; the two `window` listeners are gone                                                                                                      | `mouse panning moves the viewBox and stays on the SVG`                                                       |
+| Keyboard access: nodes are `tabindex=0 role=button` with `aria-pressed`, Enter on keydown, Space on keyup; SVG has `role=group` + `aria-label`; layer and edge-label text are `aria-hidden` | `nodes are keyboard operable buttons`, `decorative text is hidden...`                                        |
+| Highlight is transitive (all upstream and downstream of the selected node)                                                                                                                  | `highlight keeps the whole upstream...`                                                                      |
+| Left-to-right layout (`options.direction = "LR"`)                                                                                                                                           | `left-to-right layout advances along x`                                                                      |
+| Optional visible edge labels (`options.edgeLabels`), tooltip retained                                                                                                                       | `edge labels are drawn only on request`                                                                      |
+| Malformed JSON shows an error panel instead of throwing                                                                                                                                     | `malformed data shows...`                                                                                    |
+| Bug found by the new tests and fixed: an unconnected edge gave `isHL === undefined`, which `classList.toggle` reads as "flip", so dimmed edges also got `highlighted`                       | covered by the highlight test                                                                                |
+| Behavioural JS test harness (Node `node:test` + minimal DOM stub), 15 tests                                                                                                                 | `node --test` 15/15                                                                                          |
 
 ## b) PARTIALLY DONE
 
-| Item | State |
-| --- | --- |
-| Golden files | Will need regeneration after the Go changes below; currently failing |
-| Two misleading test names (`TestRender_DuplicateEdgesDeduplicated`, `TestRender_DropUnknownEdges`) | Identified, not renamed |
-| Accessibility | Node-level done. No keyboard pan/zoom, no spatial arrow-key navigation between nodes, no live region announcing the selection |
+| Item                                                                                               | State                                                                                                                         |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Golden files                                                                                       | Will need regeneration after the Go changes below; currently failing                                                          |
+| Two misleading test names (`TestRender_DuplicateEdgesDeduplicated`, `TestRender_DropUnknownEdges`) | Identified, not renamed                                                                                                       |
+| Accessibility                                                                                      | Node-level done. No keyboard pan/zoom, no spatial arrow-key navigation between nodes, no live region announcing the selection |
 
 ## c) NOT STARTED (all Go-side)
 
-| Item | Planned shape |
-| --- | --- |
-| `WithDirection`, `WithEdgeLabels`, `WithLabel` options | Pass an options JSON object as third argument to `initDAGGraph`; the JS already reads it |
-| `DAG.Validate() []Issue` | Report duplicate node IDs and edges with unknown endpoints instead of silently dropping them in JS |
-| Option validation | Typed error for `WithHeight <= 0`, empty or equal `ContainerID`/`DataID` |
-| `Write` streaming | Execute the template into `w` instead of rendering to a string first |
-| Light theme | `@media (prefers-color-scheme: light)` variable block in `graph.css`; `color-scheme` meta |
-| Legend | `WithLegend([]LegendEntry)`, swatches as SVG rects so `Color` never enters a CSS context |
-| Go test that shells out to Node | `TestGraphJS` via `exec.Command("node", "--test", "jstest/graph.test.mjs")`, skip when Node is absent; without it the harness never runs in CI |
-| CSS for new classes | `.graph-edge-label`, `.graph-node:focus-visible` styles do not exist yet |
-| Doc updates | `doc.go`, `AGENTS.md` daghtml pattern entry, `FEATURES.md`, `CHANGELOG.md` |
+| Item                                                   | Planned shape                                                                                                                                  |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WithDirection`, `WithEdgeLabels`, `WithLabel` options | Pass an options JSON object as third argument to `initDAGGraph`; the JS already reads it                                                       |
+| `DAG.Validate() []Issue`                               | Report duplicate node IDs and edges with unknown endpoints instead of silently dropping them in JS                                             |
+| Option validation                                      | Typed error for `WithHeight <= 0`, empty or equal `ContainerID`/`DataID`                                                                       |
+| `Write` streaming                                      | Execute the template into `w` instead of rendering to a string first                                                                           |
+| Light theme                                            | `@media (prefers-color-scheme: light)` variable block in `graph.css`; `color-scheme` meta                                                      |
+| Legend                                                 | `WithLegend([]LegendEntry)`, swatches as SVG rects so `Color` never enters a CSS context                                                       |
+| Go test that shells out to Node                        | `TestGraphJS` via `exec.Command("node", "--test", "jstest/graph.test.mjs")`, skip when Node is absent; without it the harness never runs in CI |
+| CSS for new classes                                    | `.graph-edge-label`, `.graph-node:focus-visible` styles do not exist yet                                                                       |
+| Doc updates                                            | `doc.go`, `AGENTS.md` daghtml pattern entry, `FEATURES.md`, `CHANGELOG.md`                                                                     |
 
 ## d) TOTALLY FUCKED UP
 
@@ -136,28 +136,28 @@ All in `daghtml/graph.js` (uncommitted) and `daghtml/jstest/graph.test.mjs` (new
 28. Clip long labels with an ellipsis and keep the full text in the tooltip.
 29. Node search / filter box for graphs over ~50 nodes.
 30. Export current view box state so a host can deep-link to a zoomed region.
-29. Empty-state panel: accept a custom hint via an option.
 31. Empty-state panel: accept a custom hint via an option.
-32. `GraphHTML` docs: spell out the host's CSP needs (`script-src 'unsafe-inline'`
+32. Empty-state panel: accept a custom hint via an option.
+33. `GraphHTML` docs: spell out the host's CSP needs (`script-src 'unsafe-inline'`
     or a nonce path).
-33. Nonce-based CSP variant so full pages can drop `'unsafe-inline'`.
-34. Print stylesheet (the fixed-height container clips on paper).
-35. High-contrast theme check for `--border-active` arrows on `--bg-elevated`.
-36. Pinch-zoom centring bug: two-finger zoom scales around the view-box centre,
+34. Nonce-based CSP variant so full pages can drop `'unsafe-inline'`.
+35. Print stylesheet (the fixed-height container clips on paper).
+36. High-contrast theme check for `--border-active` arrows on `--bg-elevated`.
+37. Pinch-zoom centring bug: two-finger zoom scales around the view-box centre,
     not the gesture midpoint.
-37. `touchend` does not re-arm single-finger pan when one finger lifts.
-38. Document the layout constants and what each tunes.
-39. Bench the layout on a 1,000-node graph (`countCrossings` is O(E^2) per layer).
-40. Make barycenter pass count adaptive to graph size.
-41. Website page for daghtml with a live demo.
-42. Wire daghtml into `nom`/`tui` as the ROADMAP "Live daghtml view".
-43. Release checklist: confirm Node is present on CI runners, else the harness
+38. `touchend` does not re-arm single-finger pan when one finger lifts.
+39. Document the layout constants and what each tunes.
+40. Bench the layout on a 1,000-node graph (`countCrossings` is O(E^2) per layer).
+41. Make barycenter pass count adaptive to graph size.
+42. Website page for daghtml with a live demo.
+43. Wire daghtml into `nom`/`tui` as the ROADMAP "Live daghtml view".
+44. Release checklist: confirm Node is present on CI runners, else the harness
     silently skips.
-44. ROADMAP entry for a daglib/ELK-quality layout if graphs keep growing.
-45. Remove the duplicated `reach` logic once nom's DAG reader is shared.
-46. Add an `examples/daghtml` runnable example.
-47. Check `website/` for a stale description of daghtml.
-48. Delete the `/tmp/graph.test.bak` scratch copies (outside the repo).
+45. ROADMAP entry for a daglib/ELK-quality layout if graphs keep growing.
+46. Remove the duplicated `reach` logic once nom's DAG reader is shared.
+47. Add an `examples/daghtml` runnable example.
+48. Check `website/` for a stale description of daghtml.
+49. Delete the `/tmp/graph.test.bak` scratch copies (outside the repo).
 
 (Items 30 and 31 are duplicates; the list was not pruned. 48 entries stand.)
 
