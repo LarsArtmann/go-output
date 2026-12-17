@@ -16,6 +16,13 @@ type RenderOptions struct {
 
 	// ColorMode controls terminal color output. Defaults to ColorModeAuto.
 	ColorMode ColorMode
+
+	// Alignments controls per-column text alignment for renderers that
+	// support it (table, markdown). Entry i applies to column i; entries
+	// beyond the column count are ignored, columns beyond the slice keep
+	// the renderer's default (left). nil leaves output byte-identical to
+	// the pre-Alignments behavior.
+	Alignments []Alignment
 }
 
 // TableMarshaler renders Table in a specific format to a writer.
