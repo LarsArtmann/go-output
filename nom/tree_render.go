@@ -142,7 +142,7 @@ func (dt *DependencyTree) elideCompletedUnderPressure(
 	return active, collapsedCompleted
 }
 
-func (dt *DependencyTree) walkSubtree( //nolint:cyclop,gocyclo // DFS traversal with phase collapse — inherently branchy
+func (dt *DependencyTree) walkSubtree(
 	node *ActivityNode,
 	prefix string,
 	isLastSibling bool,
@@ -175,35 +175,11 @@ func (dt *DependencyTree) walkSubtree( //nolint:cyclop,gocyclo // DFS traversal 
 
 	*visible = append(*visible, entry)
 
-	// Phase-aware collapse: if this is a phase node and ALL direct children
-	// are in terminal state (completed/failed), collapse the subtree to a
-	// single summary line. This turns "Code Formatting" with 6 green
-	// checkmarks into "◈ Code Formatting  6/6 · 4.1s".
+	// Phase-aware collapse (full and height-pressure partial): both variants
+	// stamp summary counts on the just-appended entry and stop descending.
 	snap := lookupSnapshot(snapshots, node.ID)
-	if snap.IsPhase() && dt.collapseCompletedPhases && len(node.Children) > 0 {
-		if pc, ok := computePhaseCounts(snapshots, node.Children); ok {
-			(*visible)[len(*visible)-1].PhaseCounts = &pc
-			return
-		}
-	}
-
-	// Partial phase collapse under height pressure: when a phase has
-	// running/pending children but the remaining viewport can't fit them all,
-	// show a summary line with progress counts instead of expanding every
-	// child. This prevents one large fan-out phase (e.g. golangci-lint with
-	// 30 modules) from monopolizing the viewport, keeping other concurrent
-	// work visible. Independent of collapseCompletedPhases — driven purely
-	// by viewport pressure.
-	if snap.IsPhase() && len(node.Children) >= minChildrenForPartialCollapse {
-		remaining := maxHeight - len(*visible)
-
-		nonTerminal := countNonTerminalChildren(snapshots, node.Children)
-		if nonTerminal > remaining {
-			pc := computePartialPhaseCounts(snapshots, node.Children)
-			(*visible)[len(*visible)-1].PhaseCounts = &pc
-
-			return
-		}
+	if dt.collapsePhaseEntry(node, snap, visible, snapshots, maxHeight) {
+		return
 	}
 
 	children := dt.childPriority(node, snapshots, criticalPath)
@@ -213,15 +189,7 @@ func (dt *DependencyTree) walkSubtree( //nolint:cyclop,gocyclo // DFS traversal 
 
 	children, collapsedDone := dt.elideCompletedUnderPressure(children, snapshots, maxHeight, len(*visible))
 
-	var childIndent string
-
-	if isRoot {
-		childIndent = ""
-	} else if isLastSibling {
-		childIndent = prefix + "    "
-	} else {
-		childIndent = prefix + "│   "
-	}
+	childIndent := childIndentFor(prefix, isRoot, isLastSibling)
 
 	for i, child := range children {
 		if len(*visible) >= maxHeight {
@@ -244,6 +212,66 @@ func (dt *DependencyTree) walkSubtree( //nolint:cyclop,gocyclo // DFS traversal 
 	// "⋯ N completed" marker so the collapsed work is visible, not silently gone.
 	if collapsedDone > 0 && len(*visible) < maxHeight {
 		appendCollapseMarker(visible, childIndent, collapsedDone, len(children) == 0)
+	}
+}
+
+// collapsePhaseEntry stamps a phase summary line onto the entry just appended
+// for node and reports whether the walk should stop descending. Two variants:
+//
+//   - Full collapse: a phase whose children are ALL terminal collapses to one
+//     summary line ("◈ Code Formatting  6/6 · 4.1s") when collapseCompletedPhases
+//     is on.
+//   - Partial collapse under height pressure: a phase with running/pending
+//     children whose remaining viewport can't fit them all shows progress
+//     counts instead of expanding every child, so one large fan-out phase
+//     (e.g. golangci-lint with 30 modules) cannot monopolize the viewport.
+//     Driven purely by viewport pressure, independent of collapseCompletedPhases.
+func (dt *DependencyTree) collapsePhaseEntry(
+	node *ActivityNode,
+	snap ActivitySnapshot,
+	visible *[]VisibleEntry,
+	snapshots map[ActivityID]ActivitySnapshot,
+	maxHeight int,
+) bool {
+	if !snap.IsPhase() || len(node.Children) == 0 {
+		return false
+	}
+
+	if dt.collapseCompletedPhases {
+		if pc, ok := computePhaseCounts(snapshots, node.Children); ok {
+			(*visible)[len(*visible)-1].PhaseCounts = &pc
+
+			return true
+		}
+	}
+
+	if len(node.Children) < minChildrenForPartialCollapse {
+		return false
+	}
+
+	remaining := maxHeight - len(*visible)
+	nonTerminal := countNonTerminalChildren(snapshots, node.Children)
+	if nonTerminal > remaining {
+		pc := computePartialPhaseCounts(snapshots, node.Children)
+		(*visible)[len(*visible)-1].PhaseCounts = &pc
+
+		return true
+	}
+
+	return false
+}
+
+// childIndentFor computes the prefix handed down to children: the root's
+// children start at column zero, a last sibling's children inherit a blank
+// gutter, any other sibling's children inherit a vertical-rail gutter.
+func childIndentFor(prefix string, isRoot, isLastSibling bool) string {
+	switch {
+	case isRoot:
+		return ""
+	case isLastSibling:
+		return prefix + "    "
+	default:
+		return prefix + "│   "
 	}
 }
 
