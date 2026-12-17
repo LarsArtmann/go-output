@@ -2,7 +2,7 @@
   "name": "go-output-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Website and documentation for go-output \u2014 write your data once, render it anywhere",
+  "description": "Website and documentation for go-output — write your data once, render it anywhere",
   "keywords": [
     "astro",
     "cli",
