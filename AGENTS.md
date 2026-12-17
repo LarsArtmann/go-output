@@ -83,9 +83,11 @@ An `uptime.yml` cron (every 30 min) monitors all 16 `*.lars.software` sites and 
 ### Releasing
 
 ```bash
-scripts/tag-release.sh vX.Y.Z   # Create root + 16 submodule annotated tags (does NOT push)
-scripts/pre-tag-check.sh vX.Y.Z # Build + test + race + lint + govulncheck + art-dupl + golden-freshness + tag-parity
+scripts/tag-release.sh vX.Y.Z   # Create root + 16 submodule annotated tags (does NOT push; --push exists but is owner-gated)
+scripts/pre-tag-check.sh vX.Y.Z # Build + test + coverage-floor + benchmarks + race + lint + govulncheck + art-dupl + golden-freshness + tag-parity; refuses while CI is red
 ```
+
+The pre-tag gates (verified green end-to-end 2026-12-17, ~20 min): coverage floor at 80% per module, a benchmark leg, tests under `-timeout 120s`, and a VERSION block that queries `gh run list` and refuses to tag while the latest CI run is red. Never push tags without explicit owner action — the release cut pending is `v0.39.0` (TODO_LIST row 7, owner ruling: releases stay on the v0. prefix).
 
 See `docs/RELEASE_CHECKLIST.md` for the full 8-step release sequence and `docs/RELEASE_FAILURE_MODES.md` for every way a tag push has silently failed to produce a Release (including the >3-tags push rule and the runner git-identity bug) plus the recovery commands. The `release.yml` workflow creates the GitHub Release first and only then auto-creates missing submodule tags when a root `v*` tag is pushed — but always publish the root tag **alone** and use `scripts/tag-release.sh` as the primary path.
 
