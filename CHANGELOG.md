@@ -8,7 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
-- Nothing yet.
+- **JSONL unknown-data rendering (#40)** — `output.RenderUnknown` now serves
+  `jsonl` alongside `json`/`yaml`/`toml`: a typed slice renders as one JSON
+  object per line, any other value as a single line, with deterministic map
+  keys and no indentation. Registered by the `serialization` module's
+  `init()`, same activation model as its three siblings.
+- Nothing else yet.
 
 ### Fixed
 

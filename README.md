@@ -248,9 +248,15 @@ Then import what you need. The `replace` directives in each module's `go.mod` re
 
 ## Supported Formats
 
+> **Activation model:** the root module ships the registries but registers no
+> format itself (its only zero-dependency rule). Every format becomes live
+> when you import the module that provides it — the module's `init()` calls
+> `output.Register*`. Import `serialization` and `json`/`yaml`/`toml`/`jsonl`
+> render; don't, and those formats report `UnsupportedFormatError`.
+
 | Format     | Table | Tree | Graph | Module        | Notes                                                   |
 | ---------- | :---: | :--: | :---: | ------------- | ------------------------------------------------------- |
-| `json`     |  ✅   |  ✅  |  ✅   | root          | Shape-agnostic serialization                            |
+| `json`     |  ✅   |  ✅  |  ✅   | serialization | Shape-agnostic serialization                            |
 | `yaml`     |  ✅   |  ✅  |  ✅   | serialization | Shape-agnostic serialization                            |
 | `toml`     |  ✅   |  ✅  |  ✅   | serialization | Shape-agnostic serialization                            |
 | `csv`      |  ✅   |      |       | delimited     | Streaming writer with auto-quoting                      |
