@@ -3,21 +3,27 @@
 #
 # This script eliminates the recurring "missing submodule tags" failure mode
 # by atomically creating all annotated tags on the same commit. It does NOT
-# push — the auto-git daemon or the release.yml workflow handles that.
+# push by default — pass --push to publish (explicit user action).
 #
-# Usage: scripts/tag-release.sh <version>
+# Usage: scripts/tag-release.sh <version> [--push]
 #   version   e.g. v0.38.0 (must start with 'v')
+#   --push    push the root tag ALONE first (fires release.yml, which then
+#             creates and pushes the 16 submodule tags itself), then push
+#             submodule tags in batches of ≤3 as a fallback — skipping tags
+#             that already exist on origin (a duplicate annotated tag is
+#             rejected by GitHub with exit 128).
 #
 # What it does (in order):
 #   1. Fetch tags + verify remote state (avoid clobbering existing tags)
 #   2. Verify working tree is clean
 #   3. Verify the version does not already exist locally or on origin
-#   4. Run pre-tag-check.sh (build + test + race all 19 modules)
+#   4. Run pre-tag-check.sh (build + test + race + coverage + bench all modules)
 #   5. Create 1 root + 16 submodule annotated tags on HEAD
 #   6. Verify tag family parity (17 tags, all annotated, all on same commit)
+#   7. With --push: root tag alone, then submodule batches ≤3
 #
 # What it does NOT do:
-#   - Push (safety: never push without explicit user action)
+#   - Push without --push (safety: never push without explicit user action)
 #   - Promote CHANGELOG (do that in a release-prepare commit first)
 #   - Create GitHub Releases (release.yml handles that)
 set -euo pipefail
@@ -50,9 +56,22 @@ TAGGED_SUBMODULES=(
 # ---------------------------------------------------------------------------
 # 0. Parse arguments
 # ---------------------------------------------------------------------------
-VERSION="${1:-}"
+VERSION=""
+PUSH=0
+for arg in "$@"; do
+	case "$arg" in
+	--push) PUSH=1 ;;
+	-*) fail "unknown option: $arg (supported: --push)" ;;
+	*)
+		if [ -n "$VERSION" ]; then
+			fail "unexpected extra argument: $arg"
+		fi
+		VERSION="$arg"
+		;;
+	esac
+done
 if [ -z "$VERSION" ]; then
-	fail "usage: scripts/tag-release.sh <version>  (e.g. v0.38.0)"
+	fail "usage: scripts/tag-release.sh <version> [--push]  (e.g. v0.38.0)"
 fi
 case "$VERSION" in
 v*) ;;
@@ -149,8 +168,74 @@ done
 pass "all $EXPECTED tags annotated, all on $COMMIT"
 
 # ---------------------------------------------------------------------------
-# Done
+# 7. Push (only with --push): root tag alone first, then submodule batches ≤3
 # ---------------------------------------------------------------------------
+# Order matters: GitHub creates NO tag events when a single push carries more
+# than three tags, so one bulk push of the family would silently skip
+# release.yml, the GitHub Release, and the website redeploy (v0.38.6 hit
+# exactly that). The root tag ALONE fires release.yml — the workflow then
+# creates and pushes the 16 submodule tags itself (and is idempotent about
+# it, checked against origin). The local batches below are the fallback for
+# the case where the workflow did not run; each tag is checked against
+# origin first because pushing a duplicate annotated tag object is rejected
+# with exit 128 (v0.38.0 hit that).
+if [ "$PUSH" = "1" ]; then
+	echo
+	info "pushing $VERSION root tag alone (fires release.yml)"
+	git push origin "refs/tags/$VERSION"
+	pass "root tag $VERSION pushed"
+
+	info "pushing submodule tags in batches of ≤3 (skipping tags already on origin)"
+	BATCH=()
+	push_batch() {
+		local count=${#BATCH[@]}
+		if [ "$count" -eq 0 ]; then
+			return 0
+		fi
+		git push origin "${BATCH[@]}"
+		pass "pushed batch: ${BATCH[*]}"
+		BATCH=()
+	}
+	for mod in "${TAGGED_SUBMODULES[@]}"; do
+		SUBTAG="${mod}/${VERSION}"
+		if git ls-remote --exit-code --tags origin "refs/tags/${SUBTAG}" >/dev/null 2>&1; then
+			info "skip ${SUBTAG} (already on origin — release.yml created it)"
+			continue
+		fi
+		BATCH+=("refs/tags/${SUBTAG}")
+		if [ "${#BATCH[@]}" -eq 3 ]; then
+			push_batch
+		fi
+	done
+	push_batch
+
+	if command -v gh >/dev/null 2>&1; then
+		info "waiting up to 30s for the release.yml run to start"
+		RUN_STARTED=0
+		for _ in 1 2 3 4 5 6; do
+			sleep 5
+			if gh run list --workflow release.yml --limit 3 --json status,headBranch \
+				| grep -q "$VERSION"; then
+				RUN_STARTED=1
+				break
+			fi
+		done
+		if [ "$RUN_STARTED" = "1" ]; then
+			pass "release.yml is running — watch: gh run watch (release.yml)"
+		else
+			echo -e "${YELLOW}WARN:${NC} release.yml has not started after 30s. Check:
+			 gh run list --workflow release.yml — if absent, the tag event did not
+			 fire; push the submodule batches manually (they were pushed above) and
+			 create the Release: gh release create $VERSION --generate-notes --latest"
+		fi
+	else
+		echo -e "${YELLOW}WARN:${NC} gh not found — verify manually:
+		 gh run list --workflow release.yml; confirm the GitHub Release and the
+		 website redeploy exist before considering $VERSION published."
+	fi
+else
+	echo
+	echo "Tags are LOCAL only. To publish, either re-run with --push:"
 echo
 echo -e "${GREEN}========================================================${NC}"
 echo -e "${GREEN}  $VERSION tag family created ($EXPECTED tags)${NC}"
