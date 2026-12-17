@@ -236,20 +236,14 @@ if [ "$PUSH" = "1" ]; then
 else
 	echo
 	echo "Tags are LOCAL only. To publish, either re-run with --push:"
-echo
-echo -e "${GREEN}========================================================${NC}"
-echo -e "${GREEN}  $VERSION tag family created ($EXPECTED tags)${NC}"
-echo -e "${GREEN}========================================================${NC}"
-echo
-echo "Tags are LOCAL only. To publish:"
-echo "  1. git push origin master"
-echo "  2. git push origin $VERSION"
-echo "     (the root tag ALONE — this is what fires release.yml, which then creates"
-echo "      and pushes the 16 submodule tags and the GitHub Release)"
-echo "  3. git push origin refs/tags/*$VERSION   # only if release.yml did not run"
-echo
-echo "Never push all $EXPECTED tags in one push: GitHub creates NO tag events when a"
-echo "single push contains more than three tags, so release.yml, the GitHub Release,"
-echo "and the website redeploy would silently never run (v0.38.6 hit this)."
-echo
-echo "Or let the auto-git daemon push them."
+	echo "  scripts/tag-release.sh $VERSION --push"
+	echo
+	echo "or push manually — the root tag ALONE first (this is what fires release.yml,"
+	echo "which then creates and pushes the 16 submodule tags and the GitHub Release):"
+	echo "  git push origin master"
+	echo "  git push origin $VERSION"
+	echo
+	echo "Never push all $EXPECTED tags in one push: GitHub creates NO tag events when a"
+	echo "single push contains more than three tags, so release.yml, the GitHub Release,"
+	echo "and the website redeploy would silently never run (v0.38.6 hit this)."
+fi
