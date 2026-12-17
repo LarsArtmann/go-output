@@ -42,11 +42,13 @@ func TestInvalidAlignmentError_Message(t *testing.T) {
 	err := &InvalidAlignmentError{Value: 9, Allowed: AllAlignments}
 
 	want := "invalid alignment: 9 (allowed: left, right, center)"
+
 	if err.Error() != want {
 		t.Errorf("Error() = %q, want %q", err.Error(), want)
 	}
 
 	minimal := &InvalidAlignmentError{Value: 9}
+
 	if minimal.Error() != "invalid alignment: 9" {
 		t.Errorf("minimal Error() = %q", minimal.Error())
 	}
