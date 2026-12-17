@@ -7,6 +7,10 @@
 #   and that the version tag does not already exist.
 set -euo pipefail
 export GOEXPERIMENT=jsonv2
+# Pin the exact toolchain CI ships (ci.yml/release.yml GOTOOLCHAIN) so the
+# gate tests what the release will run — the devshell's go_1_27 lags the
+# stdlib security patches (GO-2026-7038 fixed only in go1.27.5).
+export GOTOOLCHAIN=go1.27.5
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
