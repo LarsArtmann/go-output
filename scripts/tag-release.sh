@@ -78,7 +78,6 @@ v*) ;;
 *) fail "version must start with 'v' (got: $VERSION)" ;;
 esac
 
-VER_NUM="${VERSION#v}"
 
 info "tagging release $VERSION (root + ${#TAGGED_SUBMODULES[@]} submodules)"
 echo
