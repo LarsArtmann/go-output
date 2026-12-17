@@ -40,6 +40,35 @@ if [ -n "$VERSION" ]; then
 		fail "tag $VERSION already exists"
 	fi
 	pass "tag $VERSION does not exist yet"
+
+	# Refuse to cut a release while CI on this commit is red or still running
+	# (the v0.38.6 lesson: the gate ran local checks only while an unknowable-red
+	# CI check existed on the exact commit being tagged).
+	info "checking latest CI run on this commit"
+	if ! command -v gh >/dev/null 2>&1; then
+		fail "gh CLI not found — required to verify CI is green before tagging"
+	fi
+	CI_RUN=$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" --limit 1 \
+		--json status,conclusion 2>/dev/null) || CI_RUN=""
+	if [ -z "$CI_RUN" ]; then
+		fail "no CI run found for $(git rev-parse HEAD) — push the commit and let CI finish first"
+	fi
+	RUN_STATUS=$(echo "$CI_RUN" | sed -n 's/.*"status":"\([^"]*\)".*/\1/p')
+	RUN_CONCLUSION=$(echo "$CI_RUN" | sed -n 's/.*"conclusion":"\([^"]*\)".*/\1/p')
+	case "$RUN_STATUS" in
+	completed)
+		if [ "$RUN_CONCLUSION" != "success" ]; then
+			fail "latest CI run on this commit concluded '$RUN_CONCLUSION' — fix CI before tagging"
+		fi
+		pass "CI on this commit is green"
+		;;
+	in_progress | queued | pending)
+		fail "CI is still $RUN_STATUS on this commit — wait for it to finish before tagging"
+		;;
+	*)
+		fail "unexpected CI run status '$RUN_STATUS' — inspect with: gh run list --commit $(git rev-parse HEAD)"
+		;;
+	esac
 fi
 
 if [ ! -f go.work ]; then
@@ -76,15 +105,52 @@ pass "all modules build"
 # 2. Test every module
 # ---------------------------------------------------------------------------
 echo
-info "testing all modules (go test ./...)"
+info "testing all modules (go test ./... -timeout 120s -coverprofile=cover.out)"
 for mod in "${MODULES[@]}"; do
-	(cd "$mod" && GOWORK=off CGO_ENABLED=1 go test -count=1 ./...) ||
+	(cd "$mod" && GOWORK=off CGO_ENABLED=1 go test -count=1 -timeout 120s -coverprofile=cover.out ./...) ||
 		fail "tests failed in $mod"
 done
 pass "all modules pass tests"
 
 # ---------------------------------------------------------------------------
-# 3. Race tests on concurrency-sensitive modules
+# 3. Coverage thresholds (mirrors ci.yml "Check coverage thresholds")
+# ---------------------------------------------------------------------------
+echo
+info "checking coverage thresholds (min 80%, test-support modules exempt)"
+MIN_COVERAGE=80
+# Keep in sync with ci.yml: examples are self-contained docs, bdd is Ginkgo
+# infrastructure, testhelpers/graphtest holds shared fixtures — consumers'
+# tests exercise them, in-module go test cannot.
+NO_THRESHOLD=" examples bdd testhelpers/graphtest "
+COV_FAILED=""
+for mod in "${MODULES[@]}"; do
+	if [ -f "$mod/cover.out" ]; then
+		COV=$(cd "$mod" && go tool cover -func=cover.out | grep total | awk '{print $3}' | sed 's/%//')
+		echo "$mod: ${COV}% coverage"
+		if [[ "$NO_THRESHOLD" != *" $mod "* ]] && awk -v cov="$COV" -v min="$MIN_COVERAGE" 'BEGIN { exit (cov + 0 < min + 0) }'; then
+			COV_FAILED="$COV_FAILED $mod(${COV}%)"
+		fi
+		rm -f "$mod/cover.out"
+	fi
+done
+if [ -n "$COV_FAILED" ]; then
+	fail "coverage below ${MIN_COVERAGE}% in:$COV_FAILED"
+fi
+pass "coverage thresholds met"
+
+# ---------------------------------------------------------------------------
+# 4. Benchmarks (mirrors release.yml "Run benchmarks")
+# ---------------------------------------------------------------------------
+echo
+info "running benchmarks (go test -run=^$ -bench=. -benchmem)"
+for mod in "${MODULES[@]}"; do
+	(cd "$mod" && GOWORK=off go test -run=^$ -bench=. -benchmem ./...) ||
+		fail "benchmarks failed in $mod"
+done
+pass "benchmarks clean"
+
+# ---------------------------------------------------------------------------
+# 5. Race tests on concurrency-sensitive modules
 # ---------------------------------------------------------------------------
 echo
 info "race-testing: ${RACE_MODULES[*]}"
@@ -95,7 +161,7 @@ done
 pass "race tests clean"
 
 # ---------------------------------------------------------------------------
-# 4. Lint every module (golangci-lint)
+# 6. Lint every module (golangci-lint)
 # ---------------------------------------------------------------------------
 echo
 info "linting all modules (golangci-lint run ./...)"
@@ -108,7 +174,7 @@ done
 pass "lint clean"
 
 # ---------------------------------------------------------------------------
-# 5. Vulnerability scan (govulncheck)
+# 7. Vulnerability scan (govulncheck)
 # ---------------------------------------------------------------------------
 echo
 info "running govulncheck across all modules"
@@ -121,7 +187,7 @@ done
 pass "govulncheck clean"
 
 # ---------------------------------------------------------------------------
-# 6. Code duplication gate (art-dupl -t 4, production threshold per ADR 008)
+# 8. Code duplication gate (art-dupl -t 4, production threshold per ADR 008)
 # ---------------------------------------------------------------------------
 echo
 info "checking for harmful code duplication (art-dupl -t 4)"
@@ -143,7 +209,7 @@ fi
 pass "no harmful duplication (t=4 production gate)"
 
 # ---------------------------------------------------------------------------
-# 7. Golden-file freshness (renderers with golden tests)
+# 9. Golden-file freshness (renderers with golden tests)
 # ---------------------------------------------------------------------------
 echo
 info "checking golden-file freshness"
@@ -156,7 +222,7 @@ done
 pass "golden files match current output"
 
 # ---------------------------------------------------------------------------
-# 8. Tag-family parity check (verify the latest release has all 17 tags)
+# 10. Tag-family parity check (verify the latest release has all 17 tags)
 # ---------------------------------------------------------------------------
 # Submodules that get release tags (excludes test-only: examples, integration).
 # Keep in sync with scripts/tag-release.sh and .github/workflows/release.yml.
