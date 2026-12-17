@@ -23,7 +23,7 @@
 
 ### The Killer Feature Unlocked
 
-Once activities ARE `output.GraphNode`s, nom/ can export live build progress as **DOT, Mermaid, D2, or PlantUML diagrams** with zero new rendering code:
+Once activities ARE instances of `output.GraphNode`, nom/ can export live build progress as **DOT, Mermaid, D2, or PlantUML diagrams** with zero new rendering code:
 
 ```go
 dot := graph.NewDOTRenderer()
