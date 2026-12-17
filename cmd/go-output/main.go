@@ -27,8 +27,10 @@ func main() {
 func formats() []string {
 	names := output.AllFormats
 	out := make([]string, 0, len(names))
+
 	for _, f := range names {
 		out = append(out, string(f))
 	}
+
 	return out
 }
