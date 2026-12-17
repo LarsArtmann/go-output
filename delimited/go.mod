@@ -3,7 +3,7 @@ module github.com/larsartmann/go-output/delimited
 go 1.27
 
 require (
-	github.com/charmbracelet/x/exp/golden v0.0.0-20260705004817-2cc9a8fe1146
+	github.com/charmbracelet/x/exp/golden v0.1.0
 	github.com/larsartmann/go-output v0.38.7
 	github.com/larsartmann/go-output/testhelpers v0.38.7
 )
