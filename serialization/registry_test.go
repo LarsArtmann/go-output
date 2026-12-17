@@ -170,6 +170,64 @@ func TestRenderUnknown_TOML(t *testing.T) {
 	assertContains(t, out, "name", "toml output")
 }
 
+func TestRenderUnknown_JSONL(t *testing.T) {
+	t.Parallel()
+
+	t.Run("slice renders one line per element", func(t *testing.T) {
+		t.Parallel()
+
+		var buf bytes.Buffer
+
+		rows := []map[string]string{{"name": "Alice"}, {"name": "Bob"}}
+		err := output.RenderUnknown(rows, output.FormatJSONL, output.RenderOptions{Writer: &buf})
+		if err != nil {
+			t.Fatalf("RenderUnknown jsonl: %v", err)
+		}
+
+		out := buf.String()
+		lines := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+		if len(lines) != 2 {
+			t.Fatalf("want 2 lines, got %d:\n%s", len(lines), out)
+		}
+		if !strings.Contains(out, `"name":"Alice"`) || !strings.Contains(out, `"name":"Bob"`) {
+			t.Errorf("lines missing row content:\n%s", out)
+		}
+		if strings.Contains(out, "  ") {
+			t.Errorf("jsonl must not be indented:\n%s", out)
+		}
+	})
+
+	t.Run("non-slice renders a single line", func(t *testing.T) {
+		t.Parallel()
+
+		var buf bytes.Buffer
+
+		err := output.RenderUnknown(map[string]int{"a": 1}, output.FormatJSONL, output.RenderOptions{Writer: &buf})
+		if err != nil {
+			t.Fatalf("RenderUnknown jsonl: %v", err)
+		}
+
+		if want := "{\"a\":1}\n"; buf.String() != want {
+			t.Errorf("want %q, got %q", want, buf.String())
+		}
+	})
+
+	t.Run("empty slice renders no lines", func(t *testing.T) {
+		t.Parallel()
+
+		var buf bytes.Buffer
+
+		err := output.RenderUnknown([]map[string]string{}, output.FormatJSONL, output.RenderOptions{Writer: &buf})
+		if err != nil {
+			t.Fatalf("RenderUnknown jsonl: %v", err)
+		}
+
+		if buf.String() != "" {
+			t.Errorf("want empty output, got %q", buf.String())
+		}
+	})
+}
+
 func TestRenderUnknown_UnsupportedFormat(t *testing.T) {
 	t.Parallel()
 
