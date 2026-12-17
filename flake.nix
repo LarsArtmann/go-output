@@ -43,12 +43,14 @@
         # compiles in CI (the old placeholder never built anything), but
         # tests run via apps.test across all 19 modules, not in checkPhase.
         enableCheck = false;
-        # Pin root-only: the default ([] = nixpkgs auto-discovery) sweeps
-        # every directory with Go files — including sibling sub-modules like
-        # bdd/ that carry their own go.mod — and the build dies with
-        # "main module ... does not contain package .../bdd". A library has
-        # no cmd/ mains, so the empty bin/ is intended.
-        subPackages = [ "." ];
+        # Pin subPackages explicitly: the default ([] = nixpkgs auto-discovery)
+        # sweeps every directory with Go files — including sibling sub-modules
+        # like bdd/ that carry their own go.mod — and the build dies with
+        # "main module ... does not contain package .../bdd". The root module's
+        # one main package is the go-output self-identification CLI (cmd/);
+        # building just it keeps bin/ non-empty (go-standard's empty-bin guard)
+        # and the library packages compile-proven transitively.
+        subPackages = [ "cmd/go-output" ];
         # Old flake had no test check — keep the surface exactly additive
         # otherwise. (The generated overlay is a new, useful consumer
         # surface: exposes the built library package.)
