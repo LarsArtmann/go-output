@@ -22,7 +22,7 @@ func init() {
 }
 
 func renderStyledTable(w io.Writer, data *output.Table, opts output.RenderOptions) error {
-	t := FromTable(data, WithColorMode(opts.ColorMode))
+	t := FromTable(data, WithColorMode(opts.ColorMode), WithAlignments(opts.Alignments))
 
 	return output.WriteRenderedFrom(w, t.Render, "table", "render table")
 }
@@ -51,6 +51,13 @@ func WithColorMode(mode output.ColorMode) Option {
 	return func(t *Table) { t.colorMode = mode }
 }
 
+// WithAlignments sets per-column content alignment.
+// Entry i applies to column i; entries beyond the column count are ignored
+// and columns beyond the slice stay left-aligned (lipgloss's default).
+func WithAlignments(alignments []output.Alignment) Option {
+	return func(t *Table) { t.alignments = alignments }
+}
+
 // WithFooterStyle sets a custom style function for the footer row.
 // The provided function receives a base lipgloss.Style (with padding)
 // and returns the styled result. When set, this overrides the default
@@ -63,6 +70,7 @@ func WithFooterStyle(fn func(lipgloss.Style) lipgloss.Style) Option {
 type Table struct {
 	t              *table.Table
 	colorMode      output.ColorMode
+	alignments     []output.Alignment
 	rowCount       int
 	footerRowIndex int
 	footerStyleFn  func(lipgloss.Style) lipgloss.Style
@@ -151,15 +159,26 @@ func FromTable(data TableProvider, opts ...Option) *Table {
 	return t
 }
 
-// buildStyleFunc returns a StyleFunc that applies header, footer, and alternating row styles.
+// buildStyleFunc returns a StyleFunc that applies header, footer, alternating
+// row styles, and per-column alignment.
 // footerRow >= 0 enables bold footer styling on that row index; -1 means no footer.
 func (t *Table) buildStyleFunc(footerRow int) func(row, col int) lipgloss.Style {
 	useColor := t.colorMode.ShouldColor()
 	baseStyle := lipgloss.NewStyle().Padding(0, 1)
 
-	return func(row, _ int) lipgloss.Style {
+	return func(row, col int) lipgloss.Style {
+		style := baseStyle
+		if col >= 0 && col < len(t.alignments) {
+			switch t.alignments[col] {
+			case output.AlignRight:
+				style = style.Align(lipgloss.Right)
+			case output.AlignCenter:
+				style = style.Align(lipgloss.Center)
+			case output.AlignLeft:
+			}
+		}
+
 		if row == table.HeaderRow {
-			style := baseStyle
 			if useColor {
 				style = style.Foreground(lipgloss.Color("99")).Bold(true)
 			}
@@ -168,7 +187,6 @@ func (t *Table) buildStyleFunc(footerRow int) func(row, col int) lipgloss.Style 
 		}
 
 		if footerRow >= 0 && row == footerRow {
-			style := baseStyle
 			if useColor {
 				style = style.Bold(true)
 			}
@@ -181,7 +199,6 @@ func (t *Table) buildStyleFunc(footerRow int) func(row, col int) lipgloss.Style 
 		}
 
 		if row%2 == 0 {
-			style := baseStyle
 			if useColor {
 				style = style.Foreground(lipgloss.Color("245"))
 			}
@@ -189,7 +206,7 @@ func (t *Table) buildStyleFunc(footerRow int) func(row, col int) lipgloss.Style 
 			return style
 		}
 
-		return baseStyle
+		return style
 	}
 }
 
