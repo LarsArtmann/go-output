@@ -51,6 +51,10 @@ The current release flow is manual and error-prone (v0.36.0 and v0.37.0 both shi
 
 ### Architecture
 
+| Idea                                        | What                                                                                                                         | Why interesting                                                                                                              | Trigger to promote                                                                        |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| **daglib/ELK-quality layout engine**        | A first-class dag layout library (Sugiyama + crossing minimization + compaction) at ELK/dagre quality, extracted from `daghtml/`. | The current Sugiyama pass is quality-capped (O(E^2) crossings, fixed barycenter passes); better layout benefits every diagram surface. | Graph sizes/complexity keep growing past what the current layout renders cleanly (daghtml report §f.45). |
+
 #### ~~Renderer Interface: `Render() (string, error)` — Code Smell~~
 
 > **Resolved in v0.30.0.** The CQRS `WriteXxx(w io.Writer, model, opts...) error` (streaming, primary) and `RenderXxx(model, opts...) (string, error)` (convenience wrapper) pattern was implemented across all 16 formats. Registry dispatch now streams via CQRS functions. The original `Renderer` interface (`Render() (string, error)`) remains for backward compatibility but is no longer the primary API. See ADR 012.
@@ -61,7 +65,7 @@ The current release flow is manual and error-prone (v0.36.0 and v0.37.0 both shi
 
 | Non-goal                                | Why                                                                                                                                                                                |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Independently versioned sub-modules** | Pattern B (ADR 009) deliberately uses `v0.0.0` + `replace` for sibling deps. Only `testhelpers/` is independently consumable. This is not a limitation to fix — it's the design.   |
+| **Independently versioned sub-modules** | ~~Pattern B (ADR 009) deliberately uses `v0.0.0` + `replace` for sibling deps.~~ Superseded 2026-08-07 (`d16650b`): sub-modules now carry REAL released version pins + committed `replace`; every release cuts 17 annotated tags (`<module>/vX.Y.Z`). The non-goal is genuinely RETIRED — sub-modules ARE independently versioned today; the row remains only as historical context. |
 | **Non-Go language bindings**            | go-output is a Go library. The rendering patterns (Format/Shape enums, CQRS builders, registry dispatch) are Go-idiomatic. A port to another language would be a separate project. |
 | **GUI or native app output**            | The library targets CLI applications (terminal tables, ASCII trees, diagram source code). A TUI exists for progress visualization but is not a general-purpose GUI framework.      |
 | **Network protocol integration**        | All renderers write to `io.Writer`. Adding HTTP/gRPC/Kafka sinks would be a consumer's responsibility, not a library feature.                                                      |
