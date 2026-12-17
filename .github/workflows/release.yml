@@ -8,9 +8,16 @@ on:
 permissions:
   contents: write
 
+# Never cancel a release run: a cancelled run can leave half a tag family or
+# no Release at all (the suppression failure mode v0.37.0/v0.38.0 shipped
+# with). The group only serializes concurrent pushes of the same tag ref.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   GO_VERSION: "1.27"
-  GOTOOLCHAIN: go1.27.2
+  GOTOOLCHAIN: go1.27.5
   GOLANGCI_LINT_VERSION: v2.14.0
   GOEXPERIMENT: jsonv2
   # All 19 modules (root "." + 18 sub-modules) — keep in sync with scripts/pre-tag-check.sh
