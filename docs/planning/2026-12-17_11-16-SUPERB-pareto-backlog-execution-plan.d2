@@ -1,0 +1,31 @@
+direction: right
+Red Gates: {
+  shape: cylinder
+  G1: daghtml goldens RED at HEAD
+  G2: flake package build broken
+}
+Unblock: {
+  T1: regenerate goldens
+  T2: diagnose subPackages
+  T3: fix nix build
+}
+G1 -> T1
+G2 -> T2 -> T3
+T1 -> Gates Green
+T3 -> Gates Green
+Gates Green -> Release Chain
+Release Chain: {
+  R1: bench in pre-tag-check
+  R2: coverage step
+  R3: tag-release --push
+  R4: cut v1.0.0 (owner)
+  R5: verify Release + 16 tags + redeploy
+}
+R1 -> R4
+R2 -> R4
+R3 -> R4
+R4 -> R5
+Gates Green -> Library Fixes
+Library Fixes: "#31 README -> #41 separator -> #40 JSONL -> #36 root formats -> #39 alignments -> #35 nonce" {shape: page}
+Gates Green -> Website: "pnpm deps -> dependabot -> a11y -> lighthouse -> demo video" {shape: page}
+Gates Green -> Docs: "docs-gates -> living docs -> suppressions -> CI policy" {shape: page}

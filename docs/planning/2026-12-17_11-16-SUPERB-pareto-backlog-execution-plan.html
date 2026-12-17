@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>go-output Backlog Execution Plan - 66 Tasks, 4 Pareto Tiers (2026-12-17)</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS DARK — Dashboard template
+         Design language: form follows function. Primary colors on graphite.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        /* --- Primitive palette (Bauhaus Dark) --- */
+        --color-graphite: #0e0e10;
+        --color-graphite-2: #18181d;
+        --color-graphite-3: #16161a;
+        --color-bone: #f4f4f0;
+        --color-red: #ff6b6b;
+        --color-blue: #6eb5ff;
+        --color-yellow: #f4d35e;
+        --color-amber: #ffb347;
+        --color-hairline: rgba(244, 244, 240, 0.12);
+        --color-hairline-strong: rgba(244, 244, 240, 0.25);
+
+        /* --- Semantic layer (shared vocabulary with editorial template) --- */
+        --surface: var(--color-graphite);
+        --surface-raised: var(--color-graphite-2);
+        --surface-sunken: var(--color-graphite-3);
+        --text: var(--color-bone);
+        --text-muted: rgba(244, 244, 240, 0.72);
+        --text-faint: rgba(244, 244, 240, 0.45);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-amber);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 15%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 20%, transparent);
+
+        /* --- Shape --- */
+        --radius: 0px; /* Bauhaus default: sharp corners */
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      /* Sticky-header offset for anchor jumps */
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--surface);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border-strong);
+      }
+      .sidebar a {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 0.45rem 0.75rem;
+        border-left: 2px solid transparent;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        line-height: 1.1;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.4rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border-strong);
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 0.98rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 1.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid var(--border-strong);
+      }
+      .hero-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--surface);
+        background: var(--accent);
+        padding: 0.3rem 0.7rem;
+        margin-bottom: 0.9rem;
+      }
+      .hero-subtitle {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0;
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 80px;
+        margin-bottom: 1rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 56px;
+        height: 56px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 24px;
+        left: 72px;
+        width: 48px;
+        height: 48px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        left: 140px;
+        width: 0;
+        height: 0;
+        border-left: 28px solid transparent;
+        border-right: 28px solid transparent;
+        border-bottom: 48px solid var(--warning);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+        background: color-mix(
+          in srgb,
+          var(--problem) 8%,
+          var(--surface-raised)
+        );
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 8%,
+          var(--surface-raised)
+        );
+      }
+      .card-warning {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 8%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+        background: color-mix(
+          in srgb,
+          var(--problem) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue-important {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges (used inside issue cards) --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        margin-bottom: 0.6rem;
+        color: var(--surface);
+      }
+      .severity-critical {
+        background: var(--problem);
+      }
+      .severity-important {
+        background: var(--warning);
+      }
+      .severity-nice {
+        background: var(--solution);
+      }
+
+      /* --- Inline badges (used in tables) --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.18rem 0.5rem;
+        border: 1px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .badge-critical {
+        color: var(--problem);
+        border-color: var(--problem);
+      }
+      .badge-high {
+        color: var(--warning);
+        border-color: var(--warning);
+      }
+      .badge-medium {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .badge-low {
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        color: var(--solution);
+        border-color: var(--solution);
+      }
+
+      /* --- Callouts (used inside issues or standalone) --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.7rem 0.9rem;
+        border-left: 3px solid var(--border-strong);
+        background: color-mix(in srgb, var(--text) 5%, transparent);
+        font-size: 0.9rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(in srgb, var(--solution) 10%, transparent);
+      }
+      .callout-warning {
+        border-left-color: var(--warning);
+        background: color-mix(in srgb, var(--warning) 10%, transparent);
+      }
+
+      /* --- Stat cards / scorecards (aliased vocabulary) --- */
+      .stat-grid,
+      .scorecard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .stat-card,
+      .score-card {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1rem;
+        position: relative;
+      }
+      .stat-card::before,
+      .score-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--border-strong);
+      }
+      .stat-bad,
+      .score-bad {
+        /* default top bar already set */
+      }
+      .stat-bad::before,
+      .score-bad::before {
+        background: var(--problem);
+      }
+      .stat-good::before,
+      .score-good::before {
+        background: var(--solution);
+      }
+      .stat-warn::before,
+      .score-warn::before {
+        background: var(--warning);
+      }
+      .stat-value,
+      .score {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+      .stat-bad .stat-value,
+      .score-bad .score {
+        color: var(--problem);
+      }
+      .stat-good .stat-value,
+      .score-good .score {
+        color: var(--solution);
+      }
+      .stat-warn .stat-value,
+      .score-warn .score {
+        color: var(--warning);
+      }
+      .stat-label,
+      .score-card .label {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-faint);
+        margin-top: 0.5rem;
+      }
+
+      /* --- Strengths list --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.8rem;
+        padding: 0.7rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--solution);
+        font-size: 1.1rem;
+        line-height: 1.4;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.9rem;
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--surface-raised);
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border-strong);
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:hover td {
+        background: var(--surface-raised);
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+        color: var(--surface);
+      }
+      .compare-before {
+        background: var(--problem);
+      }
+      .compare-after {
+        background: var(--solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--surface-sunken);
+        border: 1px solid var(--border);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--accent);
+      } /* func, type, struct, if, return */
+      .tok-type {
+        color: var(--warning);
+      } /* int, string, bool, error */
+      .tok-string {
+        color: var(--solution);
+      } /* "quoted strings" */
+      .tok-comment {
+        color: var(--text-faint);
+        font-style: italic;
+      }
+      .tok-func {
+        color: #74a9ff;
+      } /* function names */
+      .tok-number {
+        color: var(--accent);
+      } /* 42, 3.14 */
+      .tok-generic {
+        color: var(--problem);
+      } /* T, ID in generics */
+      .tok-builtin {
+        color: #4dd9ff;
+      } /* make, len, append */
+      .tok-punct {
+        color: var(--text-muted);
+      } /* { } ( ) ; = : */
+      .tok-attr {
+        color: var(--accent);
+      } /* Nix attribute names */
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 1px solid var(--border);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.35rem 0.7rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: var(--surface-sunken);
+        border: 1px solid var(--border-strong);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--surface);
+        border-color: var(--accent);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--surface);
+        border-color: var(--problem);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--surface);
+        border-color: var(--solution);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids (responsive) --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC (alternative to sidebar) --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc h3 {
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1rem;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content h4 {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive --- */
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .stat-grid,
+        .scorecard {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports) -->
+    <div class="top-bar">
+      <span>Pareto Execution Plan</span>
+      <span>2026-12-17</span>
+      <span>go-output &middot; master @ 7993e99</span>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav>
+          <div class="label">Contents</div>
+          <a href="#summary">Summary</a>
+          <a href="#gates">Red Gates</a>
+          <a href="#tier1">Tier 1 &mdash; 1%</a>
+          <a href="#tier2">Tier 2 &mdash; 4%</a>
+          <a href="#tier3">Tier 3 &mdash; 20%</a>
+          <a href="#tier4">Tier 4 &mdash; Rest</a>
+          <a href="#false-positives">Accepted Noise</a>
+          <a href="#errata">Errata</a>
+          <a href="#graph">Execution Graph</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="hero">
+          <div class="hero-shapes">
+            <div class="circle"></div>
+            <div class="square"></div>
+            <div class="tri"></div>
+          </div>
+          <div class="hero-badge">Pareto Execution Plan</div>
+          <h1>go-output Backlog Execution Plan</h1>
+          <p class="hero-subtitle">
+            Every TODO_LIST item (#1&ndash;#15), all 7 open GitHub issues, and today's
+            BuildFlow findings broken into 66 tasks of at most 12 minutes, sorted by
+            importance, impact, effort, and customer value.
+          </p>
+        </div>
+
+        <h2 id="summary"><span class="num">00</span>Summary</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-value">66</div>
+            <div class="stat-label">Tasks &le; 12 min</div>
+          </div>
+          <div class="stat-card stat-bad">
+            <div class="stat-value">2</div>
+            <div class="stat-label">Red Gates at HEAD</div>
+          </div>
+          <div class="stat-card stat-warn">
+            <div class="stat-value">&asymp;13 h</div>
+            <div class="stat-label">Total Effort</div>
+          </div>
+          <div class="stat-card stat-good">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Sources Reconciled</div>
+          </div>
+        </div>
+
+        <p>
+          Sources reconciled before ranking (per pareto-planning Step 0):
+          <strong>TODO_LIST.md</strong> (14 open items, last updated 2026-10-19),
+          <strong>GitHub issues</strong> (#41 #40 #39 #36 #35 #31 #15), and today's
+          <strong>BuildFlow run</strong> (873 findings, 18 tools with remaining findings,
+          1 failed nix-build step). Prior plans and reports read:
+          <code>docs/status/2026-12-01_19-30_daghtml-improvement-pass-interrupted.md</code>
+          (the newest report &mdash; it left a red tree behind),
+          <code>docs/status/2026-09-03/04 website-outage</code> reports (source of TODO #1&ndash;#6),
+          and the v0.38.7 CHANGELOG entry (source of TODO #9&ndash;#12).
+          Every task below was verified still open against HEAD: scripts grepped,
+          README grepped, dependabot config read, workflows grepped, and the daghtml
+          golden failure reproduced by re-running the tests.
+        </p>
+
+        <div class="callout callout-solution">
+          <strong>Pareto read.</strong>
+          The 1% is <em>trust in the gates</em>: the daghtml golden suite is red at HEAD and the
+          flake package build fails &mdash; until both are green, every other green check proves
+          nothing. The 4% is the release path plus consumer-facing API gaps (next-release chain,
+          #31/#41/#40/#39). The 20% is website debt and docs health. Everything else &mdash;
+          fleet ops, large refactors, spikes &mdash; waits.
+        </div>
+
+        <h2 id="gates"><span class="num">01</span>Red Gates (verified today)</h2>
+
+        <div class="card card-problem">
+          <h4>daghtml golden tests FAIL at HEAD</h4>
+          <p>
+            Re-run today: <code>GOEXPERIMENT=jsonv2 GOWORK=off go test -run TestGolden -count=1 .</code>
+            in <code>daghtml/</code> &rarr; FAIL. The 2026-12-01 session rewrote
+            <code>graph.js</code> (committed by the auto-daemon as <code>f0994f2</code>) but the five
+            golden files still hold the old JS text. Fix is the documented
+            <code>go test -run TestGolden_ -update</code> (Task 1). Nothing is lost &mdash;
+            the Node harness passes 15/15.
+          </p>
+        </div>
+
+        <div class="card card-problem">
+          <h4>Flake package build fails (bdd subPackage under root module)</h4>
+          <p>
+            Today's BuildFlow <code>nix-build</code> step exits 1:
+            <code>Building subPackage ./bdd &rarr; main module (github.com/larsartmann/go-output)
+            does not contain package github.com/larsartmann/go-output/bdd</code>.
+            The <code>go-standard</code> flake module builds the ROOT module and is being handed
+            sibling directories that have had their own <code>go.mod</code> since the
+            modularization. The <code>runForModules</code> apps are unaffected; the package
+            surface ("the package exists so the ROOT module actually compiles") is broken.
+          </p>
+        </div>
+
+        <h2 id="tier1"><span class="num">02</span>Tier 1 &mdash; the 1% (unblock truth, &asymp;51% of value)</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Task (&le;12 min)</th><th>Source</th><th>Min</th><th>Impact</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Regenerate daghtml goldens (<code>-update</code>) + full daghtml suite + <code>node --test</code> green</td><td>status 2026-12-01</td><td>12</td><td>H</td><td>H</td></tr>
+            <tr><td>2</td><td>Diagnose flake package build: <code>nix build</code> / <code>nix log</code>, read go-nix-helpers subPackage discovery</td><td>BuildFlow nix-build</td><td>12</td><td>H</td><td>M</td></tr>
+            <tr><td>3</td><td>Fix flake package build (subPackages = root only, exclude <code>go.mod</code>-bearing dirs) + <code>nix build</code> green</td><td>BuildFlow nix-build</td><td>12</td><td>H</td><td>M</td></tr>
+            <tr><td>4</td><td>README Go claim: 1.26+ &rarr; 1.27 (README.md:21, :748) + sweep other 1.26 mentions</td><td>Issue #31</td><td>5</td><td>H</td><td>H</td></tr>
+            <tr><td>5</td><td>Fix markdown separator row one char narrower (repro + patch in <code>markdown/</code>)</td><td>Issue #41</td><td>12</td><td>H</td><td>H</td></tr>
+            <tr><td>6</td><td>Separator regression/golden test + CHANGELOG entry</td><td>Issue #41</td><td>12</td><td>H</td><td>H</td></tr>
+            <tr><td>7</td><td>Add Go benchmark pass (19 modules) to <code>pre-tag-check.sh</code></td><td>TODO #11</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>8</td><td>Research CI coverage invocation + release-ref run-status for local replication</td><td>TODO #10a</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>9</td><td>Implement coverage step + refuse-while-red/in-progress logic</td><td>TODO #10b</td><td>12</td><td>M</td><td>H</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="tier2"><span class="num">03</span>Tier 2 &mdash; the 4% (release chain + consumer-facing API, &rarr;64%)</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Task (&le;12 min)</th><th>Source</th><th>Min</th><th>Impact</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>10</td><td><code>tag-release.sh --push</code>: push root tag alone first, then submodule tags in batches &le;3</td><td>TODO #12</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>11</td><td>Rehearse <code>--push</code> (dry-run/mock remote); verify event-trigger ordering documented</td><td>TODO #12</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>12</td><td>cue-vet policy: add <code>permissions:</code> to ci.yml, <code>concurrency:</code> to release.yml; actionlint + cue-vet green</td><td>BuildFlow cue-vet</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>13</td><td>Add dependabot <code>gomod</code> entries for all 19 module directories</td><td>BuildFlow dependabot</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>14</td><td>Find GO-2026-7038 fixed-in toolchain; bump GOTOOLCHAIN pins (ci.yml, release.yml) + flake attr + AGENTS note</td><td>BuildFlow govulncheck</td><td>12</td><td>H</td><td>M</td></tr>
+            <tr><td>15</td><td>Verify govulncheck green across all modules after the bump</td><td>BuildFlow govulncheck</td><td>12</td><td>H</td><td>M</td></tr>
+            <tr><td>16</td><td>Register JSONL unknown-renderer in serialization (parity with json/yaml/toml) + tests</td><td>Issue #40</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>17</td><td>JSONL goldens + FORMAT_ARCHITECTURE note + CHANGELOG</td><td>Issue #40</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>18</td><td>Resolve root-formats story (README format table vs zero registrations): document or register; fix</td><td>Issue #36</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>19</td><td><code>RenderOptions.Alignments</code>: implement per-column alignment in <code>table/</code></td><td>Issue #39</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>20</td><td><code>RenderOptions.Alignments</code>: implement in <code>markdown/</code></td><td>Issue #39</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>21</td><td>Alignments: registry dispatch + integration test + goldens + docs</td><td>Issue #39</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>22</td><td>Run <code>pre-tag-check.sh v0.39.0</code>; fix what it surfaces (owner gate before the cut)</td><td>TODO #7</td><td>12</td><td>H</td><td>H</td></tr>
+            <tr><td>23</td><td>OWNER: push v0.39.0 root tag alone; verify Release + 16 submodule tags + website redeploy (also completes TODO #9 E2E)</td><td>TODO #7 + #9</td><td>12</td><td>H</td><td>H</td></tr>
+            <tr><td>24</td><td>Promote CHANGELOG [Unreleased] &rarr; [0.39.0] with date (release ritual; releases stay on the v0. prefix per owner ruling 2026-12-17)</td><td>TODO #7</td><td>12</td><td>M</td><td>M</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="tier3"><span class="num">04</span>Tier 3 &mdash; the 20% (website debt + docs health + lint signal, &rarr;80%)</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Task (&le;12 min)</th><th>Source</th><th>Min</th><th>Impact</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>25</td><td>Website: fix pnpm-audit css-what + node-semver; re-lock (<code>--no-frozen-lockfile</code>); build + typecheck green (clears 4 moderate GitHub alerts)</td><td>TODO #13a</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>26</td><td>Website: triage red Dependabot astro PR &mdash; close or merge deliberately with regenerated lockfile</td><td>TODO #5</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>27</td><td>Website: triage remaining Dependabot PRs (http-cache-semantics, devalue, html-validate) + frozen-lockfile verify</td><td>TODO #13b</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>28</td><td>BuildFlow config: suppress documented false positives (erraudit bare-error &asymp;60, library-policy templ &times;3, lo.Map, structure-linter info) &mdash; 873 findings down to signal</td><td>BuildFlow</td><td>12</td><td>H</td><td>M</td></tr>
+            <tr><td>29</td><td>Branching-flow d2/markup: decide branded-slot warnings; fix or accept markup xml.go:37 prefix/indent swap hazard</td><td>BuildFlow</td><td>12</td><td>L</td><td>M</td></tr>
+            <tr><td>30</td><td>Guard markdown.go:218/292 slice-index panic paths + tests</td><td>BuildFlow branching-flow</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>31</td><td>Guard testhelpers/helpers.go:117/159/160 slice-index panic paths + tests</td><td>BuildFlow branching-flow</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>32</td><td>Add <code>// skip-validate</code> to 7 illustrative Go snippets (md-go-validator)</td><td>BuildFlow</td><td>12</td><td>L</td><td>L</td></tr>
+            <tr><td>33</td><td>Fix broken file links in docs/FORMAT_ARCHITECTURE.md:94,132 (lychee)</td><td>BuildFlow lychee</td><td>12</td><td>L</td><td>L</td></tr>
+            <tr><td>34</td><td>Fix shellcheck findings in scripts (unused YELLOW, tag-release/pre-tag warnings)</td><td>BuildFlow shellcheck</td><td>12</td><td>L</td><td>L</td></tr>
+            <tr><td>35</td><td>jscpd: exclude gitignored <code>website/dist</code> from scan config</td><td>BuildFlow jscpd</td><td>12</td><td>L</td><td>L</td></tr>
+            <tr><td>36</td><td>Add <code>meta.description</code> to all flake apps (12 nix-flake-check warnings)</td><td>BuildFlow nix</td><td>12</td><td>L</td><td>L</td></tr>
+            <tr><td>37</td><td>Extract helper from <code>walkSubtree</code> (nom complexity 26 &gt; 25), tests green</td><td>golangci-lint [nom]</td><td>12</td><td>L</td><td>M</td></tr>
+            <tr><td>38</td><td>docs-gates: archive/harvest stale status reports (cadence: 15 live reports, 21-day threshold)</td><td>BuildFlow docs-gates</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>39</td><td>docs-gates: freshness + routing + annotate + audit-all re-run green</td><td>BuildFlow docs-gates</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>40</td><td>Refresh living docs: AGENTS.md (41 days old), README/FEATURES/TODO_LIST freshness &mdash; fold in today's red-gate lessons</td><td>doc-files-age + structure-linter</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>41</td><td><code>nix flake update</code> (vulnix: brotli CVE-2026-111497 critical 9.8, binutils, bison advisories) + <code>nix flake check</code></td><td>BuildFlow vulnix</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>42</td><td>A11y pass 1: computed contrast audit, both themes</td><td>TODO #2</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>43</td><td>A11y pass 2: keyboard-nav walk + search-dialog focus-trap check</td><td>TODO #2</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>44</td><td>A11y pass 3: fix findings + re-verify</td><td>TODO #2</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>45</td><td>Lighthouse: evaluate hero blur &rarr; pre-rendered gradients / reduced radius on mobile</td><td>TODO #3a</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>46</td><td>Lighthouse: implement chosen fix + re-measure TBT</td><td>TODO #3b</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>47</td><td>daghtml <code>WithNonce</code>: implement + tests + doc update (CSP nonce for inline scripts)</td><td>Issue #35</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>48</td><td>Demo video 1/4: hook script + storyboard (website-launch spec)</td><td>TODO #1</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>49</td><td>Demo video 2/4: build composition, evidence scenes</td><td>TODO #1</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>50</td><td>Demo video 3/4: render demo.mp4 + poster + og:image</td><td>TODO #1</td><td>12</td><td>M</td><td>H</td></tr>
+            <tr><td>51</td><td>Demo video 4/4: ShowcaseSection + README deep-link</td><td>TODO #1</td><td>12</td><td>M</td><td>M</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="tier4"><span class="num">05</span>Tier 4 &mdash; everything else (fleet, refactors, spikes, community)</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Task (&le;12 min)</th><th>Source</th><th>Min</th><th>Impact</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>52</td><td>Fleet: cmdguard.lars.software &mdash; attach domain in Firebase or de-list; un-comment uptime.yml row accordingly</td><td>TODO #4a</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>53</td><td>Fleet: typespec-asyncapi.lars.software &mdash; DNS record or de-list</td><td>TODO #4b</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>54</td><td>Fleet header audit: script the 12-site diff vs go-output hardened baseline</td><td>TODO #6a</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>55</td><td>Fleet header fixes batch 1 (6 sites)</td><td>TODO #6b</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>56</td><td>Fleet header fixes batch 2 (6 sites)</td><td>TODO #6c</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>57</td><td>file-size-check: policy decision (threshold vs split) + plan for 18 oversized files</td><td>BuildFlow</td><td>12</td><td>L</td><td>L</td></tr>
+            <tr><td>58</td><td>Split nom/tree_render.go (977 lines) extraction pass</td><td>BuildFlow file-size</td><td>12</td><td>L</td><td>L</td></tr>
+            <tr><td>59</td><td>Split 3 largest nom test files (524/498/417 lines)</td><td>BuildFlow file-size</td><td>12</td><td>L</td><td>L</td></tr>
+            <tr><td>60</td><td>Typed table cells: design spike &rarr; ADR draft + issue reply (#15)</td><td>Issue #15</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>61</td><td>Draft r/golang post + Awesome Go submission (owner posts)</td><td>TODO #8</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>62</td><td>Check BuildFlow #72/#73 upstream; if landed, drop interim Workflow Lint job (else keep)</td><td>TODO #15</td><td>12</td><td>L</td><td>M</td></tr>
+            <tr><td>63</td><td>daghtml interrupted pass: WithDirection/WithEdgeLabels/WithLabel options + option validation</td><td>status 2026-12-01</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>64</td><td>daghtml interrupted pass: DAG.Validate, Write streaming, light theme, legend</td><td>status 2026-12-01</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>65</td><td>daghtml interrupted pass: Node-in-CI test, CSS classes, doc.go/AGENTS/FEATURES/CHANGELOG</td><td>status 2026-12-01</td><td>12</td><td>M</td><td>M</td></tr>
+            <tr><td>66</td><td>Strict art-dupl t=1: verify AGENTS.md accepted-groups record matches current scan; document new groups</td><td>art-dupl 475</td><td>12</td><td>L</td><td>L</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="false-positives"><span class="num">06</span>Accepted Noise &mdash; do NOT "fix" these</h2>
+        <div class="callout callout-warning">
+          <strong>House trap.</strong>
+          Most of the 873 findings are already-documented false positives. Zeroing them would
+          degrade the codebase (AGENTS.md Gotchas, ADR 013). Task 28 suppresses them in the
+          BuildFlow config; the classes below are accepted by policy.
+        </div>
+        <table>
+          <thead>
+            <tr><th>Finding class</th><th>&asymp;Count</th><th>Why accepted</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>erraudit "returns bare error interface"</td><td>61</td><td>Intentional Go convention: return <code>error</code>, match via <code>errors.Is</code>/<code>AsType</code> (ADR 013). "Fixing" means returning concrete types &mdash; a documented anti-goal.</td></tr>
+            <tr><td>library-policy html/template &rarr; templ</td><td>3</td><td>Deliberate: templ v0.3.x cannot evaluate expressions inside <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code> text nodes; daghtml/markup need them.</td></tr>
+            <tr><td>go-auto-upgrade lo.Map/lo.Filter</td><td>&asymp;70</td><td>Root must stay dependency-light (Core Invariant); submodule suggestions are style churn on idiomatic loops and test code.</td></tr>
+            <tr><td>art-dupl strict t=1</td><td>475</td><td>Documented accepted minimum idioms; production gate t=4 is already 0 groups.</td></tr>
+            <tr><td>vulnix nix-store advisories</td><td>23</td><td>Build-closure packages (binutils, bison&hellip;), not repo code &mdash; fixed by nixpkgs updates (Task 41).</td></tr>
+            <tr><td>structure-linter assets//internal//testdata/ hints</td><td>~6</td><td>Informational; layout is a deliberate multi-module convention.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="errata"><span class="num">07</span>Errata &mdash; corrections from Step 0 verification</h2>
+        <div class="strengths">
+          <div class="strength">
+            <div class="check">+</div>
+            <div class="text">
+              <strong>Owner ruling 2026-12-17: no v1.0.0 &mdash; releases stay on the v0. prefix</strong>
+              <span>TODO #7 ("Cut v1.0.0") is re-framed to cutting the NEXT release as <code>v0.39.0</code>; Tasks 22&ndash;24 use that version.</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check">+</div>
+            <div class="text">
+              <strong>v0.38.7 shipped 2026-10-19</strong>
+              <span>TODO #9's "next tag" verification is still pending &mdash; no release since; unchanged and ranked Tier 2 (Task 23).</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check">+</div>
+            <div class="text">
+              <strong>TODO #12 is partially done</strong>
+              <span><code>tag-release.sh</code> already prints the root-tag-first sequence; the opt-in <code>--push</code> flag itself is still missing (grep-verified) &mdash; hence Tasks 10&ndash;11.</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check">+</div>
+            <div class="text">
+              <strong>The daghtml "uncommitted working tree" is committed</strong>
+              <span>The auto-commit daemon landed it as <code>f0994f2</code>; the report's premise changed but the goldens are still red at HEAD (reproduced today) &mdash; hence Task 1.</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check">+</div>
+            <div class="text">
+              <strong>release.yml already carries <code>permissions:</code></strong>
+              <span>Its missing cue-policy field is <code>concurrency:</code>; ci.yml lacks <code>permissions:</code> entirely &mdash; Task 12 targets exactly those two gaps.</span>
+            </div>
+          </div>
+          <div class="strength">
+            <div class="check">+</div>
+            <div class="text">
+              <strong>TODO_LIST counts</strong>
+              <span>"Open items: 14" counts the struck #14; true open = 13 numbered. This plan adds the BuildFlow-derived items as a new TODO_LIST section (18 grouped rows), bringing the living backlog to ~31.</span>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="graph"><span class="num">08</span>Execution Graph</h2>
+        <div class="card">
+          <p>
+            Dependency order. Full SVG:
+            <a href="2026-12-17_11-16-SUPERB-pareto-backlog-execution-plan.svg">plan.svg</a>
+            (sibling file, rendered with d2; not inlined because the SVG carries its own
+            <code>&lt;style&gt;</code> block and this report keeps exactly one stylesheet).
+          </p>
+          <pre><code>daghtml goldens RED + flake build broken
+  &#9492;&#9472; T1 goldens green &#9492;&#9472; GATES TRUSTED &#9492;&#9472; release chain
+  &#9492;&#9472; T2 diagnose &#9492;&#9472; T3 fix nix build &#9484;&#9472; bench + coverage + --push
+  &#9474;                                      &#9492;&#9472; v0.39.0 (owner) &#914; verify Release + 16 tags + redeploy
+  &#9484;&#9472; library fixes: #31 &#8594; #41 &#8594; #40 &#8594; #36 &#8594; #39 &#8594; #35 &#8594; #15 spike
+  &#9484;&#9472; website: pnpm deps &#8594; dependabot &#8594; a11y &#8594; lighthouse &#8594; demo video
+  &#9492;&#9472; docs health: docs-gates &#8594; living docs &#8594; suppressions &#8594; CI policy (cue-vet, dependabot gomod, govulncheck)</code></pre>
+        </div>
+
+        <footer class="footer">
+          Generated 2026-12-17 &middot; claims verified against HEAD 7993e99: daghtml goldens re-run (FAIL reproduced), flake bdd subPackage error (BuildFlow log), scripts/README/dependabot/workflows grepped, status reports read
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive-enhancement scrollspy. Nav still works without JS via anchor links. -->
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+        var nav = document.querySelector("[data-nav]");
+        if (!nav) return;
+        var links = nav.querySelectorAll('a[href^="#"]');
+        var ids = Array.from(links).map(function (l) {
+          return l.getAttribute("href").slice(1);
+        });
+        var sections = ids
+          .map(function (id) {
+            return document.getElementById(id);
+          })
+          .filter(Boolean);
+        if (!sections.length) return;
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                links.forEach(function (link) {
+                  link.classList.toggle(
+                    "active",
+                    link.getAttribute("href") === "#" + entry.target.id,
+                  );
+                });
+              }
+            });
+          },
+          { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
+        );
+        sections.forEach(function (s) {
+          observer.observe(s);
+        });
+      })();
+    </script>
+  </body>
+</html>
