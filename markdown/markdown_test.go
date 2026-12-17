@@ -134,6 +134,7 @@ func TestMarkdownSeparatorMatchesCellWidth(t *testing.T) {
 
 	headerCells := strings.Split(strings.Trim(lines[0], "|"), "|")
 	separatorCells := strings.Split(strings.Trim(lines[1], "|"), "|")
+
 	if len(headerCells) != len(separatorCells) {
 		t.Fatalf("separator has %d cells, header has %d:\n%s", len(separatorCells), len(headerCells), got)
 	}
