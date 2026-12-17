@@ -156,22 +156,7 @@ func (dt *DependencyTree) walkSubtree(
 		return
 	}
 
-	entry := VisibleEntry{
-		Node:           node,
-		Prefix:         prefix,
-		Connector:      "",
-		IsRoot:         isRoot,
-		OnCriticalPath: dt.showCriticalPath && criticalPath[node.ID],
-		Convergence:    dt.showConvergence && len(node.Deps) > 1,
-	}
-
-	if !isRoot {
-		if isLastSibling {
-			entry.Connector = "└── "
-		} else {
-			entry.Connector = "├── "
-		}
-	}
+	entry := dt.newVisibleEntry(node, prefix, isRoot, isLastSibling, criticalPath)
 
 	*visible = append(*visible, entry)
 
@@ -215,6 +200,34 @@ func (dt *DependencyTree) walkSubtree(
 	}
 }
 
+// newVisibleEntry builds the entry for node: display metadata plus the tree
+// connector ("└── " for a last sibling, "├── " otherwise, none at the root).
+func (dt *DependencyTree) newVisibleEntry(
+	node *ActivityNode,
+	prefix string,
+	isRoot, isLastSibling bool,
+	criticalPath map[ActivityID]bool,
+) VisibleEntry {
+	entry := VisibleEntry{
+		Node:           node,
+		Prefix:         prefix,
+		Connector:      "",
+		IsRoot:         isRoot,
+		OnCriticalPath: dt.showCriticalPath && criticalPath[node.ID],
+		Convergence:    dt.showConvergence && len(node.Deps) > 1,
+	}
+
+	if !isRoot {
+		if isLastSibling {
+			entry.Connector = "└── "
+		} else {
+			entry.Connector = "├── "
+		}
+	}
+
+	return entry
+}
+
 // collapsePhaseEntry stamps a phase summary line onto the entry just appended
 // for node and reports whether the walk should stop descending. Two variants:
 //
@@ -251,6 +264,7 @@ func (dt *DependencyTree) collapsePhaseEntry(
 
 	remaining := maxHeight - len(*visible)
 	nonTerminal := countNonTerminalChildren(snapshots, node.Children)
+
 	if nonTerminal > remaining {
 		pc := computePartialPhaseCounts(snapshots, node.Children)
 		(*visible)[len(*visible)-1].PhaseCounts = &pc
