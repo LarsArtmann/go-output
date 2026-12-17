@@ -110,7 +110,7 @@ func TestMarkdownAlignmentMarkers(t *testing.T) {
 			t.Fatalf("Render() error = %v", err)
 		}
 
-		assertContains(t, got, ":--:", "Center align should have colons on both sides")
+		assertContains(t, got, ":-:", "Center align should have colons on both sides")
 	})
 }
 
@@ -348,8 +348,8 @@ func TestMarkdownTable_EscapedWidthsStayAligned(t *testing.T) {
 	}
 
 	// Column 0 width = len("x\\|y") = 4: header "A" pads to 4, the escaped
-	// cell is followed by exactly one pad space, and the separator run is
-	// width+1 = 5 dashes.
+	// cell is followed by exactly one pad space, and the separator run fills
+	// the cell's width+2 span = 6 dashes (matches the " x\\|y " framing).
 	if !strings.Contains(header, "| A    |") {
 		t.Errorf("header not padded to escaped width (want A + 4 spaces):\n%s", out)
 	}
@@ -358,7 +358,7 @@ func TestMarkdownTable_EscapedWidthsStayAligned(t *testing.T) {
 		t.Errorf("row not padded to escaped width (want x\\|y + 1 space):\n%s", out)
 	}
 
-	if !strings.Contains(separator, "|-----|") {
-		t.Errorf("separator dashes must be escaped-width+1 = 5:\n%s", out)
+	if !strings.Contains(separator, "|------|") {
+		t.Errorf("separator dashes must fill the cell width+2 = 6:\n%s", out)
 	}
 }

@@ -232,7 +232,7 @@ func (m *MarkdownTable) writeSeparator(b *strings.Builder, colWidths []int) {
 	for i, width := range colWidths {
 		prefix, suffix := m.getAlignmentMarkers(i)
 		b.WriteString(prefix)
-		b.WriteString(strings.Repeat("-", width+1))
+		b.WriteString(strings.Repeat("-", width+2-len(prefix)-len(suffix)))
 		b.WriteString(suffix)
 		b.WriteString("|")
 	}
