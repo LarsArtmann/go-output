@@ -148,6 +148,7 @@
           apps = {
             update-vendor-hash = {
               type = "app";
+              meta.description = "Recalculate the Go vendor hash after dependency changes";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "update-vendor-hash";
@@ -184,11 +185,13 @@
 
             test = {
               type = "app";
+              meta.description = "Run go tests across all 19 modules";
               program = runForModules "test";
             };
 
             test-race = {
               type = "app";
+              meta.description = "Race-test the concurrency-sensitive modules (nom, tui)";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "go-test-race";
@@ -207,6 +210,7 @@
 
             test-race-all = {
               type = "app";
+              meta.description = "Race-test all 19 modules (slower, catches CI-only races)";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "go-test-race-all";
@@ -225,11 +229,13 @@
 
             build = {
               type = "app";
+              meta.description = "Build all 19 modules";
               program = runForModules "build";
             };
 
             lint = {
               type = "app";
+              meta.description = "Run golangci-lint across all 19 modules";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "go-lint";
@@ -251,6 +257,7 @@
 
             tidy = {
               type = "app";
+              meta.description = "Run go mod tidy across all 19 modules";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "go-mod-tidy";
@@ -269,6 +276,7 @@
 
             govulncheck = {
               type = "app";
+              meta.description = "Run govulncheck across all 19 modules";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "go-govulncheck";
@@ -290,6 +298,7 @@
 
             website-build = {
               type = "app";
+              meta.description = "Build the website (pnpm frozen install, astro build)";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "website-build";
@@ -310,6 +319,7 @@
 
             website-deploy = {
               type = "app";
+              meta.description = "Deploy the website to Firebase Hosting";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "website-deploy";
@@ -332,6 +342,7 @@
 
             setup-workspace = {
               type = "app";
+              meta.description = "Generate the gitignored go.work from go.work.example";
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "setup-workspace";
