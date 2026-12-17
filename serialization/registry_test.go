@@ -179,6 +179,7 @@ func TestRenderUnknown_JSONL(t *testing.T) {
 		var buf bytes.Buffer
 
 		rows := []map[string]string{{"name": "Alice"}, {"name": "Bob"}}
+
 		err := output.RenderUnknown(rows, output.FormatJSONL, output.RenderOptions{Writer: &buf})
 		if err != nil {
 			t.Fatalf("RenderUnknown jsonl: %v", err)
@@ -186,12 +187,15 @@ func TestRenderUnknown_JSONL(t *testing.T) {
 
 		out := buf.String()
 		lines := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+
 		if len(lines) != 2 {
 			t.Fatalf("want 2 lines, got %d:\n%s", len(lines), out)
 		}
+
 		if !strings.Contains(out, `"name":"Alice"`) || !strings.Contains(out, `"name":"Bob"`) {
 			t.Errorf("lines missing row content:\n%s", out)
 		}
+
 		if strings.Contains(out, "  ") {
 			t.Errorf("jsonl must not be indented:\n%s", out)
 		}
