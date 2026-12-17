@@ -114,6 +114,38 @@ func TestMarkdownAlignmentMarkers(t *testing.T) {
 	})
 }
 
+func TestMarkdownSeparatorMatchesCellWidth(t *testing.T) {
+	t.Parallel()
+
+	m := NewMarkdownTable()
+	m.SetHeaders([]string{"repo", "module", "files"}).
+		SetAlign(2, AlignRight).
+		AddRow([]string{"go-output", "github.com/larsartmann/go-output", "1200"})
+
+	got, err := m.Render()
+	if err != nil {
+		t.Fatalf("Render() error = %v", err)
+	}
+
+	lines := strings.Split(strings.TrimRight(got, "\n"), "\n")
+	if len(lines) < 2 {
+		t.Fatalf("expected header + separator, got:\n%s", got)
+	}
+
+	headerCells := strings.Split(strings.Trim(lines[0], "|"), "|")
+	separatorCells := strings.Split(strings.Trim(lines[1], "|"), "|")
+	if len(headerCells) != len(separatorCells) {
+		t.Fatalf("separator has %d cells, header has %d:\n%s", len(separatorCells), len(headerCells), got)
+	}
+
+	for i := range headerCells {
+		if len(separatorCells[i]) != len(headerCells[i]) {
+			t.Errorf("column %d separator %q (%d) != header cell %q (%d):\n%s",
+				i, separatorCells[i], len(separatorCells[i]), headerCells[i], len(headerCells[i]), got)
+		}
+	}
+}
+
 func testMarkdownChaining(t *testing.T) {
 	t.Helper()
 
