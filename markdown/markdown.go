@@ -19,8 +19,10 @@ import (
 // Compile-time interface check.
 var _ output.Renderer = (*MarkdownTable)(nil)
 
-// Alignment represents text alignment within a table cell.
-type Alignment int
+// Alignment represents text alignment within a table cell. It is an alias
+// of the root package's enum so RenderOptions.Alignments values flow into
+// SetAlign without conversion.
+type Alignment = output.Alignment
 
 // Column alignment constants.
 const (
