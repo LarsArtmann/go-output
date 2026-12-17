@@ -91,7 +91,7 @@ type TableDataProvider interface {
 
 ### TreeNode
 
-Hierarchical data structure for tree outputs (defined in [`tree.go`](../tree.go)):
+Hierarchical data structure for tree outputs (defined in [`treenode.go`](../treenode.go), rendered by the [`tree/`](../tree/) module):
 
 ```go
 type TreeNode struct {
@@ -129,7 +129,7 @@ type GraphEdge struct {
 
 ## Interfaces
 
-All defined in root ([`renderer.go`](../renderer.go), [`tree.go`](../tree.go), [`graph.go`](../graph.go), [`streaming.go`](../streaming.go)).
+All defined in root ([`renderer.go`](../renderer.go), [`treenode.go`](../treenode.go), [`graph.go`](../graph.go), [`streaming.go`](../streaming.go)).
 
 ### Renderer
 
