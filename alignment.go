@@ -3,6 +3,7 @@ package output
 import (
 	"fmt"
 	"slices"
+	"strconv"
 )
 
 // Alignment controls how a table column aligns its cell content.
@@ -53,5 +54,5 @@ type InvalidAlignmentError struct {
 
 // Error returns a descriptive error message for the invalid alignment.
 func (e *InvalidAlignmentError) Error() string {
-	return EnumErrorMessage("alignment", fmt.Sprintf("%d", e.Value), EnumAllowedValues(e.Allowed))
+	return EnumErrorMessage("alignment", strconv.Itoa(e.Value), EnumAllowedValues(e.Allowed))
 }

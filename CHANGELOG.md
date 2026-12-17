@@ -13,7 +13,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   object per line, any other value as a single line, with deterministic map
   keys and no indentation. Registered by the `serialization` module's
   `init()`, same activation model as its three siblings.
-- Nothing else yet.
+- **Per-column alignment through dispatch: `RenderOptions.Alignments` (#39)** —
+  root gains an `Alignment` enum (`AlignLeft`/`AlignRight`/`AlignCenter`, with
+  `String`/`IsValid`/`*InvalidAlignmentError` following the ADR 013 error
+  contract) and `RenderOptions.Alignments []Alignment`. The `table` marshaler
+  honors it via lipgloss cell alignment; the `markdown` marshaler loops it
+  into the existing separator markers. Entry *i* applies to column *i*; a
+  nil slice keeps output byte-identical. `markdown.Alignment` is now an alias
+  of the root enum, and the markdown CQRS path gained
+  `WithAlignments(...)`.
 
 ### Fixed
 
