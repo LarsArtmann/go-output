@@ -1094,7 +1094,7 @@ Pre-v1 cleanup, rendering bug fixes, data-race elimination, and dead-code remova
 
 - **`RenderAnyData`** — new registry-based dispatch for rendering arbitrary `any` data (not just `TableData`). JSON, YAML, and TOML register `AnyDataMarshaler` handlers via `init()`.
 - **`RegisterAnyDataMarshaler`** / **`RegisteredAnyDataFormats`** — register and introspect any-data marshalers.
-- **`RegisteredTableDataFormats`** — returns all formats with registered `TableDataMarshaler`s.
+- **`RegisteredTableDataFormats`** — returns all formats with registered `TableDataMarshaler` entries.
 - **`TableData.AddRowChecked(row []string) error`** — fail-fast row addition that returns `ErrColumnMismatch` when column count differs from headers.
 - **`nom.Event*` constants** — typed event string constants (`EventWorkflowStarted`, `EventActivityCompleted`, etc.) replacing bare string literals for safer event dispatch.
 - **All 16 formats register as `TableDataMarshaler`** — D2, DOT, Mermaid, and PlantUML now register via `init()`, making `RenderTableData()` dispatch all 16 formats when sub-modules are imported (previously only 10 were registered).
