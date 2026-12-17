@@ -1,7 +1,7 @@
 # TODO_LIST.md — go-output
 
 **Last updated:** 2026-12-17
-**Open items:** 31
+**Open items:** 57
 
 ---
 
@@ -89,3 +89,6 @@ The umbrella row is #31 above; these are its per-item rows, one per open §f ite
 | 54 | **Document the daghtml layout constants** and what each tunes.                                                                                                           | 12 min | daghtml report §f.39                       |
 | 55 | **Add an `examples/daghtml` runnable example.**                                                                                                                          | 12 min | daghtml report §f.47                       |
 
+| 56 | **Typed table cells design spike (issue #15)** — design the strongly-typed cell model (ADR + reply on the issue); the v1-API decision framing was retired (owner ruling 2026-12-17: releases stay on v0.). | 36 min | GH issue #15                               |
+| 57 | **daghtml UX batch** — keyboard pan/zoom (+/- keys, arrows), arrow-key spatial navigation between nodes, a live region announcing the selected node, edge-label collision avoidance, and `color-scheme: light dark` native-control theming. | 60 min | daghtml report §f.13-18                    |
+| 58 | **daghtml `Validate` findings surfacing** — decide whether the rendered page shows a notice (e.g. "3 edges dropped").                                                                                        | 12 min | daghtml report §f.27                       |

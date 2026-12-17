@@ -764,6 +764,9 @@ nix flake check              # Formatting + pre-commit hooks
 
 ### Go toolchain
 
+> **`GOEXPERIMENT=jsonv2` is required** for bare `go build`/`go test` outside Nix (the production code imports `encoding/json/v2`):
+> `export GOEXPERIMENT=jsonv2` first, or use the flake apps above, which set it automatically.
+
 ```bash
 go build ./...                  # Build all workspace modules
 go test ./...                   # Test all modules
