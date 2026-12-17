@@ -100,7 +100,7 @@ All in `daghtml/graph.js` (uncommitted) and `daghtml/jstest/graph.test.mjs` (new
 
 ## f) Next tasks (ordered; first four finish the interrupted work)
 
-1. Regenerate the five goldens and get `go test ./daghtml` green.
+1. ~~Regenerate the five goldens and get `go test ./daghtml` green.~~ done (docs-health pass goldens regenerated and suite green 2026-12-17 (TestGolden_ -update; go test ./... PASS; node --test 15/15))
 2. Add `WithDirection` / `WithEdgeLabels` / `WithLabel`, passing an options JSON
    object to `initDAGGraph`.
 3. Add `TestGraphJS` (Node exec, skip if absent) so the 15 JS tests run in CI.
@@ -125,22 +125,22 @@ All in `daghtml/graph.js` (uncommitted) and `daghtml/jstest/graph.test.mjs` (new
 20. Add a daghtml entry to `AGENTS.md` Patterns (marker scoping, dummy lanes,
     pointer capture, the Node harness).
 21. `FEATURES.md`: daghtml row gains LR layout, edge labels, keyboard access.
-22. `CHANGELOG.md` entry once the module is green.
+22. `CHANGELOG.md` entry once the module is green. **→ routed to TODO_LIST "daghtml improvement pass (from the 2026-12-01 interrupted report)", the "daghtml CHANGELOG entry at the pass's cut" row**
 23. Mark `TestRender_*` string-contains checks that duplicate harness coverage
     for deletion.
-24. `go vet` + golangci-lint on `daghtml/` (never ran this session).
+24. ~~`go vet` + golangci-lint on `daghtml/` (never ran this session).~~ done (docs-health pass verified 2026-12-17, pre-tag-check lint leg: golangci-lint 0 issues across all 19 modules incl. daghtml; go vet green)
 25. Fuzz `dagToJSON` with hostile labels (`</script>`, U+2028, NUL).
-26. Add `.golangci.yml` confirmation that `os/exec` in a `_test.go` is allowed.
+26. ~~Add `.golangci.yml` confirmation that `os/exec` in a `_test.go` is allowed.~~ **NOT-DO — no os/exec usage exists under daghtml/ (grep 2026-12-17, zero hits) — nothing to allow; the JS harness runs node --test externally.**
 27. Decide whether `Validate` findings should be surfaced in the rendered page
     (e.g. a "3 edges dropped" notice).
 28. Clip long labels with an ellipsis and keep the full text in the tooltip.
 29. Node search / filter box for graphs over ~50 nodes.
 30. Export current view box state so a host can deep-link to a zoomed region.
 31. Empty-state panel: accept a custom hint via an option.
-32. Empty-state panel: accept a custom hint via an option.
+32. ~~Empty-state panel: accept a custom hint via an option.~~ **NOT-DO — exact duplicate of item 31 (same text).**
 33. `GraphHTML` docs: spell out the host's CSP needs (`script-src 'unsafe-inline'`
     or a nonce path).
-34. Nonce-based CSP variant so full pages can drop `'unsafe-inline'`.
+34. Nonce-based CSP variant so full pages can drop `'unsafe-inline'`. **→ routed to TODO_LIST "Release engineering (from the 2026-10-19 v0.38.6 release)", the "daghtml `WithNonce` (issue #35)" row**
 35. Print stylesheet (the fixed-height container clips on paper).
 36. High-contrast theme check for `--border-active` arrows on `--bg-elevated`.
 37. Pinch-zoom centring bug: two-finger zoom scales around the view-box centre,
@@ -157,7 +157,7 @@ All in `daghtml/graph.js` (uncommitted) and `daghtml/jstest/graph.test.mjs` (new
 46. Remove the duplicated `reach` logic once nom's DAG reader is shared.
 47. Add an `examples/daghtml` runnable example.
 48. Check `website/` for a stale description of daghtml.
-49. Delete the `/tmp/graph.test.bak` scratch copies (outside the repo).
+49. ~~Delete the `/tmp/graph.test.bak` scratch copies (outside the repo).~~ **NOT-DO — scratch file /tmp/graph.test.bak no longer exists (checked 2026-12-17; /tmp was wiped mid-day 2026-12-11 per fleet record).**
 
 (Items 30 and 31 are duplicates; the list was not pruned. 48 entries stand.)
 
