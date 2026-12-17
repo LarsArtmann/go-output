@@ -159,6 +159,26 @@ func FromTable(data TableProvider, opts ...Option) *Table {
 	return t
 }
 
+// alignmentFor applies the column's alignment to the base cell style.
+// Left keeps lipgloss's default (no Align call), so a nil or partial
+// alignments slice never changes output.
+func (t *Table) alignmentFor(style lipgloss.Style, col int) lipgloss.Style {
+	if col < 0 || col >= len(t.alignments) {
+		return style
+	}
+
+	switch t.alignments[col] {
+	case output.AlignRight:
+		return style.Align(lipgloss.Right)
+	case output.AlignCenter:
+		return style.Align(lipgloss.Center)
+	case output.AlignLeft:
+		return style
+	default:
+		return style
+	}
+}
+
 // buildStyleFunc returns a StyleFunc that applies header, footer, alternating
 // row styles, and per-column alignment.
 // footerRow >= 0 enables bold footer styling on that row index; -1 means no footer.
@@ -167,16 +187,7 @@ func (t *Table) buildStyleFunc(footerRow int) func(row, col int) lipgloss.Style 
 	baseStyle := lipgloss.NewStyle().Padding(0, 1)
 
 	return func(row, col int) lipgloss.Style {
-		style := baseStyle
-		if col >= 0 && col < len(t.alignments) {
-			switch t.alignments[col] {
-			case output.AlignRight:
-				style = style.Align(lipgloss.Right)
-			case output.AlignCenter:
-				style = style.Align(lipgloss.Center)
-			case output.AlignLeft:
-			}
-		}
+		style := t.alignmentFor(baseStyle, col)
 
 		if row == table.HeaderRow {
 			if useColor {
