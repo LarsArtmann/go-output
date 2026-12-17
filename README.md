@@ -18,7 +18,7 @@ import "github.com/larsartmann/go-output"
 
 The root module has **zero heavy dependencies** — only `golang.org/x/term`. YAML, lipgloss, bubbletea, and diagram renderers live in isolated sub-modules you import only when you need them.
 
-**Requires Go 1.26+.**
+**Requires Go 1.27+.**
 
 ---
 
@@ -745,7 +745,7 @@ Other examples:
 ### Nix (recommended)
 
 ```bash
-nix develop                    # Enter dev shell (Go 1.26, golangci-lint, gopls)
+nix develop                    # Enter dev shell (Go 1.27, golangci-lint, gopls)
 nix run .#build              # Build all 19 modules
 nix run .#test               # Test all 19 modules
 nix run .#test-race          # Race-test nom + tui
