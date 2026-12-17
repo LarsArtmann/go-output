@@ -12,7 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
-- Nothing yet.
+- **Markdown separator rows now span the full cell width (#41)** — the
+  separator row wrote `width+1` dashes per column while every content cell
+  occupies `width+2` between the pipes, so left-aligned (default) columns ended
+  one character short and center-aligned columns ran one over. Dashes are now
+  sized to the cell (`width+2` minus the alignment markers), lining the
+  separator up exactly with the header/data rows for all three alignments.
 
 ## [0.38.7] - 2026-10-19
 
