@@ -1,0 +1,25 @@
+# BuildFlow Configuration — non-default settings only. Everything else is
+# BuildFlow's compiled-in default; a missing config file is fully valid.
+# Canonical keys: config/koanf.go (unknown keys warn at every load).
+
+# Per-tool findings ceilings (render-level only, never gates). Each budget
+# sits ABOVE the documented accepted count so the [OVER budget] marker acts
+# as a noise-drift tripwire: a jump means NEW findings that need eyes, not
+# the documented accepted debt.
+warnings_budget:
+  # ~70 samber/lo -> stdlib advisories across modules. Accepted by policy:
+  # the root module must stay dependency-light (AGENTS.md "Core Invariant"),
+  # and lo.Map/lo.Filter in sub-modules are deliberate readability choices.
+  go-auto-upgrade: 100
+  # ~61 "returns bare error interface" findings. Accepted by policy: the
+  # error contract is sentinels + typed structs + %w wrapping (ADR 013);
+  # returning concrete error types would break errors.Is/AsType matching.
+  erraudit: 80
+  # 3 html/template -> templ suggestions. Accepted: templ v0.3.x cannot
+  # evaluate expressions inside <script>/<style> text nodes, which daghtml
+  # requires (AGENTS.md Gotchas).
+  library-policy: 10
+  # ~475 strict type-aware art-dupl findings at t=1. The PRODUCTION gate is
+  # `art-dupl -t 4` (zero clones, ADR 005/008); t=1 groups are documented
+  # minimum idioms (functional options, lock scopes, test scaffolding).
+  art-dupl: 500
