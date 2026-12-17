@@ -127,7 +127,7 @@ for mod in "${MODULES[@]}"; do
 	if [ -f "$mod/cover.out" ]; then
 		COV=$(cd "$mod" && go tool cover -func=cover.out | grep total | awk '{print $3}' | sed 's/%//')
 		echo "$mod: ${COV}% coverage"
-		if [[ "$NO_THRESHOLD" != *" $mod "* ]] && awk -v cov="$COV" -v min="$MIN_COVERAGE" 'BEGIN { exit (cov + 0 < min + 0) }'; then
+		if [[ "$NO_THRESHOLD" != *" $mod "* ]] && awk -v cov="$COV" -v min="$MIN_COVERAGE" 'BEGIN { exit !(cov + 0 < min + 0) }'; then
 			COV_FAILED="$COV_FAILED $mod(${COV}%)"
 		fi
 		rm -f "$mod/cover.out"
