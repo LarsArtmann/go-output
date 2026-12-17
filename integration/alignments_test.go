@@ -30,6 +30,7 @@ func TestRenderTable_Alignments_Markdown(t *testing.T) {
 	out := buf.String()
 
 	separator := ""
+
 	for line := range strings.SplitSeq(out, "\n") {
 		if strings.Contains(line, "---") && strings.HasPrefix(line, "|") {
 			separator = line
@@ -37,6 +38,7 @@ func TestRenderTable_Alignments_Markdown(t *testing.T) {
 			break
 		}
 	}
+
 	if separator == "" {
 		t.Fatalf("no separator line found in:\n%s", out)
 	}
@@ -46,11 +48,13 @@ func TestRenderTable_Alignments_Markdown(t *testing.T) {
 	}
 
 	cells := strings.Split(strings.Trim(separator, "|"), "|")
+
 	if len(cells) != 3 {
 		t.Fatalf("separator has %d cells, want 3:\n%s", len(cells), separator)
 	}
 
 	center := cells[2]
+
 	if !strings.HasPrefix(center, ":") || !strings.HasSuffix(center, ":") {
 		t.Errorf("column 3 separator %q missing center-align colons:\n%s", center, separator)
 	}
@@ -75,6 +79,7 @@ func TestRenderTable_Alignments_Table(t *testing.T) {
 	out := buf.String()
 
 	rowLine := ""
+
 	for line := range strings.SplitSeq(out, "\n") {
 		if strings.Contains(line, "files") && strings.Contains(line, "1200") {
 			rowLine = line
@@ -82,6 +87,7 @@ func TestRenderTable_Alignments_Table(t *testing.T) {
 			break
 		}
 	}
+
 	if rowLine == "" {
 		t.Fatalf("no data row found in:\n%s", out)
 	}
