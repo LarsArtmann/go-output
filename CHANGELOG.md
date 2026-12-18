@@ -8,6 +8,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **daghtml improvement pass** — the interrupted 2026-12-01 pass is complete:
+  - `DAG.Validate() []Issue` reports the structural problems the renderer
+    silently tolerates (duplicate node IDs, unknown endpoints, self-loops,
+    duplicate edges), and `WithFindingsNotice(true)` surfaces them in the
+    page.
+  - Options API: `WithDirection` (`down`/`right`/`left`/`up`, with RL/BT
+    coordinate mirroring in the layout engine), `WithEdgeLabels` (visible
+    edge-label text with a stroke halo), `WithLegend` (+`LegendEntry`),
+    `WithNonce` (nonce-based CSP instead of `'unsafe-inline'`),
+    `WithEmptyHint`, `WithSearchable` (filter box), and a typed
+    `*InvalidOptionError` for nonsensical combinations (non-positive height,
+    empty or colliding container/data IDs, unknown direction) following the
+    ADR 013 error contract.
+  - Interaction: two-finger pinch now zooms around the gesture midpoint
+    (not the view-box centre); lifting one finger from a pinch re-arms
+    single-finger pan; keyboard `+`/`-` zoom, arrow-key panning, and
+    arrow-key spatial navigation between nodes announce through a new
+    `aria-live` region.
+  - Layout: the barycenter pass count adapts to graph size (2 sweeps above
+    300 nodes / 800 edges, 4 below), and node labels wider than their box
+    are measured with `getComputedTextLength` and clipped to an ellipsis
+    with the full text kept in the tooltip.
+  - Theming: a `prefers-color-scheme: light` palette and a print
+    stylesheet (the fixed-height container no longer clips on paper).
+  - The view-box is deep-linked into the URL hash and restored on load.
+  - Tests: `FuzzDagToJSON` (hostile labels must never emit a raw `<`),
+    a Node-exec harness (`TestGraphJS`) running all embedded-JS suites in
+    CI, a 1,000-node layout bench (~57 ms in Node), and the two misleading
+    test names renamed to what they assert.
 - **JSONL unknown-data rendering (#40)** — `output.RenderUnknown` now serves
   `jsonl` alongside `json`/`yaml`/`toml`: a typed slice renders as one JSON
   object per line, any other value as a single line, with deterministic map
