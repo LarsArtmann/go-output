@@ -23,3 +23,9 @@ warnings_budget:
   # `art-dupl -t 4` (zero clones, ADR 005/008); t=1 groups are documented
   # minimum idioms (functional options, lock scopes, test scaffolding).
   art-dupl: 500
+  # ~20 vulnix advisories against the nixpkgs BUILD CLOSURE (brotli-1.2.1
+  # CVE-2026-111497 critical 9.8, binutils, bison, coreutils). Measured on a
+  # fresh 2026-12-18 closure: brotli 1.2.1 still ships the CVE, so the fix
+  # belongs upstream (brotli/nixpkgs) — an override pins to an equally
+  # vulnerable version. Re-measure after any nixpkgs bump.
+  vulnix: 40
