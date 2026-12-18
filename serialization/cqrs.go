@@ -22,10 +22,8 @@ func WriteJSON(w io.Writer, data *output.Table) error {
 
 	encoder := jsontext.NewEncoder(w, jsontext.WithIndentPrefix(""), jsontext.WithIndent("  "))
 
-	rows := data.ToMapSlice()
-
-	if err := json.MarshalEncode(encoder, rows, json.Deterministic(true)); err != nil {
-		return fmt.Errorf("encode json table (%d rows): %w", len(rows), err)
+	if err := json.MarshalEncode(encoder, tableRows(data), json.Deterministic(true)); err != nil {
+		return fmt.Errorf("encode json table (%d rows): %w", data.RowCount(), err)
 	}
 
 	return nil
@@ -50,10 +48,8 @@ func WriteYAML(w io.Writer, data *output.Table) error {
 
 	encoder := yaml.NewEncoder(w)
 
-	rows := data.ToMapSlice()
-
-	if err := encoder.Encode(rows); err != nil {
-		return fmt.Errorf("encode yaml table (%d rows): %w", len(rows), err)
+	if err := encoder.Encode(tableRows(data)); err != nil {
+		return fmt.Errorf("encode yaml table (%d rows): %w", data.RowCount(), err)
 	}
 
 	return nil
@@ -78,11 +74,10 @@ func WriteTOML(w io.Writer, data *output.Table) error {
 		return nil
 	}
 
-	rows := data.ToMapSlice()
-	wrapped := map[string]any{tomlTableKey: rows}
+	wrapped := map[string]any{tomlTableKey: tableRows(data)}
 
 	if err := toml.NewEncoder(w).Encode(wrapped); err != nil {
-		return fmt.Errorf("encode toml table (%d rows): %w", len(rows), err)
+		return fmt.Errorf("encode toml table (%d rows): %w", data.RowCount(), err)
 	}
 
 	return nil
@@ -108,7 +103,25 @@ func WriteJSONL(w io.Writer, data *output.Table) error {
 
 	jw := NewJSONLWriter(w)
 
-	for _, row := range data.ToMapSlice() {
+	var err error
+
+	switch rows := tableRows(data).(type) {
+	case []map[string]any:
+		err = encodeJSONLRows(jw, rows)
+	case []map[string]string:
+		err = encodeJSONLRows(jw, rows)
+	}
+
+	if err != nil {
+		return fmt.Errorf("encode jsonl table: %w", err)
+	}
+
+	return nil
+}
+
+// encodeJSONLRows writes one JSON line per row map.
+func encodeJSONLRows[V any](jw *JSONLWriter, rows []map[string]V) error {
+	for _, row := range rows {
 		if err := jw.Encode(row); err != nil {
 			return fmt.Errorf("encode jsonl row: %w", err)
 		}

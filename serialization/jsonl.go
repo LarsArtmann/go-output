@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"reflect"
-	"strings"
 
 	"github.com/larsartmann/go-output"
 )
@@ -100,21 +99,16 @@ func (r *JSONLTableRenderer) Render() (string, error) {
 		return emptyJSONL, nil
 	}
 
-	return marshalJSONLRows(data.ToMapSlice())
+	return RenderJSONL(data)
 }
 
 // MarshalJSONLFromTable marshals Table as JSON Lines.
 func MarshalJSONLFromTable(data *output.Table) ([]byte, error) {
-	if data == nil {
+	if data == nil || len(data.Headers) == 0 || data.RowCount() == 0 {
 		return nil, nil
 	}
 
-	rows := data.ToMapSlice()
-	if len(rows) == 0 {
-		return nil, nil
-	}
-
-	out, err := marshalJSONLRows(rows)
+	out, err := RenderJSONL(data)
 	if err != nil {
 		return nil, err
 	}
@@ -124,20 +118,4 @@ func MarshalJSONLFromTable(data *output.Table) ([]byte, error) {
 
 func renderJSONLTable(w io.Writer, data *output.Table, _ output.RenderOptions) error {
 	return WriteJSONL(w, data)
-}
-
-func marshalJSONLRows(rows []map[string]string) (string, error) {
-	var buf strings.Builder
-
-	for _, row := range rows {
-		b, err := json.Marshal(row, json.Deterministic(true))
-		if err != nil {
-			return "", fmt.Errorf("marshal jsonl row (%d fields): %w", len(row), err)
-		}
-
-		buf.Write(b)
-		buf.WriteByte('\n')
-	}
-
-	return buf.String(), nil
 }

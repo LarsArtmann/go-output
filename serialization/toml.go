@@ -69,13 +69,11 @@ func (r *TOMLTableRenderer) Render() (string, error) {
 		return emptyTOML, nil
 	}
 
-	rows := data.ToMapSlice()
-
-	wrapped := map[string]any{tomlTableKey: rows}
+	wrapped := map[string]any{tomlTableKey: tableRows(data)}
 
 	b, err := toml.Marshal(wrapped)
 	if err != nil {
-		return "", fmt.Errorf("marshal toml table (%d rows): %w", len(rows), err)
+		return "", fmt.Errorf("marshal toml table (%d rows): %w", data.RowCount(), err)
 	}
 
 	return string(b), nil

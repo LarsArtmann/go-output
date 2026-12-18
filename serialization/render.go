@@ -31,11 +31,11 @@ func renderTable(
 		return empty, nil
 	}
 
-	rows := data.ToMapSlice()
+	rows := tableRows(data)
 
 	b, err := marshalFunc(rows)
 	if err != nil {
-		return "", fmt.Errorf("marshal %s table (%d rows): %w", formatName, len(rows), err)
+		return "", fmt.Errorf("marshal %s table (%d rows): %w", formatName, data.RowCount(), err)
 	}
 
 	return string(b), nil
