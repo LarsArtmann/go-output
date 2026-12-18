@@ -4,6 +4,72 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Typed cells: numbers stay numbers (#15, the v0.x scope of ADR 0015)** —
+  `output.TextCell(s)` and `output.NumberCell(f)` reach a table through
+  `Table.AddRowCells([]Cell)`, `Table.AddRowCellsChecked`, or
+  `TableBuilder.AddRowCells(...)`. The JSON, YAML, TOML and JSONL formats emit
+  the value (`"Seconds": 2.1`, not `"2.1"`); every tabular format shows the
+  cell's shortest decimal text and is untouched. `Table.Rows` remains public
+  and the source of truth: a row edited through `Rows` renders as text again
+  instead of disagreeing with its cells. Tables built from strings alone
+  produce byte-identical output to before. The v1 step (`Rows` becomes
+  `[][]Cell`) stays deferred.
+- **`daghtml.WithScriptSrc(url)` (#35)** — the graph section references an
+  external copy of `daghtml.Script()` instead of inlining its ~31 KB; the
+  JSON data block and the init call stay with the section, and the page policy
+  of `daghtml.Render` allows the same origin for the reference.
+- **Unsupported-format errors name the fix (#36)** — `output.RenderTable`
+  without the activating import now answers `render table data: format "json"
+  is not activated: import "github.com/larsartmann/go-output/serialization" to
+  register its renderer` instead of `format "json" not supported`. The static
+  table behind it is exported as `output.ActivatingModule(format)`.
+- **Docs-as-code drift guard** — `docs_drift_test.go` in root pins the README
+  and website format tables (module and shape columns) to the registry, the
+  sibling-pin provider table to the real `Register*` call sites, and every
+  documented Go version to `go.mod`.
+
+### Fixed
+
+- **`daghtml` rejects malformed nonces (#35)** — `WithNonce` accepted any
+  string; a value outside the CSP nonce grammar (letters, digits, `+ / - _`,
+  at most two trailing `=`), the empty string included, made the browser drop
+  the policy silently. It now returns `*InvalidOptionError`. The package
+  documentation gained the Content-Security-Policy and static-asset sections
+  the issue asked for.
+- **`go.work.example` declared `go 1.26.4`** — Go rejected the workspace that
+  `nix run .#setup-workspace` generates ("module . requires go >= 1.27, but
+  go.work lists go 1.26.4"), so the documented onboarding path was broken.
+- **Documentation caught up with the code (#31, #36)** — README, website and
+  CONTRIBUTING state Go 1.27 (not 1.26), describe sub-modules as plain
+  `go get` dependencies that activate their formats on import (the website
+  still called them "not independently `go get`-able"), and the README and
+  website format tables list `serialization`, `markdown` and `tree` as the
+  modules behind json/yaml/toml, markdown and tree. `GOEXPERIMENT=jsonv2` is
+  no longer documented as required: `encoding/json/v2` is on by default in
+  Go 1.27. `docs/FORMAT_ARCHITECTURE.md` lost its pre-rename identifiers
+  (`TableData`, `RenderTableData`, `RenderAnyData`, `GraphRendererState`, ...)
+  and two false claims (root owning the markdown and tree formats; `nom/`
+  not depending on root); its shape matrix is now checked by
+  `TestDocs_ArchitectureShapeMatrixMatchesRegistry`.
+
+### Changed
+
+- **Release integrity: sibling pins are bumped before tagging** — the
+  published v0.39.0 sub-modules still pin their siblings at v0.38.7 (`d2`
+  even at two sentinel versions), so `go get .../d2`, `/markdown`, `/table`
+  and `/tui@v0.39.0` does not compile for consumers that do not pin the root
+  module too. Three script changes close the gap: `scripts/bump-sibling-pins.sh
+  vX.Y.Z` (new), a sibling-pin check in `scripts/pre-tag-check.sh vX.Y.Z` that
+  refuses any pin differing from the release version, and
+  `scripts/verify-consumer-build.sh vX.Y.Z` (new), which after the push
+  `go get`s and compiles every published module from a scratch consumer.
+  `scripts/tag-release.sh` now passes the version to the pre-tag check, so
+  the CI-green and pin gates also run on the primary tagging path.
+
 ## [v0.39.0] - 2026-12-18
 
 ### Added
