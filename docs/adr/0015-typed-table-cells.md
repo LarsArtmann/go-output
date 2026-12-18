@@ -1,7 +1,7 @@
 # ADR 0015: Typed Table Cells
 
 Date: 2026-12-18
-Status: Proposed (v1-API-scoped; see the decision)
+Status: Accepted. The v0.x scope is implemented (2026-12-18, unreleased; see Implementation notes). The v1 scope (`Table.Rows` becomes `[][]Cell`) stays deferred until the owner opens the v1 API conversation.
 Related: ADR 002 (shape matrix), ADR 004 (footer row), ADR 013 (error system), ADR 014 (API stability tiers)
 Issue: [#15 — Proposal: typed table cells so numeric columns survive JSON/YAML/CSV rendering](https://github.com/LarsArtmann/go-output/issues/15)
 
@@ -68,15 +68,49 @@ the v1 API conversation, not before it**: replacing `Table.Rows`
 consumed type in the library, and ADR 014's stability tiers put exactly
 this class of change behind the v1 boundary. Two concrete consequences:
 
-1. **Now (v0.x):** `TableBuilder` gains `AddRowCells([]Cell)` backed by an
-   internal `cells [][]Cell` that is nil while every row is text — so the
-   common all-text path stays allocation-free and every existing renderer
-   is untouched. The `AddRow([]string)` path remains canonical.
+1. **Now (v0.x):** `TableBuilder` gains `AddRowCells(cells ...Cell)` and
+   `Table` gains `AddRowCells([]Cell)` plus `AddRowCellsChecked([]Cell)`, all
+   backed by an internal `cells [][]Cell` that is nil while every row is
+   text — so the common all-text path stays allocation-free and every
+   existing renderer is untouched. The `AddRow([]string)` path remains
+   canonical.
 2. **v1 (deferred):** `Table.Rows` becomes `[][]Cell`; `AddRow` takes
    `[]Cell` with a convenience `AddRowText(...string)`; all renderers
    switch on `Cell.Kind` at one shared helper. This is queued behind the
    owner's decision on when the v1 API conversation happens — releases
    stay on v0 until then.
+
+## Implementation notes (2026-12-18)
+
+The v0.x scope shipped with these concrete shapes:
+
+- `output.TextCell(s string)` and `output.NumberCell(f float64)` in `cell.go`;
+  the zero `Cell` is the empty text cell. `NumberCell.String()` is the
+  shortest decimal form that round-trips (`strconv.FormatFloat(f, 'f', -1,
+  64)`), `Value()` returns the `float64`.
+- `Table.AddRowCells`, `Table.AddRowCellsChecked` (same `ErrColumnMismatch` as
+  `AddRowChecked`), `TableBuilder.AddRowCells(...Cell)` (variadic, matching
+  `AddRow`), `Table.HasTypedCells()` and `Table.ToValueMapSlice()` in
+  `table_cells.go`.
+- One fork in `serialization/table_rows.go`: `tableRows(data)` returns the
+  value maps when `HasTypedCells()` is true and the string maps otherwise.
+
+Rejected alternative 3 called a parallel `[][]Cell` a split brain by
+construction. The implementation avoids that with one rule: **`Rows` is the
+only source of truth, and a typed cell applies only while its `String()`
+still equals the string sitting in `Rows`.** `cells` is therefore a derived
+annotation, never a second copy: `AddRow`, `AddRowChecked` and
+`TableStore.AddRow` keep it index-aligned, and anything written to the public
+`Rows` field after the fact (an edited cell, a row appended by hand, a
+truncation) makes the stale annotation fall back to text instead of
+overriding what the caller sees.
+
+Proof, all in the test suite: the four CQRS goldens for typed tables pin the
+number encoding per format, the all-text goldens are byte-identical to
+before the change, `TestTypedCells_TextCellsRenderLikeAddRow` shows a row of
+text cells is an ordinary row, and `integration/typed_cells_test.go` renders
+all twelve non-data formats against a text twin and requires identical
+output.
 
 ## Consequences
 

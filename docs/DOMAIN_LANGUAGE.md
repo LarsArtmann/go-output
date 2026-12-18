@@ -13,6 +13,8 @@ Every term below should mean the **same thing** to everyone who reads it.
 | **Shape**          | A data shape an output format can render: table, tree, or graph                       | `ShapeTable`, `ShapeTree`, `ShapeGraph` — formats declare which they support     |
 | **Renderer**       | The core interface: `Render() (string, error)`                                        | Every format implements this — JSON, CSV, HTML, D2, DOT, Mermaid, etc.           |
 | **Table**          | Tabular data structure with headers, rows, and optional footer                        | Central data type shared across all table-capable formats                        |
+| **Cell**           | One table cell: a value plus its text form (`TextCell`, `NumberCell`)                 | Added with `AddRowCells`; data formats emit the value, tabular formats the text    |
+| **Activating Module** | The sub-module whose `init()` registers a format; importing it enables the format   | `output.ActivatingModule(format)`; root itself registers no built-in format        |
 | **TreeNode**       | A node in a tree hierarchy with id, label, children, metadata                         | Used by Tree, JSON Tree, YAML Tree, HTML Tree renderers                          |
 | **GraphNode**      | A node in a graph with branded ID, label, and optional shape                          | Used by DOT, Mermaid, JSON Graph, YAML Graph renderers                           |
 | **GraphEdge**      | A directed edge between two GraphNodes with optional label and style                  | Used alongside GraphNode in graph renderers                                      |
