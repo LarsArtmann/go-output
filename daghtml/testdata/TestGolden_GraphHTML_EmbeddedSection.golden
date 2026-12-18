@@ -1,10 +1,11 @@
 <div id="my-graph" class="dag-container" style="min-height:500px">
-  <div class="graph-controls">
+    <div class="graph-controls">
     <button class="graph-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
     <button class="graph-zoom-out" title="Zoom out" aria-label="Zoom out">&#8722;</button>
     <button class="graph-fit" title="Fit to view" aria-label="Fit to view">&#8962;</button>
   </div>
   <div class="graph-info">Scroll/pinch to zoom &middot; Drag to pan &middot; Click node to highlight</div>
+  <div class="graph-live" aria-live="polite" role="status"></div>
 </div>
 <script type="application/json" id="my-data">{"nodes":[{"id":"a","label":"Alpha","color":"#e8a838"},{"id":"b","label":"Beta","color":"#38e8a8"}],"edges":[{"from":"b","to":"a"}]}</script>
 <script>// initDAGGraph renders an interactive Sugiyama-layered DAG visualization into
@@ -13,14 +14,28 @@
 //
 // options is optional and may set:
 //   direction: "TB" (top-to-bottom, default) or "LR" (left-to-right)
-//   edgeLabels: true to draw Edge.Label text on the edge (default: tooltip only)
+//   showEdgeLabels: true to draw Edge.Label text on the edge (default: tooltip only)
 //   label: accessible name for the graph
 //
 // The function is idempotent: calling it multiple times on the same container
 // is a no-op (it checks for an existing <svg> child).
+// Layout constants (tune these to change the visual density):
+//   nodeH        — node box height in SVG units (32)
+//   padX/padY    — whitespace between the graph and its viewBox edge (50/50)
+//   gapX         — horizontal gap between nodes in the same layer (24)
+//   gapAcross    — gap between layer baselines (48)
+//   narrowCharW  — estimated width of a normal text glyph (7.2)
+//   wideCharW    — estimated width of a CJK/emoji glyph (11)
+//   baryPasses   — adaptive barycenter sweep count: 2 when the graph is
+//                  large (>300 nodes or >800 edges), else 4. Crossing
+//                  reduction quality saturates quickly; large graphs trade
+//                  the last two sweeps for speed.
 function initDAGGraph(containerId, dataScriptId, options) {
   var options = options || {};
-  var horizontal = options.direction === "LR";
+  var dir = options.direction || "TB";
+  var horizontal = dir === "LR" || dir === "RL";
+  var flipX = dir === "RL";
+  var flipY = dir === "BT";
 
   var container = document.getElementById(containerId);
   if (!container || container.querySelector("svg")) return;
@@ -45,7 +60,9 @@ function initDAGGraph(containerId, dataScriptId, options) {
     container.innerHTML +=
       '<div class="panel-empty"><div class="empty-icon">\u{1F5C2}</div>' +
       '<div class="empty-text">No nodes to display</div>' +
-      '<div class="empty-hint">Add nodes to the DAG to see the graph</div></div>';
+      '<div class="empty-hint">' +
+      (options.emptyHint || "Add nodes to the DAG to see the graph") +
+      "</div></div>";
     return;
   }
 
@@ -225,7 +242,10 @@ function initDAGGraph(containerId, dataScriptId, options) {
     return layer.slice();
   });
   var bestCrossings = countCrossings();
-  for (var pass = 0; pass < 4; pass++) {
+  // Adaptive pass count: crossing reduction is the expensive loop on big
+  // graphs, so large inputs get fewer sweeps at near-identical quality.
+  var baryPasses = renderNodes.length > 300 || intEdges.length > 800 ? 2 : 4;
+  for (var pass = 0; pass < baryPasses; pass++) {
     var forward = pass % 2 === 0;
     for (
       var r = forward ? 1 : layers.length - 2;
@@ -347,10 +367,12 @@ function initDAGGraph(containerId, dataScriptId, options) {
     return laneRank[i] * pitch + maxAcross / 2 + dv;
   }
   function toX(i, dv) {
-    return horizontal ? boxX + padX + laneV(i, dv) : pos[i] - uCenter;
+    var x = horizontal ? boxX + padX + laneV(i, dv) : pos[i] - uCenter;
+    return flipX ? -x : x;
   }
   function toY(i, dv) {
-    return horizontal ? pos[i] - uCenter : -padY + laneV(i, dv);
+    var y = horizontal ? pos[i] - uCenter : -padY + laneV(i, dv);
+    return flipY ? -y : y;
   }
 
   // Build SVG
@@ -393,11 +415,11 @@ function initDAGGraph(containerId, dataScriptId, options) {
     var label = document.createElementNS(ns, "text");
     label.classList.add("graph-layer-label");
     label.setAttribute("aria-hidden", "true");
-    label.setAttribute("x", boxX + 6);
-    label.setAttribute(
-      "y",
-      horizontal ? -padY + r * pitch + 16 : -padY + r * pitch + nodeH / 2 + 4,
-    );
+    var lx = flipX ? -boxX - 6 : boxX + 6;
+    label.setAttribute("x", lx);
+    if (flipX) label.setAttribute("text-anchor", "end");
+    var ly = horizontal ? -padY + r * pitch + 16 : -padY + r * pitch + nodeH / 2 + 4;
+    label.setAttribute("y", flipY ? -ly : ly);
     label.textContent = "L" + r;
     svg.appendChild(label);
   });
@@ -449,7 +471,7 @@ function initDAGGraph(containerId, dataScriptId, options) {
       var title = document.createElementNS(ns, "title");
       title.textContent = chain.label;
       g.appendChild(title);
-      if (options.edgeLabels) {
+      if (options.showEdgeLabels) {
         var a = points[Math.floor((points.length - 1) / 2)],
           b = points[Math.floor((points.length - 1) / 2) + 1];
         var text = document.createElementNS(ns, "text");
@@ -521,8 +543,46 @@ function initDAGGraph(containerId, dataScriptId, options) {
 
   // Pan & Zoom
   var vb = { x: boxX, y: boxY, w: boxW, h: boxH };
+  var hashTimer = null;
+
   function applyVB() {
     svg.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h);
+    scheduleHashWrite();
+  }
+
+  // Deep-linking: keep the current view-box in the URL hash so a zoomed
+  // region survives a reload or can be shared. Debounced, best-effort —
+  // embedded pages and non-browser hosts simply skip it.
+  function scheduleHashWrite() {
+    if (typeof location === "undefined" || typeof history === "undefined") return;
+    if (hashTimer) clearTimeout(hashTimer);
+    hashTimer = setTimeout(function () {
+      try {
+        var h =
+          containerId +
+          "=" +
+          [vb.x, vb.y, vb.w, vb.h]
+            .map(function (n) {
+              return Math.round(n * 100) / 100;
+            })
+            .join(",");
+        history.replaceState(null, "", "#" + h);
+      } catch (err) {
+        /* sandboxed or non-browser host: deep-linking is best-effort */
+      }
+    }, 300);
+  }
+  try {
+    if (typeof location !== "undefined" && location.hash) {
+      var m = location.hash
+        .slice(1)
+        .match(new RegExp("^" + containerId + "=(-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)$"));
+      if (m) {
+        vb = { x: +m[1], y: +m[2], w: Math.max(50, +m[3]), h: Math.max(30, +m[4]) };
+      }
+    }
+  } catch (err) {
+    /* non-browser host */
   }
   function zoomAt(cx, cy, factor) {
     var nw = Math.max(50, vb.w * factor),
@@ -578,12 +638,15 @@ function initDAGGraph(containerId, dataScriptId, options) {
       } else if (e.touches.length === 2) {
         var dx = e.touches[0].clientX - e.touches[1].clientX;
         var dy = e.touches[0].clientY - e.touches[1].clientY;
+        var rect = svg.getBoundingClientRect();
+        var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        var my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
         touchDrag = {
           pinch: Math.hypot(dx, dy),
           vw: vb.w,
           vh: vb.h,
-          cx: vb.x + vb.w / 2,
-          cy: vb.y + vb.h / 2,
+          cx: vb.x + ((mx - rect.left) / rect.width) * vb.w,
+          cy: vb.y + ((my - rect.top) / rect.height) * vb.h,
         };
       }
     },
@@ -604,16 +667,30 @@ function initDAGGraph(containerId, dataScriptId, options) {
         var dy = e.touches[0].clientY - e.touches[1].clientY;
         var dist = Math.hypot(dx, dy);
         var factor = touchDrag.pinch / dist;
-        vb.w = Math.max(50, touchDrag.vw * factor);
-        vb.h = Math.max(30, touchDrag.vh * factor);
-        vb.x = touchDrag.cx - vb.w / 2;
-        vb.y = touchDrag.cy - vb.h / 2;
+        var nw = Math.max(50, touchDrag.vw * factor);
+        var nh = Math.max(30, touchDrag.vh * factor);
+        // Scale around the gesture midpoint, not the view-box centre: the
+        // point between the fingers stays fixed under the zoom.
+        vb.x = touchDrag.cx - (touchDrag.cx - vb.x) * (nw / touchDrag.vw);
+        vb.y = touchDrag.cy - (touchDrag.cy - vb.y) * (nh / touchDrag.vh);
+        vb.w = nw;
+        vb.h = nh;
         applyVB();
       }
     },
     { passive: false },
   );
-  svg.addEventListener("touchend", function () {
+  svg.addEventListener("touchend", function (e) {
+    // One finger lifting from a pinch re-arms single-finger pan from the
+    // remaining touch, so the gesture continues instead of dying.
+    if (e.touches.length === 1 && !e.touches[0].target.closest(".graph-node")) {
+      var t = e.touches[0];
+      touchDrag = { x: t.clientX, y: t.clientY, vx: vb.x, vy: vb.y };
+    } else {
+      touchDrag = null;
+    }
+  });
+  svg.addEventListener("touchcancel", function () {
     touchDrag = null;
   });
 
@@ -684,6 +761,7 @@ function initDAGGraph(containerId, dataScriptId, options) {
       eg.querySelector("path").setAttribute("marker-end", isHL ? markerHLRef : markerRef);
     });
     selected = nid;
+    announce(renderNodes[nid].label + " selected");
   }
   Object.keys(nodeEls).forEach(function (id) {
     var g = nodeEls[id];
@@ -715,6 +793,139 @@ function initDAGGraph(containerId, dataScriptId, options) {
   svg.addEventListener("click", function (e) {
     if (!e.target.closest(".graph-node")) clearHL();
   });
+
+  // Live region + keyboard interaction. The live region div is rendered by
+  // the template inside the container; announcements are polite and also
+  // fire on selection changes.
+  var liveRegion = container.querySelector(".graph-live");
+  function announce(msg) {
+    if (liveRegion) liveRegion.textContent = msg;
+  }
+
+  function nodeCenter(i) {
+    return { x: toX(i, 0), y: toY(i, 0) };
+  }
+
+  // nearestNode picks the node closest to the focused one in the arrow's
+  // direction: nodes behind or exactly beside (delta <= 2 units on the
+  // primary axis) are skipped, then the ranking prefers small primary and
+  // secondary offsets.
+  function nearestNode(fromId, key) {
+    var from = nodeCenter(fromId);
+    var best = null;
+    var bestScore = Infinity;
+    renderNodes.forEach(function (_, i) {
+      if (i === fromId) return;
+      var c = nodeCenter(i);
+      var dx = c.x - from.x;
+      var dy = c.y - from.y;
+      var primary;
+      var secondary;
+      if (key === "ArrowRight") {
+        primary = dx;
+        secondary = Math.abs(dy);
+        if (primary <= 2) return;
+      } else if (key === "ArrowLeft") {
+        primary = -dx;
+        secondary = Math.abs(dy);
+        if (primary <= 2) return;
+      } else if (key === "ArrowDown") {
+        primary = dy;
+        secondary = Math.abs(dx);
+        if (primary <= 2) return;
+      } else {
+        primary = -dy;
+        secondary = Math.abs(dx);
+        if (primary <= 2) return;
+      }
+      var score = primary + secondary * 2;
+      if (score < bestScore) {
+        bestScore = score;
+        best = i;
+      }
+    });
+    return best;
+  }
+
+  svg.addEventListener(
+    "keydown",
+    function (e) {
+      var center = { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 };
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        zoomAt(center.x, center.y, 1 / 1.25);
+        announce("Zoomed in to " + Math.round((boxW / vb.w) * 100) + "%");
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        zoomAt(center.x, center.y, 1.25);
+        announce("Zoomed out to " + Math.round((boxW / vb.w) * 100) + "%");
+      } else if (e.key.indexOf("Arrow") === 0) {
+        e.preventDefault();
+        var active = document.activeElement;
+        if (active && active.classList && active.classList.contains("graph-node")) {
+          var from = parseInt(active.dataset.id, 10);
+          var next = nearestNode(from, e.key);
+          if (next !== null) {
+            nodeEls[next].focus();
+            select(next);
+            announce("Node " + renderNodes[next].label);
+            return;
+          }
+          announce("No node in that direction; panning instead");
+        }
+        var dx = (e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0) * vb.w * 0.15;
+        var dy = (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0) * vb.h * 0.15;
+        vb.x += dx;
+        vb.y += dy;
+        applyVB();
+      }
+    },
+  );
+
+  // Search filter: dim nodes whose id or label does not match; edges dim
+  // when neither endpoint matches. Clearing the query restores everything.
+  var searchInput = container.querySelector(".graph-search-input");
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      var q = searchInput.value.trim().toLowerCase();
+      var match = [];
+      renderNodes.forEach(function (n, i) {
+        var hay = (n.id + " " + n.label).toLowerCase();
+        match[i] = !q || hay.indexOf(q) !== -1;
+        nodeEls[i].classList.toggle("dimmed", !match[i]);
+      });
+      edgeEls.forEach(function (eg) {
+        var s = parseInt(eg.dataset.source, 10);
+        var t = parseInt(eg.dataset.target, 10);
+        eg.classList.toggle("dimmed", !!q && !match[s] && !match[t]);
+      });
+      var hits = match.filter(Boolean).length;
+      announce(q ? hits + " node(s) match" : "Filter cleared");
+    });
+  }
+
+  // Post-mount: measure real text widths (getComputedTextLength) and clip
+  // labels wider than their node box with an ellipsis. The estimate-driven
+  // box width stays; only the visual text clips, so wide glyphs (CJK,
+  // emoji) that the estimator mis-counts render correctly.
+  renderNodes.forEach(function (n, i) {
+    var text = nodeEls[i].querySelector("text");
+    if (!text || typeof text.getComputedTextLength !== "function") return;
+    var real = text.getComputedTextLength();
+    if (!real) return;
+    var avail = n.w - 12;
+    if (real <= avail) return;
+    var label = n.label;
+    while (label.length > 1) {
+      text.textContent = label + "\u2026";
+      if (text.getComputedTextLength() <= avail) break;
+      label = label.slice(0, -1);
+    }
+    text.textContent = label + "\u2026";
+    var title = nodeEls[i].querySelector("title") || document.createElementNS(ns, "title");
+    title.textContent = n.label;
+    if (!title.parentNode) nodeEls[i].insertBefore(title, text);
+  });
 }
 </script>
-<script>initDAGGraph("my-graph", "my-data");</script>
+<script>initDAGGraph("my-graph", "my-data", { direction: "TB", showEdgeLabels:  false , emptyHint: "" });</script>
