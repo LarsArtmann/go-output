@@ -53,6 +53,85 @@ type DAG struct {
 	Edges []Edge `json:"edges"`
 }
 
+// Issue describes one structural problem found by [DAG.Validate]. The
+// renderer silently tolerates every issue class, so Validate exists for
+// hosts that want to surface them instead.
+type Issue struct {
+	// Kind names the problem class: "duplicate-node", "unknown-endpoint",
+	// "self-loop", or "duplicate-edge".
+	Kind string
+
+	// Subject is the node ID, or the "from->to" pair, the issue was found on.
+	Subject string
+
+	// Message is the human-readable description.
+	Message string
+}
+
+// String renders the issue as "kind: subject — message".
+func (i Issue) String() string { return i.Kind + ": " + i.Subject + " — " + i.Message }
+
+// Validate returns the structural problems of the DAG that the renderer
+// would silently tolerate: duplicate node IDs, edges referencing unknown
+// node IDs, self-loops, and duplicate edges. An empty result means the DAG
+// is structurally clean. Validate never mutates the DAG and never errors —
+// every finding is data, not a failure to render.
+func (d DAG) Validate() []Issue {
+	seen := make(map[string]int, len(d.Nodes))
+	var issues []Issue
+
+	for _, n := range d.Nodes {
+		seen[n.ID]++
+		if seen[n.ID] == 2 {
+			issues = append(issues, Issue{
+				Kind:    "duplicate-node",
+				Subject: n.ID,
+				Message: "node ID appears more than once; edges bind to the last occurrence",
+			})
+		}
+	}
+
+	edgeSeen := make(map[string]int, len(d.Edges))
+	for _, e := range d.Edges {
+		key := e.From + "->" + e.To
+		edgeSeen[key]++
+
+		if _, ok := seen[e.From]; !ok {
+			issues = append(issues, Issue{
+				Kind:    "unknown-endpoint",
+				Subject: key,
+				Message: "edge source \"" + e.From + "\" has no node and will be dropped at render time",
+			})
+		}
+
+		if _, ok := seen[e.To]; !ok {
+			issues = append(issues, Issue{
+				Kind:    "unknown-endpoint",
+				Subject: key,
+				Message: "edge target \"" + e.To + "\" has no node and will be dropped at render time",
+			})
+		}
+
+		if e.From == e.To && seen[e.From] > 0 {
+			issues = append(issues, Issue{
+				Kind:    "self-loop",
+				Subject: key,
+				Message: "edge connects a node to itself",
+			})
+		}
+
+		if edgeSeen[key] == 2 {
+			issues = append(issues, Issue{
+				Kind:    "duplicate-edge",
+				Subject: key,
+				Message: "edge appears more than once; the JS renderer keeps one",
+			})
+		}
+	}
+
+	return issues
+}
+
 // NodeCount returns the number of nodes in the DAG.
 func (d DAG) NodeCount() int { return len(d.Nodes) }
 
