@@ -7,8 +7,8 @@ toolchain go1.27.5
 require (
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/x/exp/golden v0.1.0
-	github.com/larsartmann/go-output v0.38.7
-	github.com/larsartmann/go-output/testhelpers v0.38.7
+	github.com/larsartmann/go-output v0.39.0
+	github.com/larsartmann/go-output/testhelpers v0.39.0
 )
 
 require (
