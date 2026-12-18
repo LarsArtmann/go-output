@@ -5,11 +5,11 @@ go 1.27
 toolchain go1.27.5
 
 require (
-	github.com/larsartmann/go-output v0.38.7
-	github.com/larsartmann/go-output/delimited v0.38.7
-	github.com/larsartmann/go-output/markdown v0.38.7
-	github.com/larsartmann/go-output/serialization v0.38.7
-	github.com/larsartmann/go-output/tree v0.38.7
+	github.com/larsartmann/go-output v0.39.0
+	github.com/larsartmann/go-output/delimited v0.39.0
+	github.com/larsartmann/go-output/markdown v0.39.0
+	github.com/larsartmann/go-output/serialization v0.39.0
+	github.com/larsartmann/go-output/tree v0.39.0
 	github.com/onsi/ginkgo/v2 v2.37.0
 	github.com/onsi/gomega v1.45.0
 )
@@ -24,7 +24,7 @@ require (
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/pprof v0.0.0-20261207092506-5fc685c84086 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
-	github.com/larsartmann/go-output/escape v0.38.7 // indirect
+	github.com/larsartmann/go-output/escape v0.39.0 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
