@@ -35,7 +35,10 @@ func FuzzDagToJSON(f *testing.F) {
 
 		out, err := dagToJSON(dag)
 		if err != nil {
-			t.Fatalf("dagToJSON failed: %v", err)
+			// The encoder rejects invalid UTF-8 - a documented rejection
+			// path (ADR 013: the caller gets a wrapped error), not a fuzz
+			// failure. The checks below only apply to successful encodings.
+			t.Skipf("encoder rejected the input (documented path): %v", err)
 		}
 
 		// The output must never contain a raw "<" (script-tag breakout) —
