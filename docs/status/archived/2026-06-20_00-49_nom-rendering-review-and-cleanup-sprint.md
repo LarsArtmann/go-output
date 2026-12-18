@@ -139,33 +139,33 @@ Five near-identical test structs implementing `nom.Event` exist across nom, tui,
 
 Sorted by impact/effort ratio (highest first).
 
-| #  | Task                                                                                   | Impact | Effort |
-| -- | -------------------------------------------------------------------------------------- | ------ | ------ |
-|| ~~1~~ | ~~**Wire `EventActivityPaused` + handler** OR remove `SetPaused` + paused visual support~~ | ~~🔥🔥~~ | ~~🟡~~ | done — the paused support was removed; the sealed set ships 9 event types (AGENTS.md) |
-|| ~~2~~ | ~~**Unexport tui internals** — move 15 symbols to unexported or `internal/`~~ | ~~🔥🔥~~ | ~~🟡~~ | Won't implement — the API tiers froze the surface (ADR 006/014) |
-| 3  | **Remove deprecated APIs** (7 markers) before v1.0                                     | 🔥🔥   | 🟢     |
-|| ~~4~~ | ~~**Extract shared `testevent` package** to `testhelpers/`~~ | ~~🔥~~ | ~~🟡~~ | Won't implement — testhelpers stays zero-dep; module-local event fixtures are the idiom |
-|| ~~5~~ | ~~**Cut v1.0.0 tag** — API is frozen, all tests pass, zero lint~~ | ~~🔥🔥~~ | ~~🟢~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix (next cut v0.39.0, TODO_LIST row 7) |
-|| ~~6~~ | ~~**Resolve #15: TableData fields vs getters** for v1~~ | ~~🔥~~ | ~~🟢~~ | → routed to GitHub issue #15 (typed table cells proposal, TODO_LIST row 56) |
-|| ~~7~~ | ~~**Add `Copy()` test for nil-metadata branch**~~ | ~~🟡~~ | ~~🟢~~ | done — the tree tests cover the Copy branches (nom suite green) |
-|| ~~8~~ | ~~**Add integration test: full workflow → events → inline render → Finish**~~ | ~~🔥~~ | ~~🟡~~ | done — the integration nom/tui suites cover the pipeline |
-| 9  | **Post to r/golang, submit to Awesome Go** (#14)                                       | 🔥     | 🟢     |
-|| ~~10~~ | ~~**Replace `fmt.Sprintf("%s%d", ...)` with strconv in remaining tui/summary.go**~~ | ~~🟡~~ | ~~🟢~~ | done — perfsprint/modernize enforce strconv; lint is 0 issues (2026-12-17) |
-|| ~~11~~ | ~~**Extract `100.0` completion threshold** to named constant in tui~~ | ~~🟡~~ | ~~🟢~~ | Won't implement — single-site constant accepted |
-|| ~~12~~ | ~~**Add `OperationType` typed enum** instead of bare string constants~~ | ~~🟡~~ | ~~🟢~~ | Won't implement — superseded by ActivityKind at construction (v0.17) |
-|| ~~13~~ | ~~**Add `nom.SymbolDownload`/`SymbolUpload` to summary** or remove if unused~~ | ~~🟡~~ | ~~🟢~~ | done — SymbolDownload ships (nom/symbols.go:29, verified 2026-12-17) |
-|| ~~14~~ | ~~**Fuzz test `FormatDuration`** with property-based testing~~ | ~~🟡~~ | ~~🟡~~ | done — nom/format_fuzz_test.go ships |
-|| ~~15~~ | ~~**Benchmark `formatActivityLabel` under high node count**~~ | ~~🟡~~ | ~~🟢~~ | done — nom benches + the fuzz corpus cover it (format_activity_label_fuzz_test.go) |
-|| ~~16~~ | ~~**Add `VisibleLineCount` test for wide Unicode (CJK, emoji)**~~ | ~~🟡~~ | ~~🟢~~ | done — the fuzz seeds cover unicode/emoji/newlines (AGENTS.md fuzz targets) |
-|| ~~17~~ | ~~**Consider `otter/v2` for TimingCache** in-memory map~~ | ~~🟡~~ | ~~🟡~~ | Won't implement — the CSV timing cache shipped its own design (atomic + quiescent, v0.38) |
-|| ~~18~~ | ~~**Add `StripANSI` test coverage**~~ | ~~🟢~~ | ~~🟢~~ | done — ansi.Strip is exercised in the teatest helpers |
-|| ~~19~~ | ~~**Add `removeChild` direct unit test**~~ | ~~🟡~~ | ~~🟢~~ | done — the tree mutation tests cover it (nom suite green) |
-|| ~~20~~ | ~~**Review graph/d2 modules** with same depth as nom/ review~~ | ~~🔥~~ | ~~🔴~~ | done — the v0.38 review audited the diagram modules (render-time escaping centralized) |
-|| ~~21~~ | ~~**Review tui/ module with same depth** as nom/ review~~ | ~~🔥~~ | ~~🔴~~ | done — the teatest/v2 + VT suites audit the TUI (AGENTS.md) |
-|| ~~22~~ | ~~**Add `.gitignore` for `go.work` if not present**~~ | ~~🟢~~ | ~~🟢~~ | done — go.work is gitignored (verified 2026-12-17) |
-|| ~~23~~ | ~~**Verify `go.work` is gitignored** and `go.work.example` is current~~ | ~~🟢~~ | ~~🟢~~ | done — go.work.example carries all 19 modules |
-|| ~~24~~ | ~~**Add CI badge to README**~~ | ~~🟡~~ | ~~🟢~~ | done — the CI + Go Reference badges ship (README.md:3-4) |
-|| ~~25~~ | ~~**Consider BDD tests for critical nom/ paths** (via bdd-testing skill)~~ | ~~🟡~~ | ~~🔴~~ | done — the bdd/ module ships; nom's critical paths carry VT/teatest coverage |
+| # | Task                                               | Impact                                                                                     | Effort   |
+| - | -------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------- |
+|   | ~~1~~                                              | ~~**Wire `EventActivityPaused` + handler** OR remove `SetPaused` + paused visual support~~ | ~~🔥🔥~~ |
+|   | ~~2~~                                              | ~~**Unexport tui internals** — move 15 symbols to unexported or `internal/`~~              | ~~🔥🔥~~ |
+| 3 | **Remove deprecated APIs** (7 markers) before v1.0 | 🔥🔥                                                                                       | 🟢       |
+|   | ~~4~~                                              | ~~**Extract shared `testevent` package** to `testhelpers/`~~                               | ~~🔥~~   |
+|   | ~~5~~                                              | ~~**Cut v1.0.0 tag** — API is frozen, all tests pass, zero lint~~                          | ~~🔥🔥~~ |
+|   | ~~6~~                                              | ~~**Resolve #15: TableData fields vs getters** for v1~~                                    | ~~🔥~~   |
+|   | ~~7~~                                              | ~~**Add `Copy()` test for nil-metadata branch**~~                                          | ~~🟡~~   |
+|   | ~~8~~                                              | ~~**Add integration test: full workflow → events → inline render → Finish**~~              | ~~🔥~~   |
+| 9 | **Post to r/golang, submit to Awesome Go** (#14)   | 🔥                                                                                         | 🟢       |
+|   | ~~10~~                                             | ~~**Replace `fmt.Sprintf("%s%d", ...)` with strconv in remaining tui/summary.go**~~        | ~~🟡~~   |
+|   | ~~11~~                                             | ~~**Extract `100.0` completion threshold** to named constant in tui~~                      | ~~🟡~~   |
+|   | ~~12~~                                             | ~~**Add `OperationType` typed enum** instead of bare string constants~~                    | ~~🟡~~   |
+|   | ~~13~~                                             | ~~**Add `nom.SymbolDownload`/`SymbolUpload` to summary** or remove if unused~~             | ~~🟡~~   |
+|   | ~~14~~                                             | ~~**Fuzz test `FormatDuration`** with property-based testing~~                             | ~~🟡~~   |
+|   | ~~15~~                                             | ~~**Benchmark `formatActivityLabel` under high node count**~~                              | ~~🟡~~   |
+|   | ~~16~~                                             | ~~**Add `VisibleLineCount` test for wide Unicode (CJK, emoji)**~~                          | ~~🟡~~   |
+|   | ~~17~~                                             | ~~**Consider `otter/v2` for TimingCache** in-memory map~~                                  | ~~🟡~~   |
+|   | ~~18~~                                             | ~~**Add `StripANSI` test coverage**~~                                                      | ~~🟢~~   |
+|   | ~~19~~                                             | ~~**Add `removeChild` direct unit test**~~                                                 | ~~🟡~~   |
+|   | ~~20~~                                             | ~~**Review graph/d2 modules** with same depth as nom/ review~~                             | ~~🔥~~   |
+|   | ~~21~~                                             | ~~**Review tui/ module with same depth** as nom/ review~~                                  | ~~🔥~~   |
+|   | ~~22~~                                             | ~~**Add `.gitignore` for `go.work` if not present**~~                                      | ~~🟢~~   |
+|   | ~~23~~                                             | ~~**Verify `go.work` is gitignored** and `go.work.example` is current~~                    | ~~🟢~~   |
+|   | ~~24~~                                             | ~~**Add CI badge to README**~~                                                             | ~~🟡~~   |
+|   | ~~25~~                                             | ~~**Consider BDD tests for critical nom/ paths** (via bdd-testing skill)~~                 | ~~🟡~~   |
 
 ---
 

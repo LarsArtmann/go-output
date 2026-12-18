@@ -134,33 +134,33 @@ No regression tests for:
 
 Sorted by impact/effort ratio (highest first):
 
-| #  | Task                                                                       | Impact | Effort   | Category       |
-| -- | -------------------------------------------------------------------------- | ------ | -------- | -------------- |
-|| ~~1~~ | ~~Fix remaining 11 bare event literals in `nom/subscriber_test.go`~~ | ~~High~~ | ~~10min~~ | ~~Half-assed fix~~ | done — zero bare literals (grep 2026-12-17); typed event structs in use |
-|| ~~2~~ | ~~Fix TODO typo in `nom/inline_renderer.go:106`~~ | ~~Low~~ | ~~1min~~ | ~~Typo~~ | done — the line carries the estimatedRemaining field today; the TODO is gone |
-|| ~~3~~ | ~~Update `AGENTS.md` with all split-brain changes~~ | ~~High~~ | ~~20min~~ | ~~Process~~ | done — AGENTS.md carries the snapshot/theme/registry models (continuously maintained) |
-|| ~~4~~ | ~~Update `CHANGELOG.md` `[Unreleased]` with all fixes~~ | ~~High~~ | ~~15min~~ | ~~Process~~ | done — the releases shipped those entries |
-|| ~~5~~ | ~~Add `WriteFooter` to real `tableDataWriter` interface~~ | ~~Med~~ | ~~10min~~ | ~~Half-assed fix~~ | done — the real writer interface carries WriteFooter (examples/basic/renderers.go:78 uses it, verified 2026-12-17) |
-|| ~~6~~ | ~~Add `GetActivityCounts()` to subscriber, delete `activities` field~~ | ~~High~~ | ~~30min~~ | ~~Type model~~ | done — the O(1) counts cache ships (v0.38.0) |
-|| ~~7~~ | ~~Delete `dependencyTree` field, use local variable in render~~ | ~~Med~~ | ~~20min~~ | ~~Type model~~ | done — superseded by the v0.22 snapshot model (the subscriber owns the tree; snapshots are the read path) |
-|| ~~8~~ | ~~Add regression test for color detector agreement~~ | ~~High~~ | ~~20min~~ | ~~Test gap~~ | done — the writer-aware TTY detection tests + VT color-on test (TestVT_ColorOn_EmitsSGR) ship |
-|| ~~9~~ | ~~Make `nom.ColorX` vars immutable (convert to struct or const-equivalent)~~ | ~~Med~~ | ~~15min~~ | ~~Type model~~ | done — nom.Colors + the Theme system (v0.23.0) own the palette as values |
-| 10 | Unify `"No activities to display"` to single source of truth               | Low    | 10min    | Half-assed fix |
-|| ~~11~~ | ~~Add `detectNoColor` test in nom (currently zero test coverage)~~ | ~~High~~ | ~~15min~~ | ~~Test gap~~ | done — the writer-aware detection ships with VT tests (TestVT_*; SetNoColor used across the suite) |
-|| ~~12~~ | ~~Add terminal check to nom `detectNoColor()`~~ | ~~High~~ | ~~10min~~ | ~~Half-assed fix~~ | done — writerIsTTY is authoritative (AGENTS.md writer-aware TTY detection) |
-|| ~~13~~ | ~~Adopt `charmbracelet/x/term` for shared terminal detection~~ | ~~High~~ | ~~45min~~ | ~~Library~~ | done — x/term ships (writer FD probing, AGENTS.md) |
-|| ~~14~~ | ~~Create `nom.Theme` struct for color unification~~ | ~~Med~~ | ~~40min~~ | ~~Type model~~ | done — nom.Theme shipped in v0.23.0 (five presets) |
-|| ~~15~~ | ~~Have `tui` consume `nom.Theme` instead of own `terminalColors`~~ | ~~Med~~ | ~~30min~~ | ~~Type model~~ | done — tui/colors.go delegates the activity-state colors to nom.Colors (AGENTS.md semantic color delegation) |
-|| ~~16~~ | ~~Add typed events (sealed interface + type switch)~~ | ~~High~~ | ~~90min~~ | ~~Type model~~ | done — the sealed Event sum type shipped in v0.17.0 |
-|| ~~17~~ | ~~Add ActivityNode distinctness compile-time test~~ | ~~Low~~ | ~~5min~~ | ~~Test gap~~ | done — the branded-ID phantom types make mixing a compile error (go-branded-id) |
-|| ~~18~~ | ~~Add cross-reference comment to `nom/symbols.go` for tui color mirroring~~ | ~~Low~~ | ~~5min~~ | ~~Process~~ | done — superseded: the theme delegation replaced the mirroring entirely |
-|| ~~19~~ | ~~Consider `muesli/termenv` for color profile detection (TrueColor/256/ANSI)~~ | ~~Med~~ | ~~Research~~ | ~~Library~~ | done — superseded: lipgloss v2's colorprofile ships the profile detection |
-|| ~~20~~ | ~~Plan M4: Rename `Render()` methods in next minor version~~ | ~~Med~~ | ~~60min~~ | ~~Deferred~~ | done — superseded by ADR 014 (API stability tiers): Render() is the canonical contract |
-|| ~~21~~ | ~~Plan M5: Rename `ShapeBox` → `NodeShapeBox` in next minor~~ | ~~Med~~ | ~~60min~~ | ~~Deferred~~ | done — superseded by ADR 014: the NodeShape enum shipped as-is (frozen surface) |
-| 22 | Plan M6/M7: Introduce canonical `output.Direction` enum                    | Med    | 90min    | Deferred       |
-|| ~~23~~ | ~~Plan M8: Align style struct field names across root/d2~~ | ~~Med~~ | ~~45min~~ | ~~Deferred~~ | done — the style structs settled (NodeStyle/EdgeStyle in DOMAIN_LANGUAGE.md) |
-|| ~~24~~ | ~~Update `SPLIT-BRAIN.html` report with resolved status~~ | ~~Low~~ | ~~15min~~ | ~~Process~~ | done — the HTML was removed; docs/reviews holds the review artifacts (brutal review 2026-06-23) |
-|| ~~25~~ | ~~Run `brutal-self-review` skill for final quality gate~~ | ~~High~~ | ~~30min~~ | ~~Process~~ | done — multiple brutal reviews ran (docs/reviews/2026-06-23_08-30_brutal-self-review.html and later) |
+| #  | Task                                                         | Impact                                                                         | Effort   | Category       |
+| -- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ | -------- | -------------- |
+|    | ~~1~~                                                        | ~~Fix remaining 11 bare event literals in `nom/subscriber_test.go`~~           | ~~High~~ | ~~10min~~      |
+|    | ~~2~~                                                        | ~~Fix TODO typo in `nom/inline_renderer.go:106`~~                              | ~~Low~~  | ~~1min~~       |
+|    | ~~3~~                                                        | ~~Update `AGENTS.md` with all split-brain changes~~                            | ~~High~~ | ~~20min~~      |
+|    | ~~4~~                                                        | ~~Update `CHANGELOG.md` `[Unreleased]` with all fixes~~                        | ~~High~~ | ~~15min~~      |
+|    | ~~5~~                                                        | ~~Add `WriteFooter` to real `tableDataWriter` interface~~                      | ~~Med~~  | ~~10min~~      |
+|    | ~~6~~                                                        | ~~Add `GetActivityCounts()` to subscriber, delete `activities` field~~         | ~~High~~ | ~~30min~~      |
+|    | ~~7~~                                                        | ~~Delete `dependencyTree` field, use local variable in render~~                | ~~Med~~  | ~~20min~~      |
+|    | ~~8~~                                                        | ~~Add regression test for color detector agreement~~                           | ~~High~~ | ~~20min~~      |
+|    | ~~9~~                                                        | ~~Make `nom.ColorX` vars immutable (convert to struct or const-equivalent)~~   | ~~Med~~  | ~~15min~~      |
+| 10 | Unify `"No activities to display"` to single source of truth | Low                                                                            | 10min    | Half-assed fix |
+|    | ~~11~~                                                       | ~~Add `detectNoColor` test in nom (currently zero test coverage)~~             | ~~High~~ | ~~15min~~      |
+|    | ~~12~~                                                       | ~~Add terminal check to nom `detectNoColor()`~~                                | ~~High~~ | ~~10min~~      |
+|    | ~~13~~                                                       | ~~Adopt `charmbracelet/x/term` for shared terminal detection~~                 | ~~High~~ | ~~45min~~      |
+|    | ~~14~~                                                       | ~~Create `nom.Theme` struct for color unification~~                            | ~~Med~~  | ~~40min~~      |
+|    | ~~15~~                                                       | ~~Have `tui` consume `nom.Theme` instead of own `terminalColors`~~             | ~~Med~~  | ~~30min~~      |
+|    | ~~16~~                                                       | ~~Add typed events (sealed interface + type switch)~~                          | ~~High~~ | ~~90min~~      |
+|    | ~~17~~                                                       | ~~Add ActivityNode distinctness compile-time test~~                            | ~~Low~~  | ~~5min~~       |
+|    | ~~18~~                                                       | ~~Add cross-reference comment to `nom/symbols.go` for tui color mirroring~~    | ~~Low~~  | ~~5min~~       |
+|    | ~~19~~                                                       | ~~Consider `muesli/termenv` for color profile detection (TrueColor/256/ANSI)~~ | ~~Med~~  | ~~Research~~   |
+|    | ~~20~~                                                       | ~~Plan M4: Rename `Render()` methods in next minor version~~                   | ~~Med~~  | ~~60min~~      |
+|    | ~~21~~                                                       | ~~Plan M5: Rename `ShapeBox` → `NodeShapeBox` in next minor~~                  | ~~Med~~  | ~~60min~~      |
+| 22 | Plan M6/M7: Introduce canonical `output.Direction` enum      | Med                                                                            | 90min    | Deferred       |
+|    | ~~23~~                                                       | ~~Plan M8: Align style struct field names across root/d2~~                     | ~~Med~~  | ~~45min~~      |
+|    | ~~24~~                                                       | ~~Update `SPLIT-BRAIN.html` report with resolved status~~                      | ~~Low~~  | ~~15min~~      |
+|    | ~~25~~                                                       | ~~Run `brutal-self-review` skill for final quality gate~~                      | ~~High~~ | ~~30min~~      |
 
 ---
 

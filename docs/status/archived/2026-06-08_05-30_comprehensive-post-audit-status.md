@@ -102,15 +102,15 @@ Should extract to `escape.SlugifyID()` and reuse everywhere. Some sites have inc
 
 ### Tier 3 — All Items
 
-| #   | Task                                                                 | Effort | Impact         |
-| --- | -------------------------------------------------------------------- | ------ | -------------- |
-|| ~~3.1~~ | ~~Rename `TableDataBase` → `TableDataStore`~~ | ~~30 min~~ | ~~Low (breaking)~~ | done — the type ships as TableStore/TableData today; the leaking name is gone (grep 2026-12-17, zero hits) |
-|| ~~3.2~~ | ~~Rename `GraphRendererMixin` → `GraphRendererState`~~ | ~~30 min~~ | ~~Low (breaking)~~ | done — zero hits for GraphRendererMixin in the tree (grep 2026-12-17); GraphBuilder composition shipped instead |
-|| ~~3.3~~ | ~~Remove `DTO` suffix from serialization types~~ | ~~20 min~~ | ~~Low~~ | done — zero DTO suffixes in serialization (grep 2026-12-17) |
-|| ~~3.4~~ | ~~Invert `formatCapabilities` dependency (sub-modules register shapes)~~ | ~~45 min~~ | ~~High~~ | done — sub-modules self-register shapes via RegisterFormatShapes() in init() (the shipped architecture, ADR 002) |
-|| ~~3.5~~ | ~~Merge HTMLRenderer/StreamingHTMLRenderer generation~~ | ~~30 min~~ | ~~High~~ | Won't implement — the two HTML surfaces stayed separate; the streaming path shipped via CQRS (ADR 012) instead |
-|| ~~3.6~~ | ~~Inline `marshal.go` wrappers into `serialization/`~~ | ~~20 min~~ | ~~Low~~ | done — root's marshal helpers were reshaped into output.WriteRendered*/MarshalViaRenderer (v0.31-0.32) and serialization owns its encoders |
-|| ~~3.7~~ | ~~Use `html/template` for HTML generation~~ | ~~30 min~~ | ~~Medium~~ | Won't implement — html/template cannot evaluate expressions inside script/style text nodes; markup keeps typed builders (AGENTS.md library-policy note) |
+| # | Task    | Effort                                                                   | Impact     |
+| - | ------- | ------------------------------------------------------------------------ | ---------- |
+|   | ~~3.1~~ | ~~Rename `TableDataBase` → `TableDataStore`~~                            | ~~30 min~~ |
+|   | ~~3.2~~ | ~~Rename `GraphRendererMixin` → `GraphRendererState`~~                   | ~~30 min~~ |
+|   | ~~3.3~~ | ~~Remove `DTO` suffix from serialization types~~                         | ~~20 min~~ |
+|   | ~~3.4~~ | ~~Invert `formatCapabilities` dependency (sub-modules register shapes)~~ | ~~45 min~~ |
+|   | ~~3.5~~ | ~~Merge HTMLRenderer/StreamingHTMLRenderer generation~~                  | ~~30 min~~ |
+|   | ~~3.6~~ | ~~Inline `marshal.go` wrappers into `serialization/`~~                   | ~~20 min~~ |
+|   | ~~3.7~~ | ~~Use `html/template` for HTML generation~~                              | ~~30 min~~ |
 
 ### Other Identified Improvements
 
@@ -159,48 +159,48 @@ Sorted by impact × effort (Pareto):
 
 ### P0 — Do Immediately (30 min total)
 
-| # | Task                                                    | Effort | Why                                                    |
-| - | ------------------------------------------------------- | ------ | ------------------------------------------------------ |
-|| ~~1~~ | ~~Extract `escape.SlugifyID()` and unify all 4 call sites~~ | ~~15 min~~ | ~~Fixes inconsistent sanitization (latent bug in DOT/D2)~~ | done — escape.SlugifyID ships (escape/escape.go:95, verified 2026-12-17) |
-|| ~~2~~ | ~~Add race test for `RegisterTableDataMarshaler`~~ | ~~10 min~~ | ~~Proves thread safety of global registry~~ | Won't implement as a dedicated test — the -race leg (nom/tui/integration) exercises the registries concurrently |
-|| ~~3~~ | ~~Restore `CODE_OF_CONDUCT.md`~~ | ~~2 min~~ | ~~Was auto-deleted; should exist for community~~ | done — CODE_OF_CONDUCT.md exists at HEAD (verified 2026-12-17; BuildFlow's hook re-deletes it on some commits, AGENTS.md gotcha) |
+| # | Task  | Effort                                                      | Why        |
+| - | ----- | ----------------------------------------------------------- | ---------- |
+|   | ~~1~~ | ~~Extract `escape.SlugifyID()` and unify all 4 call sites~~ | ~~15 min~~ |
+|   | ~~2~~ | ~~Add race test for `RegisterTableDataMarshaler`~~          | ~~10 min~~ |
+|   | ~~3~~ | ~~Restore `CODE_OF_CONDUCT.md`~~                            | ~~2 min~~  |
 
 ### P1 — Architecture Improvements (2 hours)
 
-| # | Task                                                      | Effort | Why                                   |
-| - | --------------------------------------------------------- | ------ | ------------------------------------- |
-|| ~~4~~ | ~~Invert `formatCapabilities` — sub-modules register shapes~~ | ~~45 min~~ | ~~Biggest remaining architectural seam~~ | done — sub-modules self-register shapes via RegisterFormatShapes() in init() (the shipped architecture, ADR 002) |
-|| ~~5~~ | ~~Merge HTMLRenderer/StreamingHTMLRenderer generation~~ | ~~30 min~~ | ~~Single source of truth for HTML table~~ | Won't implement — the two HTML surfaces stayed separate; the streaming path shipped via CQRS (ADR 012) instead |
-|| ~~6~~ | ~~Use `html/template` for HTML generation~~ | ~~30 min~~ | ~~Robust auto-escaping~~ | Won't implement — html/template cannot evaluate expressions inside script/style text nodes; markup keeps typed builders (AGENTS.md library-policy note) |
-|| ~~7~~ | ~~Inline `marshal.go` wrappers into `serialization/`~~ | ~~20 min~~ | ~~Core shouldn't own marshaling~~ | done — root's marshal helpers were reshaped into output.WriteRendered*/MarshalViaRenderer (v0.31-0.32) and serialization owns its encoders |
+| # | Task  | Effort                                                        | Why        |
+| - | ----- | ------------------------------------------------------------- | ---------- |
+|   | ~~4~~ | ~~Invert `formatCapabilities` — sub-modules register shapes~~ | ~~45 min~~ |
+|   | ~~5~~ | ~~Merge HTMLRenderer/StreamingHTMLRenderer generation~~       | ~~30 min~~ |
+|   | ~~6~~ | ~~Use `html/template` for HTML generation~~                   | ~~30 min~~ |
+|   | ~~7~~ | ~~Inline `marshal.go` wrappers into `serialization/`~~        | ~~20 min~~ |
 
 ### P2 — Naming Cleanup (45 min, breaking changes)
 
-| #  | Task                                               | Effort | Why                               |
-| -- | -------------------------------------------------- | ------ | --------------------------------- |
-|| ~~8~~ | ~~Rename `TableDataBase` → `TableDataStore`~~ | ~~15 min~~ | ~~Current name leaks implementation~~ | done — the type ships as TableStore/TableData today; the leaking name is gone (grep 2026-12-17, zero hits) |
-|| ~~9~~ | ~~Rename `GraphRendererMixin` → `GraphRendererState`~~ | ~~15 min~~ | ~~"Mixin" leaks pattern choice~~ | done — zero hits for GraphRendererMixin in the tree (grep 2026-12-17); GraphBuilder composition shipped instead |
-|| ~~10~~ | ~~Remove `DTO` suffix from serialization types~~ | ~~15 min~~ | ~~Java-ism in Go code~~ | done — zero DTO suffixes in serialization (grep 2026-12-17) |
+| # | Task   | Effort                                                 | Why        |
+| - | ------ | ------------------------------------------------------ | ---------- |
+|   | ~~8~~  | ~~Rename `TableDataBase` → `TableDataStore`~~          | ~~15 min~~ |
+|   | ~~9~~  | ~~Rename `GraphRendererMixin` → `GraphRendererState`~~ | ~~15 min~~ |
+|   | ~~10~~ | ~~Remove `DTO` suffix from serialization types~~       | ~~15 min~~ |
 
 ### P3 — Polish (1 hour)
 
-| #  | Task                                                             | Effort | Why                                     |
-| -- | ---------------------------------------------------------------- | ------ | --------------------------------------- |
-|| ~~11~~ | ~~Resolve `TableData` field vs getter tension (document decision)~~ | ~~10 min~~ | ~~Design debt~~ | done — TableStore exposes Data(); the decision is codified in AGENTS.md's composition patterns |
-|| ~~12~~ | ~~Add `gomod2nix` for reproducible Nix builds~~ | ~~30 min~~ | ~~Nix sandbox compatibility~~ | Won't implement — superseded: the go-standard flake module + vendorHash own Nix reproducibility |
-|| ~~13~~ | ~~Configure BuildFlow to ignore root-package-files false positives~~ | ~~15 min~~ | ~~Pre-commit passes without `--no-verify`~~ | done (2026-12-17: .buildflow.yml carries the warnings_budget family; the pre-commit pass is documented in AGENTS.md) |
-|| ~~14~~ | ~~Investigate `go:generate stringer` for enums~~ | ~~20 min~~ | ~~Less hand-rolled boilerplate~~ | Won't implement — superseded by hand-written String() methods on the enums |
+| # | Task   | Effort                                                               | Why        |
+| - | ------ | -------------------------------------------------------------------- | ---------- |
+|   | ~~11~~ | ~~Resolve `TableData` field vs getter tension (document decision)~~  | ~~10 min~~ |
+|   | ~~12~~ | ~~Add `gomod2nix` for reproducible Nix builds~~                      | ~~30 min~~ |
+|   | ~~13~~ | ~~Configure BuildFlow to ignore root-package-files false positives~~ | ~~15 min~~ |
+|   | ~~14~~ | ~~Investigate `go:generate stringer` for enums~~                     | ~~20 min~~ |
 
 ### P4 — Documentation & Community
 
-| #  | Task                                                 | Effort | Why                              |
-| -- | ---------------------------------------------------- | ------ | -------------------------------- |
-|| ~~15~~ | ~~Write ADR 007 for NodeEdgeAppender interface~~ | ~~15 min~~ | ~~Documents architectural decision~~ | done — docs/adr/007-nom-composition-via-root-types.md |
-|| ~~16~~ | ~~Write ADR 008 for SlugifyID consolidation~~ | ~~10 min~~ | ~~Documents dedup decision~~ | done — docs/adr/008 (duplication thresholds); SlugifyID consolidation recorded in escape/ |
-|| ~~17~~ | ~~Update CHANGELOG.md with v0.7.0 changes~~ | ~~15 min~~ | ~~Release preparation~~ | done — CHANGELOG carries the v0.7.0 era entries |
-|| ~~18~~ | ~~Update README with optimization notes~~ | ~~10 min~~ | ~~Performance section~~ | done — README's performance/optimization claims were refreshed across the 0.3x releases |
-|| ~~19~~ | ~~Add benchmark for escape.D2 before/after NewReplacer~~ | ~~15 min~~ | ~~Quantify perf improvement~~ | Won't implement — no perf signal demanded in eight months; the escaping hot path is NewReplacer-based |
-|| ~~20~~ | ~~Add benchmark for table.buildStyleFunc style caching~~ | ~~15 min~~ | ~~Quantify perf improvement~~ | done — table/benchmark_test.go covers the render path including the style function |
+| # | Task   | Effort                                                   | Why        |
+| - | ------ | -------------------------------------------------------- | ---------- |
+|   | ~~15~~ | ~~Write ADR 007 for NodeEdgeAppender interface~~         | ~~15 min~~ |
+|   | ~~16~~ | ~~Write ADR 008 for SlugifyID consolidation~~            | ~~10 min~~ |
+|   | ~~17~~ | ~~Update CHANGELOG.md with v0.7.0 changes~~              | ~~15 min~~ |
+|   | ~~18~~ | ~~Update README with optimization notes~~                | ~~10 min~~ |
+|   | ~~19~~ | ~~Add benchmark for escape.D2 before/after NewReplacer~~ | ~~15 min~~ |
+|   | ~~20~~ | ~~Add benchmark for table.buildStyleFunc style caching~~ | ~~15 min~~ |
 
 ### P5 — Future Features (low priority)
 

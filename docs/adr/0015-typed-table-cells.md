@@ -39,11 +39,11 @@ func (c Cell) Value() any     // the native form for data formats
 
 Per-format renderers then do the right thing by construction:
 
-| Format                  | Rendering                             |
-| ----------------------- | ------------------------------------- |
-| JSON/YAML/TOML/JSONL    | `Value()` — numbers emit natively     |
-| CSV/TSV/Markdown/ASCII  | `String()` — the text form            |
-| graph formats           | `String()` (labels), numerics for axes later |
+| Format                 | Rendering                                    |
+| ---------------------- | -------------------------------------------- |
+| JSON/YAML/TOML/JSONL   | `Value()` — numbers emit natively            |
+| CSV/TSV/Markdown/ASCII | `String()` — the text form                   |
+| graph formats          | `String()` (labels), numerics for axes later |
 
 ## Rejected alternatives
 

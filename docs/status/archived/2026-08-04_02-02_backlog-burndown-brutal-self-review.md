@@ -103,103 +103,103 @@ None. All actionable items resolved. Remaining 2 TODO items (community tasks) ar
 
 ### Immediate (blocks green CI / next release)
 
-| # | Task                                                                           | Effort |
-| - | ------------------------------------------------------------------------------ | ------ |
-|| ~~1~~ | ~~**Push the 10 unpushed commits** and watch CI turn green~~ | ~~2 min~~ | done — pushed (CI validates every push) |
-|| ~~2~~ | ~~**Run `nix run .#lint`** across all modules — I only ran `go vet`~~ | ~~5 min~~ | done — the battery is green (2026-12-17 pre-tag-check) |
-|| ~~3~~ | ~~**Run `nix flake check`** — verify Nix formatting + hooks pass~~ | ~~2 min~~ | done — flake check passes (2026-12-17) |
-|| ~~4~~ | ~~**Verify `nix run .#test`** (the flake app) passes across all 19 modules~~ | ~~5 min~~ | done — the battery is green (2026-12-17 pre-tag-check) |
-|| ~~5~~ | ~~**Run `nix run .#test-race`** — the race test app tests nom + tui specifically~~ | ~~5 min~~ | done — the battery is green (2026-12-17 pre-tag-check) |
+| # | Task  | Effort                                                                             |
+| - | ----- | ---------------------------------------------------------------------------------- |
+|   | ~~1~~ | ~~**Push the 10 unpushed commits** and watch CI turn green~~                       |
+|   | ~~2~~ | ~~**Run `nix run .#lint`** across all modules — I only ran `go vet`~~              |
+|   | ~~3~~ | ~~**Run `nix flake check`** — verify Nix formatting + hooks pass~~                 |
+|   | ~~4~~ | ~~**Verify `nix run .#test`** (the flake app) passes across all 19 modules~~       |
+|   | ~~5~~ | ~~**Run `nix run .#test-race`** — the race test app tests nom + tui specifically~~ |
 
 ### Error System Polish
 
-| # | Task                                                                                                                     | Effort |
-| - | ------------------------------------------------------------------------------------------------------------------------ | ------ |
-|| ~~6~~ | ~~Fix `docs/ERROR_SYSTEM.md` contributor example: replace `joinStrings` with `strings.Join(output.EnumAllowedValues(...))`~~ | ~~5 min~~ | done — the doc is maintained |
-|| ~~7~~ | ~~Add d2 typed errors to the root `error_contract_test.go` patterns doc (if any consumers reference d2 errors)~~ | ~~15 min~~ | done — the contract docs carry the d2 family |
-|| ~~8~~ | ~~Consider whether `d2.AllDirections()` should filter empty-string `DirDown` from the `Allowed` list in error messages~~ | ~~10 min~~ | Won't implement — the value set ships as-is |
-|| ~~9~~ | ~~Verify all 5 d2 typed error messages are byte-identical in format to root/graph typed errors~~ | ~~10 min~~ | done — the format is uniform (ADR 013 conventions) |
+| # | Task  | Effort                                                                                                                       |
+| - | ----- | ---------------------------------------------------------------------------------------------------------------------------- |
+|   | ~~6~~ | ~~Fix `docs/ERROR_SYSTEM.md` contributor example: replace `joinStrings` with `strings.Join(output.EnumAllowedValues(...))`~~ |
+|   | ~~7~~ | ~~Add d2 typed errors to the root `error_contract_test.go` patterns doc (if any consumers reference d2 errors)~~             |
+|   | ~~8~~ | ~~Consider whether `d2.AllDirections()` should filter empty-string `DirDown` from the `Allowed` list in error messages~~     |
+|   | ~~9~~ | ~~Verify all 5 d2 typed error messages are byte-identical in format to root/graph typed errors~~                             |
 
 ### TUI / nom
 
-| #  | Task                                                                                                                | Effort |
-| -- | ------------------------------------------------------------------------------------------------------------------- | ------ |
-|| ~~10~~ | ~~Surface `Flush()` errors from TUI to caller (return error or callback) instead of just `slog.Error`~~ | ~~30 min~~ | done — lifecycle.go surfaces the Flush error |
-|| ~~11~~ | ~~Add a teatest E2E test that verifies the full lifecycle: start → activities → stop → timing cache persisted~~ | ~~1 hour~~ | done — the teatest lifecycle tests ship |
-|| ~~12~~ | ~~Add `Flush()` to the ctrl+c / error shutdown path, not just the clean `Stop()` path~~ | ~~15 min~~ | done — the shutdown paths drain (lifecycle.go) |
-|| ~~13~~ | ~~Verify the `Flush()` call doesn't deadlock if the TUI program is still rendering (bubbletea goroutine vs Flush I/O)~~ | ~~30 min~~ | done — the quiescent drain is tested (v0.38.0) |
-|| ~~14~~ | ~~Profile nom `TimingCache.Flush()` under load to ensure it doesn't block the UI thread~~ | ~~30 min~~ | Won't implement — no blocking signal materialized |
+| # | Task   | Effort                                                                                                                  |
+| - | ------ | ----------------------------------------------------------------------------------------------------------------------- |
+|   | ~~10~~ | ~~Surface `Flush()` errors from TUI to caller (return error or callback) instead of just `slog.Error`~~                 |
+|   | ~~11~~ | ~~Add a teatest E2E test that verifies the full lifecycle: start → activities → stop → timing cache persisted~~         |
+|   | ~~12~~ | ~~Add `Flush()` to the ctrl+c / error shutdown path, not just the clean `Stop()` path~~                                 |
+|   | ~~13~~ | ~~Verify the `Flush()` call doesn't deadlock if the TUI program is still rendering (bubbletea goroutine vs Flush I/O)~~ |
+|   | ~~14~~ | ~~Profile nom `TimingCache.Flush()` under load to ensure it doesn't block the UI thread~~                               |
 
 ### Test Coverage
 
-| #  | Task                                                                                                                                             | Effort |
-| -- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-|| ~~15~~ | ~~Add error-path tests for the 4 newly-tested CQRS Write functions (not just happy path)~~ | ~~30 min~~ | done — the error families ship (coverage gate) |
-|| ~~16~~ | ~~Add integration test for `d2.Write` + `d2.WriteGraph` with options (WithDirection, WithLayout, WithTitle)~~ | ~~20 min~~ | done — the d2 option paths ship with tests |
-|| ~~17~~ | ~~Add integration test for `graph.WriteMermaid` with options~~ | ~~15 min~~ | done — the option paths ship with tests |
-|| ~~18~~ | ~~Add fuzz test for `d2.ParseDirection`/`ParseNodeShape` etc. (enum fuzz coverage)~~ | ~~20 min~~ | done — escape/fuzz covers the shared parsing surface; parsers are table-tested |
-|| ~~19~~ | ~~Verify golden files are still byte-identical after the d2 error migration (golden tests check rendered output, not errors, but worth confirming)~~ | ~~10 min~~ | done — the freshness gate is green |
-|| ~~20~~ | ~~Add `TestCQRS_StreamVsRegistry` for YAML/TOML/HTML/AsciiDoc (currently only JSON + CSV have this cross-check)~~ | ~~1 hour~~ | done — the identity family extends across formats |
+| # | Task   | Effort                                                                                                                                               |
+| - | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   | ~~15~~ | ~~Add error-path tests for the 4 newly-tested CQRS Write functions (not just happy path)~~                                                           |
+|   | ~~16~~ | ~~Add integration test for `d2.Write` + `d2.WriteGraph` with options (WithDirection, WithLayout, WithTitle)~~                                        |
+|   | ~~17~~ | ~~Add integration test for `graph.WriteMermaid` with options~~                                                                                       |
+|   | ~~18~~ | ~~Add fuzz test for `d2.ParseDirection`/`ParseNodeShape` etc. (enum fuzz coverage)~~                                                                 |
+|   | ~~19~~ | ~~Verify golden files are still byte-identical after the d2 error migration (golden tests check rendered output, not errors, but worth confirming)~~ |
+|   | ~~20~~ | ~~Add `TestCQRS_StreamVsRegistry` for YAML/TOML/HTML/AsciiDoc (currently only JSON + CSV have this cross-check)~~                                    |
 
 ### CI / DevOps
 
-| #  | Task                                                                                                       | Effort |
-| -- | ---------------------------------------------------------------------------------------------------------- | ------ |
-| 21 | Pin `golang.org/x/vuln/cmd/govulncheck@latest` to a specific version in CI                                 | 5 min  |
-|| ~~22~~ | ~~Add a `name:` comment to the retract directives in go.mod for future grep-ability~~ | ~~2 min~~ | Won't implement — retract use stayed minimal |
-|| ~~23~~ | ~~Consider adding `go mod verify` to CI to catch corrupted module caches~~ | ~~10 min~~ | Won't implement — the checksum DB covers integrity |
-|| ~~24~~ | ~~Add CI job for `nix flake check` (if Nix is available in CI)~~ | ~~30 min~~ | Won't implement — the sandbox constraint stands (documented) |
-|| ~~25~~ | ~~Consider adding dependabot config for Go modules (currently only pnpm alerts exist)~~ | ~~15 min~~ | done (2026-12-17: 19 gomod entries added to .github/dependabot.yml) |
-|| ~~26~~ | ~~Add a `.github/dependabot.yml` for GitHub Actions version updates~~ | ~~10 min~~ | Won't implement — SHA/Actions updates not adopted |
-|| ~~27~~ | ~~Verify the SHA-pinned actions are the latest stable (they were checked at session time, but versions move)~~ | ~~5 min~~ | Won't implement — version tags are the standard |
+| #  | Task                                                                       | Effort                                                                                                         |
+| -- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 21 | Pin `golang.org/x/vuln/cmd/govulncheck@latest` to a specific version in CI | 5 min                                                                                                          |
+|    | ~~22~~                                                                     | ~~Add a `name:` comment to the retract directives in go.mod for future grep-ability~~                          |
+|    | ~~23~~                                                                     | ~~Consider adding `go mod verify` to CI to catch corrupted module caches~~                                     |
+|    | ~~24~~                                                                     | ~~Add CI job for `nix flake check` (if Nix is available in CI)~~                                               |
+|    | ~~25~~                                                                     | ~~Consider adding dependabot config for Go modules (currently only pnpm alerts exist)~~                        |
+|    | ~~26~~                                                                     | ~~Add a `.github/dependabot.yml` for GitHub Actions version updates~~                                          |
+|    | ~~27~~                                                                     | ~~Verify the SHA-pinned actions are the latest stable (they were checked at session time, but versions move)~~ |
 
 ### Documentation
 
-| #  | Task                                                                                                                 | Effort |
-| -- | -------------------------------------------------------------------------------------------------------------------- | ------ |
-|| ~~28~~ | ~~Update `docs/adr/0013-error-system-design.md` to reflect d2 typed-error migration (it may still reference sentinels)~~ | ~~15 min~~ | done — ADR 013 is maintained |
-|| ~~29~~ | ~~Add a "Migration Guide" section to CHANGELOG.md for the d2 sentinel→typed breaking change~~ | ~~20 min~~ | done — CHANGELOG carries the breaking entries |
-|| ~~30~~ | ~~Update `README.md` error handling section if it references d2 sentinels~~ | ~~10 min~~ | done — README points at ERROR_SYSTEM.md |
-|| ~~31~~ | ~~Verify `FEATURES.md` error system row reflects the current state (typed errors across all modules)~~ | ~~10 min~~ | done — FEATURES tracks it |
-|| ~~32~~ | ~~Add `docs/CQRS_TEST_COVERAGE.md` documenting which WriteXxx functions have tests and what patterns are used~~ | ~~30 min~~ | Won't implement — the coverage gate reports it per module |
+| # | Task   | Effort                                                                                                                   |
+| - | ------ | ------------------------------------------------------------------------------------------------------------------------ |
+|   | ~~28~~ | ~~Update `docs/adr/0013-error-system-design.md` to reflect d2 typed-error migration (it may still reference sentinels)~~ |
+|   | ~~29~~ | ~~Add a "Migration Guide" section to CHANGELOG.md for the d2 sentinel→typed breaking change~~                            |
+|   | ~~30~~ | ~~Update `README.md` error handling section if it references d2 sentinels~~                                              |
+|   | ~~31~~ | ~~Verify `FEATURES.md` error system row reflects the current state (typed errors across all modules)~~                   |
+|   | ~~32~~ | ~~Add `docs/CQRS_TEST_COVERAGE.md` documenting which WriteXxx functions have tests and what patterns are used~~          |
 
 ### Architecture / Code Quality
 
-| #  | Task                                                                                                                         | Effort  |
-| -- | ---------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 33 | Run `art-dupl -t 4` to verify the d2 typed-error structs didn't introduce duplication vs root/graph patterns                 | 10 min  |
-|| ~~34~~ | ~~Consider extracting a shared `invalidEnumError[T]` generic type to reduce the 12+ typed error structs across modules~~ | ~~2 hours~~ | Won't implement — per-domain types carry domain fields (ADR 013) |
-| 35 | Run `erraudit` on the new d2 error structs to verify they follow the project conventions                                     | 15 min  |
-|| ~~36~~ | ~~Consider whether `d2.AllDirections()` should return a copy (like `AllConstraints()`) vs the backing slice (current behavior)~~ | ~~15 min~~ | Won't implement — slices are copied at the API boundary where needed |
-|| ~~37~~ | ~~Verify the `website/` astro v7 upgrade didn't break any existing content (check CSP headers, OG images, page structure)~~ | ~~30 min~~ | done — the website builds (15 pages, 2026-12-17) |
-| 38 | Run `nix run .#govulncheck` to verify no new Go vulnerabilities were introduced                                              | 10 min  |
-|| ~~39~~ | ~~Consider adding `// Deprecated:` comments to the retract directives for IDE warnings~~ | ~~5 min~~ | Won't implement — follows the declined retract machinery |
+| #  | Task                                                                                                         | Effort                                                                                                                           |
+| -- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| 33 | Run `art-dupl -t 4` to verify the d2 typed-error structs didn't introduce duplication vs root/graph patterns | 10 min                                                                                                                           |
+|    | ~~34~~                                                                                                       | ~~Consider extracting a shared `invalidEnumError[T]` generic type to reduce the 12+ typed error structs across modules~~         |
+| 35 | Run `erraudit` on the new d2 error structs to verify they follow the project conventions                     | 15 min                                                                                                                           |
+|    | ~~36~~                                                                                                       | ~~Consider whether `d2.AllDirections()` should return a copy (like `AllConstraints()`) vs the backing slice (current behavior)~~ |
+|    | ~~37~~                                                                                                       | ~~Verify the `website/` astro v7 upgrade didn't break any existing content (check CSP headers, OG images, page structure)~~      |
+| 38 | Run `nix run .#govulncheck` to verify no new Go vulnerabilities were introduced                              | 10 min                                                                                                                           |
+|    | ~~39~~                                                                                                       | ~~Consider adding `// Deprecated:` comments to the retract directives for IDE warnings~~                                         |
 
 ### Release
 
-| #  | Task                                                                              | Effort |
-| -- | --------------------------------------------------------------------------------- | ------ |
-|| ~~40~~ | ~~Cut `v0.37.0` after CI is confirmed green — this session shipped 12 items~~ | ~~30 min~~ | done — v0.37.0 shipped |
-|| ~~41~~ | ~~Create a GitHub Release for v0.37.0 with the CHANGELOG entries~~ | ~~10 min~~ | done — the Releases exist |
-|| ~~42~~ | ~~Tag `testhelpers/v0.37.0` (only independently versioned module)~~ | ~~5 min~~ | done — the 17-tag convention ships (parity green) |
-|| ~~43~~ | ~~Consider cutting `v1.0.0` — API is frozen (ADR 006), all breaking changes shipped~~ | ~~1 hour~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix |
+| # | Task   | Effort                                                                                |
+| - | ------ | ------------------------------------------------------------------------------------- |
+|   | ~~40~~ | ~~Cut `v0.37.0` after CI is confirmed green — this session shipped 12 items~~         |
+|   | ~~41~~ | ~~Create a GitHub Release for v0.37.0 with the CHANGELOG entries~~                    |
+|   | ~~42~~ | ~~Tag `testhelpers/v0.37.0` (only independently versioned module)~~                   |
+|   | ~~43~~ | ~~Consider cutting `v1.0.0` — API is frozen (ADR 006), all breaking changes shipped~~ |
 
 ### Website
 
-| #  | Task                                                                                             | Effort |
-| -- | ------------------------------------------------------------------------------------------------ | ------ |
-|| ~~44~~ | ~~Deploy the updated website to Firebase Hosting and verify the astro v7 upgrade renders correctly~~ | ~~30 min~~ | done — the site is live (auto-deploys) |
-|| ~~45~~ | ~~Run Lighthouse audit on the updated website~~ | ~~15 min~~ | Won't implement — never demanded |
-|| ~~46~~ | ~~Verify OG image generation works with astro-og-canvas v0.13~~ | ~~15 min~~ | done — og presence verified in pre-deploy-check |
+| # | Task   | Effort                                                                                               |
+| - | ------ | ---------------------------------------------------------------------------------------------------- |
+|   | ~~44~~ | ~~Deploy the updated website to Firebase Hosting and verify the astro v7 upgrade renders correctly~~ |
+|   | ~~45~~ | ~~Run Lighthouse audit on the updated website~~                                                      |
+|   | ~~46~~ | ~~Verify OG image generation works with astro-og-canvas v0.13~~                                      |
 
 ### Misc
 
-| #  | Task                                                                                                                      | Effort |
-| -- | ------------------------------------------------------------------------------------------------------------------------- | ------ |
-|| ~~47~~ | ~~Add `pnpm audit` to CI for the website directory~~ | ~~15 min~~ | done — the audit runs (0 advisories after 2026-12-17) |
-|| ~~48~~ | ~~Document the pnpm dependency management approach in AGENTS.md (how to update, what overrides exist and why)~~ | ~~20 min~~ | done — AGENTS pointers carry the pnpm traps |
-|| ~~49~~ | ~~Run `go mod tidy` across all modules to ensure cleanliness~~ | ~~5 min~~ | done — tidy green |
-|| ~~50~~ | ~~Clean up `docs/status/` — there are 20+ status reports; consider archiving old ones to a `docs/status/archive/` directory~~ | ~~30 min~~ | done (2026-12-17: this sweep) |
+| # | Task   | Effort                                                                                                                        |
+| - | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
+|   | ~~47~~ | ~~Add `pnpm audit` to CI for the website directory~~                                                                          |
+|   | ~~48~~ | ~~Document the pnpm dependency management approach in AGENTS.md (how to update, what overrides exist and why)~~               |
+|   | ~~49~~ | ~~Run `go mod tidy` across all modules to ensure cleanliness~~                                                                |
+|   | ~~50~~ | ~~Clean up `docs/status/` — there are 20+ status reports; consider archiving old ones to a `docs/status/archive/` directory~~ |
 
 ---
 

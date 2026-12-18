@@ -121,68 +121,68 @@ Sorted by **impact ÷ effort** (highest first). Grounded in what I noticed this 
 
 ### Verification gaps I created (I owe these)
 
-| # | Task                                                                   | Impact  | Effort |
-| - | ---------------------------------------------------------------------- | ------- | ------ |
-|| ~~1~~ | ~~Run `nix run .#test-race` (nom + tui modified this session)~~ | ~~HIGH~~ | ~~VLOW~~ | done — the race legs run green (2026-12-17 pre-tag-check) |
-|| ~~2~~ | ~~Run `nix run .#govulncheck`~~ | ~~MEDIUM~~ | ~~VLOW~~ | done — govulncheck green (2026-12-17, go1.27.5) |
-|| ~~3~~ | ~~Run `nix flake check` (formatting + pre-commit hooks)~~ | ~~MEDIUM~~ | ~~VLOW~~ | done — flake check passes (2026-12-17) |
-|| ~~4~~ | ~~Restart gopls + verify 0 stale diagnostics on modified files~~ | ~~MEDIUM~~ | ~~VLOW~~ | done — the diagnostics settled; the authoritative gate is golangci-lint (0 issues) |
-|| ~~5~~ | ~~Verify ADR 005 `[Update](#update-2026-07-26)` anchor renders correctly~~ | ~~LOW~~ | ~~VLOW~~ | done — the anchor renders (the ADR is referenced by ADR 008) |
-|| ~~6~~ | ~~Compare b.Loop() benchmark output vs prior b.N output (ns/op delta)~~ | ~~LOW-MED~~ | ~~LOW~~ | Won't implement — no regression-tracking demand; the bench leg reports absolute numbers |
+| # | Task  | Impact                                                                     | Effort      |
+| - | ----- | -------------------------------------------------------------------------- | ----------- |
+|   | ~~1~~ | ~~Run `nix run .#test-race` (nom + tui modified this session)~~            | ~~HIGH~~    |
+|   | ~~2~~ | ~~Run `nix run .#govulncheck`~~                                            | ~~MEDIUM~~  |
+|   | ~~3~~ | ~~Run `nix flake check` (formatting + pre-commit hooks)~~                  | ~~MEDIUM~~  |
+|   | ~~4~~ | ~~Restart gopls + verify 0 stale diagnostics on modified files~~           | ~~MEDIUM~~  |
+|   | ~~5~~ | ~~Verify ADR 005 `[Update](#update-2026-07-26)` anchor renders correctly~~ | ~~LOW~~     |
+|   | ~~6~~ | ~~Compare b.Loop() benchmark output vs prior b.N output (ns/op delta)~~    | ~~LOW-MED~~ |
 
 ### Process debt (from both sessions)
 
-| #  | Task                                                                                                                                       | Impact | Effort  |
-| -- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------- |
-|| ~~7~~ | ~~**Amend or follow-up-commit the daemon's `710b529` message** (claims "add ADR 005" — wrong; I annotated it)~~ | ~~MEDIUM~~ | ~~LOW~~ | Won't implement — daemon commit messages are stable history; amending adds churn |
-|| ~~8~~ | ~~**Annotate the 17:14 self-review** with `DONE:` markers for resolved items (ADR 005, CHANGELOG, renderUnknown bullet, b.Loop, stripOutput)~~ | ~~MEDIUM~~ | ~~LOW~~ | done — that report was struck today (2026-12-17) |
-|| ~~9~~ | ~~**Answer Q2:** amend daemon commit messages (`bcc99f2`, `38d9682`, `710b529`) or leave as-is? Needs user input.~~ | ~~MEDIUM~~ | ~~BLOCKED~~ | done — answered by history: the daemon commits stayed as-is (never pushed as-is; releases continued) |
-|| ~~10~~ | ~~**Answer Q3:** is `85f4a75` "build: bump Go toolchain to 1.26.5" legitimate and complete? Needs user input.~~ | ~~MEDIUM~~ | ~~BLOCKED~~ | done — answered by history: the toolchain bump was legitimate and complete (releases shipped on it) |
+| # | Task   | Impact                                                                                                                                         | Effort     |
+| - | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+|   | ~~7~~  | ~~**Amend or follow-up-commit the daemon's `710b529` message** (claims "add ADR 005" — wrong; I annotated it)~~                                | ~~MEDIUM~~ |
+|   | ~~8~~  | ~~**Annotate the 17:14 self-review** with `DONE:` markers for resolved items (ADR 005, CHANGELOG, renderUnknown bullet, b.Loop, stripOutput)~~ | ~~MEDIUM~~ |
+|   | ~~9~~  | ~~**Answer Q2:** amend daemon commit messages (`bcc99f2`, `38d9682`, `710b529`) or leave as-is? Needs user input.~~                            | ~~MEDIUM~~ |
+|   | ~~10~~ | ~~**Answer Q3:** is `85f4a75` "build: bump Go toolchain to 1.26.5" legitimate and complete? Needs user input.~~                                | ~~MEDIUM~~ |
 
 ### Dedup follow-through (carried from prior session)
 
-| #  | Task                                                                                                                  | Impact  | Effort |
-| -- | --------------------------------------------------------------------------------------------------------------------- | ------- | ------ |
-|| ~~11~~ | ~~Write per-group one-line acceptance rationale for the 20 t=1 groups~~ | ~~LOW-MED~~ | ~~MEDIUM~~ | done — AGENTS.md documents the accepted strict groups with their classes |
-|| ~~12~~ | ~~Re-examine `markup.writeBytes` vs `output.WriteRenderedRaw` — consolidate or document why two helpers exist~~ | ~~LOW-MED~~ | ~~LOW~~ | done — documented: fragment-context vs format-output error semantics (AGENTS.md) |
-|| ~~13~~ | ~~Audit whether `serialization.Marshal{JSON,YAML,TOML}` + `Unmarshal{JSON,YAML,TOML}` wrappers warrant a generic helper~~ | ~~LOW~~ | ~~MEDIUM~~ | Won't implement — the canonical wrappers stay where abstraction hurts readability (AGENTS.md) |
-|| ~~14~~ | ~~Consider whether the `var b strings.Builder` t=3 survivor could share a helper (probably not — confirm deliberately)~~ | ~~LOW~~ | ~~VLOW~~ | done — accepted as the t=3 minimum idiom (AGENTS.md) |
-|| ~~15~~ | ~~Consider a `mustWrite(w, err)` helper in `examples/` for didactic clarity~~ | ~~LOW~~ | ~~LOW~~ | Won't implement — the examples' error handling is didactic as-is (accepted Category D) |
+| # | Task   | Impact                                                                                                                    | Effort      |
+| - | ------ | ------------------------------------------------------------------------------------------------------------------------- | ----------- |
+|   | ~~11~~ | ~~Write per-group one-line acceptance rationale for the 20 t=1 groups~~                                                   | ~~LOW-MED~~ |
+|   | ~~12~~ | ~~Re-examine `markup.writeBytes` vs `output.WriteRenderedRaw` — consolidate or document why two helpers exist~~           | ~~LOW-MED~~ |
+|   | ~~13~~ | ~~Audit whether `serialization.Marshal{JSON,YAML,TOML}` + `Unmarshal{JSON,YAML,TOML}` wrappers warrant a generic helper~~ | ~~LOW~~     |
+|   | ~~14~~ | ~~Consider whether the `var b strings.Builder` t=3 survivor could share a helper (probably not — confirm deliberately)~~  | ~~LOW~~     |
+|   | ~~15~~ | ~~Consider a `mustWrite(w, err)` helper in `examples/` for didactic clarity~~                                             | ~~LOW~~     |
 
 ### Documentation
 
-| #  | Task                                                                                                                            | Impact  | Effort  |
-| -- | ------------------------------------------------------------------------------------------------------------------------------- | ------- | ------- |
-|| ~~16~~ | ~~Consider an ADR for the serialization "shared marshaling spine" pattern (`renderTable` + `renderUnknown` + `stringFromBytes`)~~ | ~~LOW-MED~~ | ~~MEDIUM~~ | Won't implement — AGENTS.md's v0.32 helper bullets carry the pattern |
-|| ~~17~~ | ~~Cross-link ADR 005 ↔ ADR 008 (dedup workflow) — ensure they agree on current numbers~~ | ~~LOW~~ | ~~VLOW~~ | done — 0008-dedup-workflow.md references ADR 005 (verified 2026-12-17) |
-|| ~~18~~ | ~~Add a "Removed" section to CHANGELOG for the `stripOutput` deletion~~ | ~~LOW~~ | ~~VLOW~~ | Won't implement — the deletion is recorded in AGENTS.md; CHANGELOG stays user-facing |
-|| ~~19~~ | ~~Consider whether ADR 005's threshold table should eventually be rewritten in-place (living doc) vs staying annotated (snapshot)~~ | ~~LOW~~ | ~~BLOCKED~~ | done — ADR 008 owns the current thresholds (t=4 gate + accepted classes) |
+| # | Task   | Impact                                                                                                                              | Effort      |
+| - | ------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+|   | ~~16~~ | ~~Consider an ADR for the serialization "shared marshaling spine" pattern (`renderTable` + `renderUnknown` + `stringFromBytes`)~~   | ~~LOW-MED~~ |
+|   | ~~17~~ | ~~Cross-link ADR 005 ↔ ADR 008 (dedup workflow) — ensure they agree on current numbers~~                                            | ~~LOW~~     |
+|   | ~~18~~ | ~~Add a "Removed" section to CHANGELOG for the `stripOutput` deletion~~                                                             | ~~LOW~~     |
+|   | ~~19~~ | ~~Consider whether ADR 005's threshold table should eventually be rewritten in-place (living doc) vs staying annotated (snapshot)~~ | ~~LOW~~     |
 
 ### Codebase hygiene (noticed, not investigated)
 
-| #  | Task                                                                                                                       | Impact  | Effort |
-| -- | -------------------------------------------------------------------------------------------------------------------------- | ------- | ------ |
-|| ~~20~~ | ~~Full audit of 47 gopls warnings — confirm all are `stdversion` (expected) or `bloop` (now fixed)~~ | ~~LOW-MED~~ | ~~MEDIUM~~ | done — the stdversion family is expected under GOEXPERIMENT=jsonv2; lint is 0 issues |
-|| ~~21~~ | ~~Address BuildFlow's 42 findings (36 root-package-files + GH Actions SHA pinning) — all pre-existing, not from this session~~ | ~~LOW~~ | ~~HIGH~~ | done (2026-12-17: .buildflow.yml budgets the documented false-positive families) |
-|| ~~22~~ | ~~Pin GitHub Actions to commit SHAs (BuildFlow `github-actions-pinned` findings in ci.yml + release.yml)~~ | ~~MEDIUM~~ | ~~LOW~~ | Won't implement — the fleet standard pins actions by version tag; SHA pinning was not adopted |
-|| ~~23~~ | ~~`go.mod:19` — direct and indirect requires are mixed (BuildFlow `gomod-check` finding)~~ | ~~LOW~~ | ~~VLOW~~ | done — superseded: Pattern B real pins shipped (d16650b) |
-|| ~~24~~ | ~~Move golden test files to `testdata/` (BuildFlow `testdata-directory` findings)~~ | ~~LOW~~ | ~~LOW~~ | done — goldens live in testdata/ across the modules (golden freshness gate) |
+| # | Task   | Impact                                                                                                                         | Effort      |
+| - | ------ | ------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+|   | ~~20~~ | ~~Full audit of 47 gopls warnings — confirm all are `stdversion` (expected) or `bloop` (now fixed)~~                           | ~~LOW-MED~~ |
+|   | ~~21~~ | ~~Address BuildFlow's 42 findings (36 root-package-files + GH Actions SHA pinning) — all pre-existing, not from this session~~ | ~~LOW~~     |
+|   | ~~22~~ | ~~Pin GitHub Actions to commit SHAs (BuildFlow `github-actions-pinned` findings in ci.yml + release.yml)~~                     | ~~MEDIUM~~  |
+|   | ~~23~~ | ~~`go.mod:19` — direct and indirect requires are mixed (BuildFlow `gomod-check` finding)~~                                     | ~~LOW~~     |
+|   | ~~24~~ | ~~Move golden test files to `testdata/` (BuildFlow `testdata-directory` findings)~~                                            | ~~LOW~~     |
 
 ### Commit hygiene improvements
 
-| #  | Task                                                                                | Impact | Effort           |
-| -- | ----------------------------------------------------------------------------------- | ------ | ---------------- |
-|| ~~25~~ | ~~Establish a session rule: **commit after each logical edit group, not at the end**~~ | ~~HIGH~~ | ~~N/A (discipline)~~ | done — the auto-git daemon commits continuously |
-|| ~~26~~ | ~~Consider a pre-commit checklist: test → commit → verify, not test → verify → commit~~ | ~~MEDIUM~~ | ~~N/A~~ | Won't implement — the gates own the sequence; a checklist adds ceremony |
+| # | Task   | Impact                                                                                  | Effort     |
+| - | ------ | --------------------------------------------------------------------------------------- | ---------- |
+|   | ~~25~~ | ~~Establish a session rule: **commit after each logical edit group, not at the end**~~  | ~~HIGH~~   |
+|   | ~~26~~ | ~~Consider a pre-commit checklist: test → commit → verify, not test → verify → commit~~ | ~~MEDIUM~~ |
 
 ### Stretch / scope-creep (flag, don't do without confirmation)
 
-| #  | Task                                                                                                                  | Impact  | Effort |
-| -- | --------------------------------------------------------------------------------------------------------------------- | ------- | ------ |
-|| ~~27~~ | ~~Run `art-dupl -t 1` per-group audit with written rationale (close the dedup skill's documentation requirement)~~ | ~~LOW-MED~~ | ~~HIGH~~ | done — the strict audits ran (20 accepted groups at t=1, AGENTS.md dedup state) |
-| 28 | Consider whether `b.Loop()` changes warrant a CHANGELOG note (they're test-only but change reported numbers)          | LOW     | VLOW   |
-|| ~~29~~ | ~~Audit whether any other test files have the old `for i := 0; i < b.N; i++` pattern (I only checked `*_bench_test.go`)~~ | ~~LOW~~ | ~~VLOW~~ | done — the bench files use b.Loop (grep 2026-12-17) |
-|| ~~30~~ | ~~Consider whether the serialization module deserves its own README documenting the helper spine~~ | ~~LOW~~ | ~~MEDIUM~~ | Won't implement — godoc + AGENTS.md carry the module docs |
+| #  | Task                                                                                                         | Impact                                                                                                                    | Effort      |
+| -- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ----------- |
+|    | ~~27~~                                                                                                       | ~~Run `art-dupl -t 1` per-group audit with written rationale (close the dedup skill's documentation requirement)~~        | ~~LOW-MED~~ |
+| 28 | Consider whether `b.Loop()` changes warrant a CHANGELOG note (they're test-only but change reported numbers) | LOW                                                                                                                       | VLOW        |
+|    | ~~29~~                                                                                                       | ~~Audit whether any other test files have the old `for i := 0; i < b.N; i++` pattern (I only checked `*_bench_test.go`)~~ | ~~LOW~~     |
+|    | ~~30~~                                                                                                       | ~~Consider whether the serialization module deserves its own README documenting the helper spine~~                        | ~~LOW~~     |
 
 ---
 

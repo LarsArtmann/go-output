@@ -167,48 +167,48 @@ Sorted by **impact / effort ratio** (highest first).
 
 ### Tier 1 — Owner-blocked (cannot execute autonomously)
 
-| # | Task                                                                 | Impact   | Effort |
-| - | -------------------------------------------------------------------- | -------- | ------ |
-|| ~~1~~ | ~~**Cut `v1.0.0` tag** — API frozen, CHANGELOG ready, all gates green~~ | ~~Critical~~ | ~~10m~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix (next cut v0.39.0, TODO_LIST row 7) |
-|| ~~2~~ | ~~**Submit to r/golang + Awesome Go**~~ | ~~High~~ | ~~30m~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
-|| ~~3~~ | ~~**Decide: `core/` module extraction or keep types in root**~~ | ~~High~~ | ~~Design~~ | Won't implement — root IS the core (ADR 001) |
-|| ~~4~~ | ~~**Tag `envdetect/v0.12.0`** — eliminates replace directive fragility~~ | ~~Medium~~ | ~~5m~~ | Won't implement — superseded: envdetect merged into root (v0.18.0) |
+| # | Task  | Impact                                                                   | Effort       |
+| - | ----- | ------------------------------------------------------------------------ | ------------ |
+|   | ~~1~~ | ~~**Cut `v1.0.0` tag** — API frozen, CHANGELOG ready, all gates green~~  | ~~Critical~~ |
+|   | ~~2~~ | ~~**Submit to r/golang + Awesome Go**~~                                  | ~~High~~     |
+|   | ~~3~~ | ~~**Decide: `core/` module extraction or keep types in root**~~          | ~~High~~     |
+|   | ~~4~~ | ~~**Tag `envdetect/v0.12.0`** — eliminates replace directive fragility~~ | ~~Medium~~   |
 
 ### Tier 2 — High-impact code work
 
-| #  | Task                                                                                                 | Impact | Effort |
-| -- | ---------------------------------------------------------------------------------------------------- | ------ | ------ |
-|| ~~5~~ | ~~**Fix examples/ exhaustive lint issue** — the only lint issue in the project~~ | ~~Medium~~ | ~~2m~~ | done — the whole tree lints at 0 issues (2026-12-17) |
-|| ~~6~~ | ~~**Write ADR 009: incremental counts architecture** — anchors the subscriber-level aggregate decision~~ | ~~Medium~~ | ~~30m~~ | Won't implement — the ADR-009 slot holds Pattern B; the counts cache is documented in AGENTS.md (v0.38.0) |
-|| ~~7~~ | ~~**Extract `graphcore/`** — move `GraphRendererState` + graph state out of root (359 lines)~~ | ~~Medium~~ | ~~3h~~ | Won't implement — superseded by GraphBuilder composition |
-|| ~~8~~ | ~~**Deep review: graph/ module** — same depth as nom/ review (3 rounds)~~ | ~~High~~ | ~~3h~~ | done — the v0.38 review audited the diagram modules |
-|| ~~9~~ | ~~**Deep review: d2/ module**~~ | ~~High~~ | ~~2h~~ | done — the v0.38 review audited the diagram modules |
-|| ~~10~~ | ~~**Deep review: tui/ module**~~ | ~~High~~ | ~~2h~~ | done — the teatest/v2 + VT suites audit the TUI |
-|| ~~11~~ | ~~**Add benchstat CI step** with stored baseline artifact~~ | ~~Medium~~ | ~~30m~~ | Won't implement — the bench leg ships without a stored baseline |
-|| ~~12~~ | ~~**BDD tests for critical nom/ paths** (via bdd-testing skill)~~ | ~~Medium~~ | ~~2h~~ | done — the bdd/ module ships; nom's critical paths carry VT/teatest coverage |
+| # | Task   | Impact                                                                                                   | Effort     |
+| - | ------ | -------------------------------------------------------------------------------------------------------- | ---------- |
+|   | ~~5~~  | ~~**Fix examples/ exhaustive lint issue** — the only lint issue in the project~~                         | ~~Medium~~ |
+|   | ~~6~~  | ~~**Write ADR 009: incremental counts architecture** — anchors the subscriber-level aggregate decision~~ | ~~Medium~~ |
+|   | ~~7~~  | ~~**Extract `graphcore/`** — move `GraphRendererState` + graph state out of root (359 lines)~~           | ~~Medium~~ |
+|   | ~~8~~  | ~~**Deep review: graph/ module** — same depth as nom/ review (3 rounds)~~                                | ~~High~~   |
+|   | ~~9~~  | ~~**Deep review: d2/ module**~~                                                                          | ~~High~~   |
+|   | ~~10~~ | ~~**Deep review: tui/ module**~~                                                                         | ~~High~~   |
+|   | ~~11~~ | ~~**Add benchstat CI step** with stored baseline artifact~~                                              | ~~Medium~~ |
+|   | ~~12~~ | ~~**BDD tests for critical nom/ paths** (via bdd-testing skill)~~                                        | ~~Medium~~ |
 
 ### Tier 3 — Type-model opportunities
 
-| #  | Task                                                                                                                 | Impact | Effort |
-| -- | -------------------------------------------------------------------------------------------------------------------- | ------ | ------ |
-|| ~~13~~ | ~~**`ActivityStatus.Interest()` → named `SortOrder` enum** — removes magic numbers from sort path~~ | ~~Low~~ | ~~30m~~ | Won't implement — the status registry ships Interest() with named entries |
-|| ~~14~~ | ~~**Branded type for `TimingCache` key** (currently bare `string`)~~ | ~~Low~~ | ~~30m~~ | Won't implement — the string key stayed (internal CSV rows) |
-|| ~~15~~ | ~~**Typed `Color` for `GraphStyle`** Fill/Stroke/FontColor — branded type prevents invalid values~~ | ~~Low~~ | ~~1h~~ | done — color.Color-typed fields ship (nom Theme; d2 styles) |
-|| ~~16~~ | ~~**`nom/` internal sub-package split** (`event`, `render`, `tree`, `cache`) — improves navigability of 60-file module~~ | ~~Medium~~ | ~~2h~~ | Won't implement — ADR 007 keeps nom one module |
-|| ~~17~~ | ~~**Narrow `tui/`→`nom/` coupling** (`WithSubscriberRLock` → interface)~~ | ~~Low~~ | ~~1h~~ | done — the delegation shipped (AGENTS.md) |
+| # | Task   | Impact                                                                                                                   | Effort     |
+| - | ------ | ------------------------------------------------------------------------------------------------------------------------ | ---------- |
+|   | ~~13~~ | ~~**`ActivityStatus.Interest()` → named `SortOrder` enum** — removes magic numbers from sort path~~                      | ~~Low~~    |
+|   | ~~14~~ | ~~**Branded type for `TimingCache` key** (currently bare `string`)~~                                                     | ~~Low~~    |
+|   | ~~15~~ | ~~**Typed `Color` for `GraphStyle`** Fill/Stroke/FontColor — branded type prevents invalid values~~                      | ~~Low~~    |
+|   | ~~16~~ | ~~**`nom/` internal sub-package split** (`event`, `render`, `tree`, `cache`) — improves navigability of 60-file module~~ | ~~Medium~~ |
+|   | ~~17~~ | ~~**Narrow `tui/`→`nom/` coupling** (`WithSubscriberRLock` → interface)~~                                                | ~~Low~~    |
 
 ### Tier 4 — Polish & DX
 
-| #  | Task                                                                              | Impact | Effort |
-| -- | --------------------------------------------------------------------------------- | ------ | ------ |
-|| ~~18~~ | ~~**CLI demo binary** (`cmd/go-output-demo`) showcasing all 16 formats + NOM~~ | ~~Low~~ | ~~2h~~ | done — cmd/go-output ships (2026-12-17) |
-|| ~~19~~ | ~~**Add CI badge to README**~~ | ~~Low~~ | ~~5m~~ | done — the badges ship (README.md:3-4) |
-|| ~~20~~ | ~~**Update FEATURES.md** with incremental counts + derived elapsed~~ | ~~Low~~ | ~~15m~~ | done — FEATURES tracks the v0.38 surfaces |
-|| ~~21~~ | ~~**Document module dependency DAG** in FORMAT_ARCHITECTURE.md~~ | ~~Low~~ | ~~30m~~ | done — FORMAT_ARCHITECTURE.md documents the map |
-|| ~~22~~ | ~~**`go work sync` to setup-workspace app**~~ | ~~Low~~ | ~~15m~~ | done — setup-workspace regenerates go.work fresh |
-|| ~~23~~ | ~~**Integration test: full workflow → DOT diagram export** with new types~~ | ~~Low~~ | ~~45m~~ | done — the integration suites cover diagram export |
-|| ~~24~~ | ~~**Audit `examples/` for stale patterns** post-refactor~~ | ~~Low~~ | ~~30m~~ | done — examples lint clean in the battery (2026-12-17) |
-|| ~~25~~ | ~~**Consider `otter/v2` for TimingCache** — only if cap is raised beyond 10 samples~~ | ~~Low~~ | ~~1h~~ | Won't implement — the CSV timing cache shipped its own design |
+| # | Task   | Impact                                                                                | Effort  |
+| - | ------ | ------------------------------------------------------------------------------------- | ------- |
+|   | ~~18~~ | ~~**CLI demo binary** (`cmd/go-output-demo`) showcasing all 16 formats + NOM~~        | ~~Low~~ |
+|   | ~~19~~ | ~~**Add CI badge to README**~~                                                        | ~~Low~~ |
+|   | ~~20~~ | ~~**Update FEATURES.md** with incremental counts + derived elapsed~~                  | ~~Low~~ |
+|   | ~~21~~ | ~~**Document module dependency DAG** in FORMAT_ARCHITECTURE.md~~                      | ~~Low~~ |
+|   | ~~22~~ | ~~**`go work sync` to setup-workspace app**~~                                         | ~~Low~~ |
+|   | ~~23~~ | ~~**Integration test: full workflow → DOT diagram export** with new types~~           | ~~Low~~ |
+|   | ~~24~~ | ~~**Audit `examples/` for stale patterns** post-refactor~~                            | ~~Low~~ |
+|   | ~~25~~ | ~~**Consider `otter/v2` for TimingCache** — only if cap is raised beyond 10 samples~~ | ~~Low~~ |
 
 ---
 

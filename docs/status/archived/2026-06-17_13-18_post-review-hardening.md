@@ -149,33 +149,33 @@ BenchmarkDependencyTree_ChildPriority           786171     2595 ns/op      952 B
 
 Sorted by **impact ÷ effort** (highest first):
 
-| #  | Task                                                           | Module      | Impact           | Effort  | Why                                           |
-| -- | -------------------------------------------------------------- | ----------- | ---------------- | ------- | --------------------------------------------- |
-|| ~~1~~ | ~~Add `.github/workflows/ci.yml` with lint+test+race~~ | ~~`.github/`~~ | ~~🔴 CI gate~~ | ~~Low~~ | ~~No CI exists; relies on manual runs~~ | done — ci.yml ships (permissions + concurrency hardened 2026-12-17) |
-| 2  | Commit CHANGELOG formatting fix from pre-commit hook           | root        | 🟢 hygiene       | Trivial | Uncommitted diff in working tree              |
-|| ~~3~~ | ~~Cut `v1.0.0` tag~~ | ~~root~~ | ~~🔴 release~~ | ~~Low~~ | ~~API frozen (ADR 006); still at v0.10.x~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix (next cut v0.39.0, TODO_LIST row 7) |
-| 4  | Update `TODO_LIST.md` — re-verify items, fix "17 modules" → 16 | root        | 🟡 docs          | Low     | Stale since 2026-06-15                        |
-|| ~~5~~ | ~~Cache `TreeNode.Depth()` as field set during `Build()`~~ | ~~`nom/`~~ | ~~🟢 performance~~ | ~~Low~~ | ~~Currently O(n) parent-chain walk~~ | done — depth computed once at Build() (v0.22 fixpoint) |
-|| ~~6~~ | ~~Add fuzz tests for `TruncateVisible` / `PhysicalLineCount`~~ | ~~`nom/`~~ | ~~🟡 robustness~~ | ~~Low~~ | ~~Hot paths only tested with hand-picked inputs~~ | Won't implement — fuzz stays on the format/label targets; the width math is covered by the VT assertions |
-|| ~~7~~ | ~~Restore tui/ coverage to 90%+ — test View() rendering paths~~ | ~~`tui/`~~ | ~~🟡 quality~~ | ~~Medium~~ | ~~88.8% → 90%+ target~~ | Won't implement — the gate threshold stayed 80; tui sits at 86.2% (2026-12-17 pre-tag-check) |
-|| ~~8~~ | ~~Add `CLICOLOR=0` / `CLICOLOR_FORCE` detection~~ | ~~`nom/`~~ | ~~🟢 compatibility~~ | ~~Low~~ | ~~Standard color detection env vars~~ | Won't implement — NO_COLOR/FORCE_COLOR/CI detection ships (envdetect.go); CLICOLOR never materialized demand |
-| 9  | Add visual progress bar in summary                             | `nom/`      | 🟢 UX            | Medium  | More scannable than text percentage           |
-|| ~~10~~ | ~~Rename `GetOperationSymbol` → `OperationSymbol`~~ | ~~`nom/`~~ | ~~🟢 naming~~ | ~~Low~~ | ~~Getter prefix on non-getter (TODO_LIST #7)~~ | done — zero hits (grep 2026-12-17); Theme.SymbolFor ships |
-|| ~~11~~ | ~~Rename `HandleError` → `Must` in examples~~ | ~~`examples/`~~ | ~~🟢 naming~~ | ~~Low~~ | ~~Convention alignment (TODO_LIST #8)~~ | Won't implement — examples/shared.HandleError settled (exit-on-error semantics differ from Must's panic) |
-|| ~~12~~ | ~~Add ETA estimate to summary bar~~ | ~~`nom/`~~ | ~~🟢 UX~~ | ~~Medium~~ | ~~Leverage existing timing cache~~ | done — EstimatedTotalRemaining + "~Xm left" + critical-path ETA ship (v0.23.0) |
-|| ~~13~~ | ~~`nom/` internal/ packaging — split 25 files into sub-packages~~ | ~~`nom/`~~ | ~~🟡 architecture~~ | ~~High~~ | ~~Better locality & navigability~~ | Won't implement — nom ships as ONE module by design (ADR 007); internal/ would block sub-module imports |
-|| ~~14~~ | ~~Add bounds validation for `D2NodeStyle.Opacity`~~ | ~~`d2/`~~ | ~~🟡 safety~~ | ~~Low~~ | ~~No validation currently~~ | Won't implement — D2 clamps downstream; the >0 sentinel-unset check covers the writer |
-|| ~~15~~ | ~~`ColorModeAuto.ShouldColor()` deterministic testing~~ | ~~root~~ | ~~🟡 testability~~ | ~~Low~~ | ~~Reads env+TTY at runtime~~ | done — ColorMode injectable via ColorConfig/WithColorMode (v0.32) |
-| 16 | Add `Snapshot()` to `DependencyTree` for lock-free rendering   | `nom/`      | 🟡 architecture  | Medium  | Eliminate lock during render                  |
-|| ~~17~~ | ~~Community: Post to r/golang, submit to Awesome Go~~ | ~~docs~~ | ~~🟢 visibility~~ | ~~Low~~ | ~~Project is ready for users~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
-| 18 | Add `nom.DisplayConfig` struct for bundled render config       | `nom/`      | 🟢 API           | Medium  | Better discoverability than ad-hoc params     |
-|| ~~19~~ | ~~Unify `Marshaler` → `Renderer` terminology~~ | ~~root~~ | ~~🟡 consistency~~ | ~~Medium~~ | ~~Blocked by ADR 006; plan for v1~~ | Won't implement — the two name different roles; DOMAIN_LANGUAGE.md documents both |
-|| ~~20~~ | ~~Wire or remove `RenderOptions.GraphID`~~ | ~~root~~ | ~~🟢 hygiene~~ | ~~Low~~ | ~~Dead code; blocked by ADR 006~~ | Won't implement — the frozen-API surface keeps the field (ADR 006/014) |
-|| ~~21~~ | ~~Add BDD tests for nom inline renderer lifecycle~~ | ~~`bdd/`~~ | ~~🟢 quality~~ | ~~Medium~~ | ~~Integration-level behavior verification~~ | done — the bdd/ module ships the Ginkgo suite; nom lifecycle covered by nom's own VT/teatest suites |
-|| ~~22~~ | ~~Profile 1000+ node trees for render performance~~ | ~~`nom/`~~ | ~~🟢 performance~~ | ~~Low~~ | ~~Current bench is 500 nodes~~ | done — the O(1) counts cache + entry-level windowing + layered mode shipped the perf work |
-|| ~~23~~ | ~~Investigate bubbletea v2 program testing helpers~~ | ~~`tui/`~~ | ~~🟡 testability~~ | ~~Low~~ | ~~May eliminate need for newTestReporter hack~~ | done — teatest/v2 adopted (AGENTS.md teatest/v2 vs v1) |
-| 24 | Add `--no-color` flag support to InlineRenderer                | `nom/`      | 🟢 UX            | Low     | SetNoColor exists but not CLI-exposed         |
-|| ~~25~~ | ~~Document `renderNotify` test hook in type doc comment~~ | ~~`nom/`~~ | ~~🟢 docs~~ | ~~Low~~ | ~~Unexported field, undocumented in type doc~~ | done — the field comment documents the hook (inline_renderer.go:132, verified 2026-12-17) |
+| #  | Task                                                           | Module                                                            | Impact          | Effort               | Why                                       |
+| -- | -------------------------------------------------------------- | ----------------------------------------------------------------- | --------------- | -------------------- | ----------------------------------------- |
+|    | ~~1~~                                                          | ~~Add `.github/workflows/ci.yml` with lint+test+race~~            | ~~`.github/`~~  | ~~🔴 CI gate~~       | ~~Low~~                                   |
+| 2  | Commit CHANGELOG formatting fix from pre-commit hook           | root                                                              | 🟢 hygiene      | Trivial              | Uncommitted diff in working tree          |
+|    | ~~3~~                                                          | ~~Cut `v1.0.0` tag~~                                              | ~~root~~        | ~~🔴 release~~       | ~~Low~~                                   |
+| 4  | Update `TODO_LIST.md` — re-verify items, fix "17 modules" → 16 | root                                                              | 🟡 docs         | Low                  | Stale since 2026-06-15                    |
+|    | ~~5~~                                                          | ~~Cache `TreeNode.Depth()` as field set during `Build()`~~        | ~~`nom/`~~      | ~~🟢 performance~~   | ~~Low~~                                   |
+|    | ~~6~~                                                          | ~~Add fuzz tests for `TruncateVisible` / `PhysicalLineCount`~~    | ~~`nom/`~~      | ~~🟡 robustness~~    | ~~Low~~                                   |
+|    | ~~7~~                                                          | ~~Restore tui/ coverage to 90%+ — test View() rendering paths~~   | ~~`tui/`~~      | ~~🟡 quality~~       | ~~Medium~~                                |
+|    | ~~8~~                                                          | ~~Add `CLICOLOR=0` / `CLICOLOR_FORCE` detection~~                 | ~~`nom/`~~      | ~~🟢 compatibility~~ | ~~Low~~                                   |
+| 9  | Add visual progress bar in summary                             | `nom/`                                                            | 🟢 UX           | Medium               | More scannable than text percentage       |
+|    | ~~10~~                                                         | ~~Rename `GetOperationSymbol` → `OperationSymbol`~~               | ~~`nom/`~~      | ~~🟢 naming~~        | ~~Low~~                                   |
+|    | ~~11~~                                                         | ~~Rename `HandleError` → `Must` in examples~~                     | ~~`examples/`~~ | ~~🟢 naming~~        | ~~Low~~                                   |
+|    | ~~12~~                                                         | ~~Add ETA estimate to summary bar~~                               | ~~`nom/`~~      | ~~🟢 UX~~            | ~~Medium~~                                |
+|    | ~~13~~                                                         | ~~`nom/` internal/ packaging — split 25 files into sub-packages~~ | ~~`nom/`~~      | ~~🟡 architecture~~  | ~~High~~                                  |
+|    | ~~14~~                                                         | ~~Add bounds validation for `D2NodeStyle.Opacity`~~               | ~~`d2/`~~       | ~~🟡 safety~~        | ~~Low~~                                   |
+|    | ~~15~~                                                         | ~~`ColorModeAuto.ShouldColor()` deterministic testing~~           | ~~root~~        | ~~🟡 testability~~   | ~~Low~~                                   |
+| 16 | Add `Snapshot()` to `DependencyTree` for lock-free rendering   | `nom/`                                                            | 🟡 architecture | Medium               | Eliminate lock during render              |
+|    | ~~17~~                                                         | ~~Community: Post to r/golang, submit to Awesome Go~~             | ~~docs~~        | ~~🟢 visibility~~    | ~~Low~~                                   |
+| 18 | Add `nom.DisplayConfig` struct for bundled render config       | `nom/`                                                            | 🟢 API          | Medium               | Better discoverability than ad-hoc params |
+|    | ~~19~~                                                         | ~~Unify `Marshaler` → `Renderer` terminology~~                    | ~~root~~        | ~~🟡 consistency~~   | ~~Medium~~                                |
+|    | ~~20~~                                                         | ~~Wire or remove `RenderOptions.GraphID`~~                        | ~~root~~        | ~~🟢 hygiene~~       | ~~Low~~                                   |
+|    | ~~21~~                                                         | ~~Add BDD tests for nom inline renderer lifecycle~~               | ~~`bdd/`~~      | ~~🟢 quality~~       | ~~Medium~~                                |
+|    | ~~22~~                                                         | ~~Profile 1000+ node trees for render performance~~               | ~~`nom/`~~      | ~~🟢 performance~~   | ~~Low~~                                   |
+|    | ~~23~~                                                         | ~~Investigate bubbletea v2 program testing helpers~~              | ~~`tui/`~~      | ~~🟡 testability~~   | ~~Low~~                                   |
+| 24 | Add `--no-color` flag support to InlineRenderer                | `nom/`                                                            | 🟢 UX           | Low                  | SetNoColor exists but not CLI-exposed     |
+|    | ~~25~~                                                         | ~~Document `renderNotify` test hook in type doc comment~~         | ~~`nom/`~~      | ~~🟢 docs~~          | ~~Low~~                                   |
 
 ---
 

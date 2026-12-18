@@ -11,13 +11,13 @@ Sampled 10 struck "done" verdicts across three archived reports
 deep-verified 5 against the repo, cross-checked the rest against this
 session's own battery runs:
 
-| Claim sampled                              | Verified how                             | Result |
-| ------------------------------------------ | ---------------------------------------- | ------ |
-| `VisibleEntry.Kind` ships (TODO 12)        | nom/tree_render.go:756                   | ✓      |
-| Commit `1042095` carries the fixes         | `git show` (Aug 16 closeout commit)      | ✓      |
-| `nix flake check` passes                   | re-run today, "all checks passed!"       | ✓      |
-| CQRS trailing-newline rule documented      | CHANGELOG v0.30.0 + FORMAT_ARCHITECTURE  | ✓      |
-| `TruncateVisible` ships                    | nom/terminal.go:49                       | ✓      |
+| Claim sampled                         | Verified how                            | Result |
+| ------------------------------------- | --------------------------------------- | ------ |
+| `VisibleEntry.Kind` ships (TODO 12)   | nom/tree_render.go:756                  | ✓      |
+| Commit `1042095` carries the fixes    | `git show` (Aug 16 closeout commit)     | ✓      |
+| `nix flake check` passes              | re-run today, "all checks passed!"      | ✓      |
+| CQRS trailing-newline rule documented | CHANGELOG v0.30.0 + FORMAT_ARCHITECTURE | ✓      |
+| `TruncateVisible` ships               | nom/terminal.go:49                      | ✓      |
 
 **Verdict:** 5/5 deep-checked samples hold; zero fabrications. The
 class-level "done — battery is green" verdict standard is adequate for
@@ -32,21 +32,21 @@ repo's archive. Owner question (a) pending: a dedicated dispatch session
 vs the sibling repos' own backlogs. Until answered, this ledger is the
 index:
 
-| Item                                                     | Owning repo        | Class            |
-| -------------------------------------------------------- | ------------------ | ---------------- |
-| gogenfilter Dependabot PR triage (#49/#43-adjacent)       | gogenfilter        | dep-hygiene      |
-| gogenfilter scripted docs-regeneration for dep bumps      | gogenfilter        | tooling          |
-| cmdguard + typespec-asyncapi launch (owner-blocked)       | both + owner       | launch           |
-| Deploy workflows for 4 CI-less repos                      | each sibling       | CI               |
-| Shared `workflow_call` deploy workflow + 13-sibling move  | go-service-template| CI               |
-| Fleet CI-health cron (runs-list probe → dedup issue)      | meta/infra         | monitoring       |
-| Manifest-only bump automation hunt/disable                | meta/infra         | automation       |
-| samber branch reconciliation (go1.23-compat vs master)    | samber-do-auditlog | branch hygiene   |
-| canvaskit-wasm Dependabot ignore replication              | sites w/ canvaskit | dep-hygiene      |
-| Fleet security-header re-audit (14/14 pass on 2026-12-17) | done, no owner     | closed           |
-| Standard-recipe doc for sibling sites                     | website-launch skill| docs            |
-| Pre-push/pre-commit hooks failing on pre-existing finds   | BuildFlow          | tooling          |
-| `FIREBASE_SERVICE_ACCOUNT_LARS_SOFTWARE` secret (owner)   | go-atomic-write    | owner-gated      |
+| Item                                                      | Owning repo          | Class          |
+| --------------------------------------------------------- | -------------------- | -------------- |
+| gogenfilter Dependabot PR triage (#49/#43-adjacent)       | gogenfilter          | dep-hygiene    |
+| gogenfilter scripted docs-regeneration for dep bumps      | gogenfilter          | tooling        |
+| cmdguard + typespec-asyncapi launch (owner-blocked)       | both + owner         | launch         |
+| Deploy workflows for 4 CI-less repos                      | each sibling         | CI             |
+| Shared `workflow_call` deploy workflow + 13-sibling move  | go-service-template  | CI             |
+| Fleet CI-health cron (runs-list probe → dedup issue)      | meta/infra           | monitoring     |
+| Manifest-only bump automation hunt/disable                | meta/infra           | automation     |
+| samber branch reconciliation (go1.23-compat vs master)    | samber-do-auditlog   | branch hygiene |
+| canvaskit-wasm Dependabot ignore replication              | sites w/ canvaskit   | dep-hygiene    |
+| Fleet security-header re-audit (14/14 pass on 2026-12-17) | done, no owner       | closed         |
+| Standard-recipe doc for sibling sites                     | website-launch skill | docs           |
+| Pre-push/pre-commit hooks failing on pre-existing finds   | BuildFlow            | tooling        |
+| `FIREBASE_SERVICE_ACCOUNT_LARS_SOFTWARE` secret (owner)   | go-atomic-write      | owner-gated    |
 
 ## 3. Preflight warns documented (row 63)
 

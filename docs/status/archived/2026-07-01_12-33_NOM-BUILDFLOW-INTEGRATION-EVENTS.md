@@ -209,33 +209,33 @@ All changes compile, all 18 modules pass, 0 lint issues, 0 regressions. The impl
 
 ## f) Top 25 Things to Do Next
 
-| #  | Priority | Task                                                                                                                                          |
-| -- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-|| ~~1~~ | ~~**P0**~~ | ~~**Bump go-output to v0.21.0 in BuildFlow** — push tags, update flake input, remove local replace directives~~ | done (go-output side shipped: the events, estimates and snapshot fields all exist — AGENTS.md v0.21-v0.23; the BuildFlow-side wiring belongs to the BuildFlow repo) |
-|| ~~2~~ | ~~**P0**~~ | ~~**Wire `ActivityProgress` events from BuildFlow** — call `subscriber.OnEvent(ctx, nom.ActivityProgress{...})` from `ForEachGoModule` callback~~ | done (go-output side shipped: the events, estimates and snapshot fields all exist — AGENTS.md v0.21-v0.23; the BuildFlow-side wiring belongs to the BuildFlow repo) |
-|| ~~3~~ | ~~**P0**~~ | ~~**Wire `ActivityRetrying` events from BuildFlow** — call from retry path in `ProgressBridge.stepRetrying()`~~ | done (go-output side shipped: the events, estimates and snapshot fields all exist — AGENTS.md v0.21-v0.23; the BuildFlow-side wiring belongs to the BuildFlow repo) |
-|| ~~4~~ | ~~**P0**~~ | ~~**Wire `SetEstimatedTime` from BuildFlow** — inject SQLite P50 estimates after loading from `dbstore`~~ | done (go-output side shipped: the events, estimates and snapshot fields all exist — AGENTS.md v0.21-v0.23; the BuildFlow-side wiring belongs to the BuildFlow repo) |
-|| ~~5~~ | ~~**P0**~~ | ~~**Wire `SetEstimatedRemainingFunc` from BuildFlow** — connect `TimeEstimator.EstimatedTotalRemaining()` to the renderer~~ | done (go-output side shipped: the events, estimates and snapshot fields all exist — AGENTS.md v0.21-v0.23; the BuildFlow-side wiring belongs to the BuildFlow repo) |
-|| ~~6~~ | ~~**P1**~~ | ~~**TUI rendering of Progress/RetryCount** — update `tui/view.go` to render the new snapshot fields~~ | done — the TUI renders the snapshot fields via formatActivityLabel delegation (AGENTS.md TUI NOM rendering) |
-|| ~~7~~ | ~~**P1**~~ | ~~**Golden test snapshots** — add rendered examples of progress/retry output to `testdata/`~~ | done — superseded by the VT screen harness (the stronger assertion: TestVT_*) |
-|| ~~8~~ | ~~**P1**~~ | ~~**Multi-subscriber fan-out test** — verify progress events propagate through `MultiSubscriber`~~ | done — the MultiSubscriber ships with its tests (nom/multi_subscriber.go) |
-|| ~~9~~ | ~~**P1**~~ | ~~**Progress throttling guidance** — document recommended cadence for progress updates (e.g. 1/sec)~~ | Won't implement — the progress message is a plain string; cadence guidance stayed a consumer concern |
-|| ~~10~~ | ~~**P2**~~ | ~~**Structured progress type** — `ProgressDetail{Current, Total, Label}` for progress-bar rendering~~ | Won't implement — the string progress message shipped (ActivityProgress.Message); no structured demand |
-|| ~~11~~ | ~~**P2**~~ | ~~**Subscriber-level `EstimatedTotalRemaining()`** — compute from activity estimates internally~~ | done — subscriber-owned sum shipped (v0.21.0, AGENTS.md) |
-|| ~~12~~ | ~~**P2**~~ | ~~**Render remaining estimate in TUI** — wire `~Xm left` into `tui/summary.go`~~ | done — "~Xm left" ships in the summary bar (renderNOMSummaryBar) |
-|| ~~13~~ | ~~**P2**~~ | ~~**Retry reason display** — `ActivityRetrying` could carry a `Reason string` for `⟳2 (timeout)`~~ | done — ActivityRetrying carries Reason; `⟳N (reason)` renders (v0.21.0) |
-|| ~~14~~ | ~~**P2**~~ | ~~**Progress bar rendering for structured progress** — if structured type is added~~ | Won't implement — follows the declined structured type |
-|| ~~15~~ | ~~**P2**~~ | ~~**Clear RetryCount on fresh workflow** — verify `Reset()` clears it (it clears activities entirely, so this works, but worth testing)~~ | done — SetRunning/SetCompleted/SetFailed clear Progress; RetryCount persists by design (AGENTS.md) |
-|| ~~16~~ | ~~**P3**~~ | ~~**Examples update** — `examples/nom_progress/` demonstrate progress/retry events~~ | done — examples/nom_progress ships with a smoke test |
-|| ~~17~~ | ~~**P3**~~ | ~~**Fuzz test for progress events** — rapid progress/retry/complete sequences~~ | done — formatActivityLabel fuzzing covers the label path incl. progress/retry segments |
-|| ~~18~~ | ~~**P3**~~ | ~~**Benchmark progress event path** — ensure no latency under high-frequency progress updates~~ | done — nom benches cover the event path; the bench leg runs (2026-12-17) |
-|| ~~19~~ | ~~**P3**~~ | ~~**Progress during retry** — when retried, should progress from prior attempt persist? Currently cleared by SetRunning~~ | done — retry starts fresh (SetRunning clears Progress, AGENTS.md) |
-|| ~~20~~ | ~~**P3**~~ | ~~**Concurrent progress + retry** — race test sending progress and retry simultaneously~~ | done — the race legs exercise concurrent transitions (test-race green) |
-|| ~~21~~ | ~~**P3**~~ | ~~**Documentation** — update `AGENTS.md` patterns section with new event types~~ | done — AGENTS.md carries the Progress/Retry event patterns (v0.21.0 bullets) |
-| 22 | **P3**   | **CHANGELOG entry** for v0.21.0                                                                                                               |
-|| ~~23~~ | ~~**P4**~~ | ~~**Explore `aymanbagabas/go-udiff` for frame diffing** (from BuildFlow backlog)~~ | Won't implement — frame diffing shipped via viewEquals early-exit (AGENTS.md) |
-|| ~~24~~ | ~~**P4**~~ | ~~**Explore `charmbracelet/x/term` as replacement for `golang.org/x/term`**~~ | done — x/term adopted (writer-aware TTY detection) |
-|| ~~25~~ | ~~**P4**~~ | ~~**Adaptive tree pruning** — nom-style "fill 1/3 of terminal, prune low-priority"~~ | Won't implement — the height-pressure collapse shipped nom's own design |
+| #  | Priority | Task                            |
+| -- | -------- | ------------------------------- |
+|    | ~~1~~    | ~~**P0**~~                      |
+|    | ~~2~~    | ~~**P0**~~                      |
+|    | ~~3~~    | ~~**P0**~~                      |
+|    | ~~4~~    | ~~**P0**~~                      |
+|    | ~~5~~    | ~~**P0**~~                      |
+|    | ~~6~~    | ~~**P1**~~                      |
+|    | ~~7~~    | ~~**P1**~~                      |
+|    | ~~8~~    | ~~**P1**~~                      |
+|    | ~~9~~    | ~~**P1**~~                      |
+|    | ~~10~~   | ~~**P2**~~                      |
+|    | ~~11~~   | ~~**P2**~~                      |
+|    | ~~12~~   | ~~**P2**~~                      |
+|    | ~~13~~   | ~~**P2**~~                      |
+|    | ~~14~~   | ~~**P2**~~                      |
+|    | ~~15~~   | ~~**P2**~~                      |
+|    | ~~16~~   | ~~**P3**~~                      |
+|    | ~~17~~   | ~~**P3**~~                      |
+|    | ~~18~~   | ~~**P3**~~                      |
+|    | ~~19~~   | ~~**P3**~~                      |
+|    | ~~20~~   | ~~**P3**~~                      |
+|    | ~~21~~   | ~~**P3**~~                      |
+| 22 | **P3**   | **CHANGELOG entry** for v0.21.0 |
+|    | ~~23~~   | ~~**P4**~~                      |
+|    | ~~24~~   | ~~**P4**~~                      |
+|    | ~~25~~   | ~~**P4**~~                      |
 
 ---
 

@@ -67,13 +67,13 @@ All 5 are **exported API-breaking changes** that require a coordinated minor ver
 
 The brutal self-review from earlier (`docs/status/2026-06-17_23-22_split-brain-sprint-brutal-status.md`) identified 5 process failures. All 5 have been resolved:
 
-| Issue                              | Status                                                                                                                                                               |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AGENTS.md not updated              | ✅ Fixed — timestamp + design patterns updated                                                                                                                       |
-| CHANGELOG.md empty                 | ✅ Fixed — full [Unreleased] section with all fixes                                                                                                                  |
-|| ~~Zero tests added~~ | ~~✅ Partially addressed — test helpers refactored, but no standalone regression tests for color detection alignment or ActivityNode distinctness (see Top 25 #8, #17)~~ | done — branded-ID phantom types make mixing a compile error |
-| TODO typo `TODO(s split-brain M4)` | ✅ Fixed                                                                                                                                                             |
-| `nom.ColorX` mutable vars          | ✅ Fixed — `SemanticColors` struct with deprecated aliases                                                                                                           |
+| Issue                              | Status                                                     |
+| ---------------------------------- | ---------------------------------------------------------- |
+| AGENTS.md not updated              | ✅ Fixed — timestamp + design patterns updated             |
+| CHANGELOG.md empty                 | ✅ Fixed — full [Unreleased] section with all fixes        |
+|                                    | ~~Zero tests added~~                                       |
+| TODO typo `TODO(s split-brain M4)` | ✅ Fixed                                                   |
+| `nom.ColorX` mutable vars          | ✅ Fixed — `SemanticColors` struct with deprecated aliases |
 
 ---
 
@@ -103,33 +103,33 @@ The brutal self-review from earlier (`docs/status/2026-06-17_23-22_split-brain-s
 
 Sorted by impact/effort (highest first):
 
-| #  | Task                                                                                         | Impact | Effort   | Category     |
-| -- | -------------------------------------------------------------------------------------------- | ------ | -------- | ------------ |
-|| ~~1~~ | ~~Add `detectNoColor` test in nom (zero coverage currently)~~ | ~~High~~ | ~~15min~~ | ~~Test gap~~ | done — writer-aware detection + VT tests ship (TestVT_* family) |
-|| ~~2~~ | ~~Add cross-module color agreement test in integration~~ | ~~High~~ | ~~20min~~ | ~~Test gap~~ | done — the delegation is structural: tui delegates to nom.Colors (AGENTS.md semantic color delegation) |
-|| ~~3~~ | ~~Replace `dependencyTree` field with local variable~~ | ~~Med~~ | ~~20min~~ | ~~Cleanup~~ | done — superseded by the v0.22 snapshot model |
-|| ~~4~~ | ~~Add ActivityNode distinctness compile-time test~~ | ~~Low~~ | ~~5min~~ | ~~Test gap~~ | done — branded-ID phantom types make mixing a compile error |
-|| ~~5~~ | ~~Have tui consume `nom.Colors` instead of own `terminalColors`~~ | ~~Med~~ | ~~40min~~ | ~~Type model~~ | done — tui/colors.go delegates (v0.23 theme delegation) |
-|| ~~6~~ | ~~Typed events (sealed interface + type switch)~~ | ~~High~~ | ~~90min~~ | ~~Type model~~ | done — sealed Event sum type shipped (v0.17) |
-|| ~~7~~ | ~~M4: Rename `Render()` methods in next minor~~ | ~~Med~~ | ~~60min~~ | ~~Deferred~~ | done — superseded by ADR 014: Render() is the canonical contract |
-|| ~~8~~ | ~~M5: Rename `ShapeBox` → `NodeShapeBox` in next minor~~ | ~~Med~~ | ~~60min~~ | ~~Deferred~~ | done — superseded by ADR 014 (frozen surface) |
-| 9  | M6/M7: Introduce canonical `output.Direction` enum                                           | Med    | 90min    | Deferred     |
-|| ~~10~~ | ~~M8: Align style struct field names in next minor~~ | ~~Med~~ | ~~45min~~ | ~~Deferred~~ | done — the style structs settled (NodeStyle/EdgeStyle) |
-|| ~~11~~ | ~~m6: Move branded IDs to d2 module~~ | ~~Low~~ | ~~45min~~ | ~~Deferred~~ | done — d2 re-exports D2NodeID/D2NodeLabel from root (AGENTS.md) |
-|| ~~12~~ | ~~Update SPLIT-BRAIN.html with resolved status~~ | ~~Low~~ | ~~15min~~ | ~~Process~~ | done — the HTML was removed; docs/reviews holds review artifacts |
-|| ~~13~~ | ~~Consider `muesli/termenv` for TrueColor/256-color detection~~ | ~~Med~~ | ~~Research~~ | ~~Library~~ | done — superseded by lipgloss v2 colorprofile |
-|| ~~14~~ | ~~Add `FORCE_COLOR` env var support to color detection~~ | ~~Low~~ | ~~10min~~ | ~~Feature~~ | done — FORCE_COLOR detection ships (ColorModeAuto, AGENTS.md) |
-|| ~~15~~ | ~~Deprecate `ColorRunning`/`ColorCompleted` etc. aliases → `Colors.X`~~ | ~~Low~~ | ~~30min~~ | ~~Cleanup~~ | done — the Colors struct + Theme own the palette |
-|| ~~16~~ | ~~Remove `dependencyTree` field entirely (see #3)~~ | ~~Med~~ | ~~20min~~ | ~~Cleanup~~ | done — the snapshot model is the read path (v0.22) |
-|| ~~17~~ | ~~Add test that all `nom.Event*` constants are unique~~ | ~~Low~~ | ~~5min~~ | ~~Test gap~~ | Won't implement as a dedicated test — the constants are logging identifiers; the sealed switch enforces the type-level contract |
-|| ~~18~~ | ~~Add test that `nom.Colors` values match `tui.colors` values~~ | ~~Med~~ | ~~15min~~ | ~~Test gap~~ | done — superseded by delegation (tui reads nom.Colors directly) |
-| 19 | Unify `"No activities to display"` to single source (nom exports it, tui re-exports)         | Low    | 10min    | Cleanup      |
-|| ~~20~~ | ~~Document the architecture decision: root keeps hand-rolled detection, nom keeps aligned copy~~ | ~~Low~~ | ~~10min~~ | ~~Process~~ | done — AGENTS.md documents root-owned CI detection (envdetect.go) |
-|| ~~21~~ | ~~Consider shared `terminal/` zero-dep module for detection logic~~ | ~~Med~~ | ~~60min~~ | ~~Architecture~~ | Won't implement — root owns detection (envdetect.go); a sibling module adds indirection without a consumer |
-|| ~~22~~ | ~~Add fuzzing test for `FormatDuration` edge cases~~ | ~~Low~~ | ~~15min~~ | ~~Test gap~~ | done — nom/format_fuzz_test.go ships |
-|| ~~23~~ | ~~Profile `GetActivityCounts()` vs old `GetActivities()` deep-copy~~ | ~~Low~~ | ~~15min~~ | ~~Perf~~ | done — the O(1) incremental counts cache shipped (v0.38.0) |
-|| ~~24~~ | ~~Review if `tui.terminalColors` can become a `nom.Theme` that tui consumes~~ | ~~Med~~ | ~~45min~~ | ~~Type model~~ | done — nom.Theme shipped (v0.23.0) and tui consumes it |
-|| ~~25~~ | ~~Update planning doc with actual completion times~~ | ~~Low~~ | ~~10min~~ | ~~Process~~ | Won't implement — planning archaeology; the shipped models are the record |
+| #  | Task                                                                                 | Impact                                                                                           | Effort   | Category     |
+| -- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | -------- | ------------ |
+|    | ~~1~~                                                                                | ~~Add `detectNoColor` test in nom (zero coverage currently)~~                                    | ~~High~~ | ~~15min~~    |
+|    | ~~2~~                                                                                | ~~Add cross-module color agreement test in integration~~                                         | ~~High~~ | ~~20min~~    |
+|    | ~~3~~                                                                                | ~~Replace `dependencyTree` field with local variable~~                                           | ~~Med~~  | ~~20min~~    |
+|    | ~~4~~                                                                                | ~~Add ActivityNode distinctness compile-time test~~                                              | ~~Low~~  | ~~5min~~     |
+|    | ~~5~~                                                                                | ~~Have tui consume `nom.Colors` instead of own `terminalColors`~~                                | ~~Med~~  | ~~40min~~    |
+|    | ~~6~~                                                                                | ~~Typed events (sealed interface + type switch)~~                                                | ~~High~~ | ~~90min~~    |
+|    | ~~7~~                                                                                | ~~M4: Rename `Render()` methods in next minor~~                                                  | ~~Med~~  | ~~60min~~    |
+|    | ~~8~~                                                                                | ~~M5: Rename `ShapeBox` → `NodeShapeBox` in next minor~~                                         | ~~Med~~  | ~~60min~~    |
+| 9  | M6/M7: Introduce canonical `output.Direction` enum                                   | Med                                                                                              | 90min    | Deferred     |
+|    | ~~10~~                                                                               | ~~M8: Align style struct field names in next minor~~                                             | ~~Med~~  | ~~45min~~    |
+|    | ~~11~~                                                                               | ~~m6: Move branded IDs to d2 module~~                                                            | ~~Low~~  | ~~45min~~    |
+|    | ~~12~~                                                                               | ~~Update SPLIT-BRAIN.html with resolved status~~                                                 | ~~Low~~  | ~~15min~~    |
+|    | ~~13~~                                                                               | ~~Consider `muesli/termenv` for TrueColor/256-color detection~~                                  | ~~Med~~  | ~~Research~~ |
+|    | ~~14~~                                                                               | ~~Add `FORCE_COLOR` env var support to color detection~~                                         | ~~Low~~  | ~~10min~~    |
+|    | ~~15~~                                                                               | ~~Deprecate `ColorRunning`/`ColorCompleted` etc. aliases → `Colors.X`~~                          | ~~Low~~  | ~~30min~~    |
+|    | ~~16~~                                                                               | ~~Remove `dependencyTree` field entirely (see #3)~~                                              | ~~Med~~  | ~~20min~~    |
+|    | ~~17~~                                                                               | ~~Add test that all `nom.Event*` constants are unique~~                                          | ~~Low~~  | ~~5min~~     |
+|    | ~~18~~                                                                               | ~~Add test that `nom.Colors` values match `tui.colors` values~~                                  | ~~Med~~  | ~~15min~~    |
+| 19 | Unify `"No activities to display"` to single source (nom exports it, tui re-exports) | Low                                                                                              | 10min    | Cleanup      |
+|    | ~~20~~                                                                               | ~~Document the architecture decision: root keeps hand-rolled detection, nom keeps aligned copy~~ | ~~Low~~  | ~~10min~~    |
+|    | ~~21~~                                                                               | ~~Consider shared `terminal/` zero-dep module for detection logic~~                              | ~~Med~~  | ~~60min~~    |
+|    | ~~22~~                                                                               | ~~Add fuzzing test for `FormatDuration` edge cases~~                                             | ~~Low~~  | ~~15min~~    |
+|    | ~~23~~                                                                               | ~~Profile `GetActivityCounts()` vs old `GetActivities()` deep-copy~~                             | ~~Low~~  | ~~15min~~    |
+|    | ~~24~~                                                                               | ~~Review if `tui.terminalColors` can become a `nom.Theme` that tui consumes~~                    | ~~Med~~  | ~~45min~~    |
+|    | ~~25~~                                                                               | ~~Update planning doc with actual completion times~~                                             | ~~Low~~  | ~~10min~~    |
 
 ---
 

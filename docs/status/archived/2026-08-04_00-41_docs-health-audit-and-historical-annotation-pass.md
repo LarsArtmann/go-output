@@ -55,10 +55,10 @@ Rebuilt `TODO_LIST.md` from a trophy case into a real backlog (15 open items, ze
 
 ## c) NOT STARTED
 
-| #  | Item                                                                                                                                                                                                                                                       |
-| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1  | **Annotate July 1–2 report chains** — 8 status reports from the NOM BuildFlow / charmbracelet/x / DAG topology / daghtml arc have stale "not done" claims resolved by subsequent sessions in the same chain                                                |
-| 2  | **Annotate July 6 CQRS arc** — 4 status reports (05:32, 06:38, 06:58, 09:52) form a chronological chain where each report's "partially done" items were resolved in the next session                                                                       |
-| 3  | **Annotate July 9–13 reports** — JSON v2 migration (2 files), public presence/domains (3 files) — the v2 migration is now established, the pointer deref bug was superseded by v0.31.0 chain API                                                           |
-| 4  | **Annotate July 26 dedup arc** — 5 reports (09:04, 09:29, 09:48, 17:14, 17:26) form a chain; all dedup work closed (t=4=0), all follow-ups resolved by later sessions                                                                                      |
-|| ~~5~~ | ~~**Fix ADR numbering collision** — `011-status-registry.md` and `0011-api-stability-tiers.md` both claim "ADR 011". Identified, put in TODO_LIST, but a 2-minute fix I should have done on sight~~ | done — the ADR set is 001-014 with unique numbers (ADR 014 = API tiers) |
+| # | Item                                                                                                                                                                                                        |
+| - | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 | **Annotate July 1–2 report chains** — 8 status reports from the NOM BuildFlow / charmbracelet/x / DAG topology / daghtml arc have stale "not done" claims resolved by subsequent sessions in the same chain |
+| 2 | **Annotate July 6 CQRS arc** — 4 status reports (05:32, 06:38, 06:58, 09:52) form a chronological chain where each report's "partially done" items were resolved in the next session                        |
+| 3 | **Annotate July 9–13 reports** — JSON v2 migration (2 files), public presence/domains (3 files) — the v2 migration is now established, the pointer deref bug was superseded by v0.31.0 chain API            |
+| 4 | **Annotate July 26 dedup arc** — 5 reports (09:04, 09:29, 09:48, 17:14, 17:26) form a chain; all dedup work closed (t=4=0), all follow-ups resolved by later sessions                                       |
+|   | ~~5~~                                                                                                                                                                                                       |

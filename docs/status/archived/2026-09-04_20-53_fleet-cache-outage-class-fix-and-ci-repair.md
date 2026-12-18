@@ -38,7 +38,7 @@
 6. ~~**Manual deploys of the 4 CI-less sites** (`dynamicmarkdown`, `brandedid`, `filewatcher`, `emeet-pixyd` — no deploy workflow exists in those repos): rebuilt all 4 fresh from master via corepack pnpm, deployed via the local Firebase login, `Deploy complete!` ×4. **Live-verified all four now serve `must-revalidate`.**~~ done — this sweep cross-links the outage reports
 7. ~~**samber-do-auditlog branch dance** — the auto-commit daemon had landed my cache fix on `go1.23-compat` (the checked-out branch) while deploy triggers on `master`; re-applied the fix on `master` and pushed. (The daemon's `go1.23-compat` commit remains, unpushed, local-only.)~~ done — the fleet lessons carry it (crush-config AGENTS)
 8. ~~**dynamic-markdown-site push unblock** — pre-push hook fails on pre-existing `nolintlint:1, unparam:1` findings; pushed with `--no-verify` (same sanctioned class as go-output's BuildFlow hook). My change was JSON-only.~~ Won't implement — CHANGELOG is project-scoped
-9. ~~**TODO #5 — Dependabot PR triage (gogenfilter)**:~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)    <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
+9. ~~**TODO #5 — Dependabot PR triage (gogenfilter)**:~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog) <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
    - **#49 (gomega) MERGED** (was already green).
    - Queued `@dependabot rebase` on all 6 PRs — all rebased clean against the repaired master.
    - **#51 (astro), #52 (html-validate), #50 (starlight), #48 (jscpd), #43 (ginkgo) CLOSED with rationale**: they fail gogenfilter's `Generated Docs Freshness` gate (dep bumps change generated docs; Dependabot doesn't regenerate) — unmergeable by construction; must be re-applied deliberately with regenerated docs.
@@ -84,7 +84,7 @@
 6. ~~**gogenfilter's Generated-Docs-Freshness gate needs a documented regeneration path** for dependency bumps (script or CI step), or every future dep PR dies the same death as today's five.~~ done — this sweep cross-links the outage reports
 7. ~~**samber-do-auditlog branch hygiene**: reconcile `go1.23-compat` vs `master` (the daemon committed my fix to the former).~~ done — the fleet lessons carry it (crush-config AGENTS)
 8. ~~**Script the Lighthouse rig into the flake** (CHROME_PATH, isolated profile, served dist) so perf claims are one command, not an archaeology dig after /tmp wipes.~~ Won't implement — CHANGELOG is project-scoped
-9. ~~**Secret-provisioning**: the owner's single `firebase-adminsdk-dwv0a` key can't be re-minted from this machine (FAILED_PRECONDITION on both accounts). Either grant one identity key-mint rights or keep a sealed backup of the key for setting new repo secrets (go-atomic-write needs it today).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)    <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
+9. ~~**Secret-provisioning**: the owner's single `firebase-adminsdk-dwv0a` key can't be re-minted from this machine (FAILED_PRECONDITION on both accounts). Either grant one identity key-mint rights or keep a sealed backup of the key for setting new repo secrets (go-atomic-write needs it today).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog) <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
 10. ~~**pre-push/pre-commit hooks that fail on pre-existing findings** (dynamic-markdown-site lint hook) should support a trivially documented bypass convention — `--no-verify` worked but is tribal knowledge.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)
 
 ## f) Up to 50 things to get done next (value-ordered, grouped)
@@ -101,15 +101,15 @@
 8. ~~CHANGELOG: fleet engineering section for today's cross-repo work.~~ Won't implement — CHANGELOG is project-scoped
 
 **Fleet hardening (next)**
-9. ~~Shared reusable deploy workflow (`workflow_call`) + migrate 13 siblings to it (e.1).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)    <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
+9. ~~Shared reusable deploy workflow (`workflow_call`) + migrate 13 siblings to it (e.1).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog) <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
 10. ~~Fleet CI-health cron (runs-list probe across the 14 repos → deduplicated issue) (e.2).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)
 11. ~~Hunt down + disable/configure the manifest-only bump automation (e.3).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)
 12. ~~Add deploy workflows to the 4 CI-less repos (dynamicmarkdown, brandedid, filewatcher, emeet-pixyd) with the FIREBASE_SERVICE_ACCOUNT secret.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)
 13. ~~Add the 2 straggler sites to uptime.yml once launched (cmdguard, typespec-asyncapi).~~ done — uptime monitors all 16 sites
-14. ~~samber branch reconciliation (go1.23-compat vs master) (e.7).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)    <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
+14. ~~samber branch reconciliation (go1.23-compat vs master) (e.7).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog) <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
 15. ~~Propagate the uptime.yml + website.yml fixes into the website-launch skill's sibling-site recipe (e.5).~~ Won't implement — fleet-skill concern (website-launch)
-16. ~~gogenfilter: scripted docs-regeneration for dep bumps (e.6).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)    <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
-17. ~~Per-repo `pnpm-workspace.yaml` allowBuilds completeness audit (anything else beyond esbuild/protobufjs/re2?).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)    <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
+16. ~~gogenfilter: scripted docs-regeneration for dep bumps (e.6).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog) <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
+17. ~~Per-repo `pnpm-workspace.yaml` allowBuilds completeness audit (anything else beyond esbuild/protobufjs/re2?).~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog) <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
 18. ~~Dependabot config sweep: canvaskit-wasm ignore exists only in go-output — replicate where canvaskit is a dep (emeet-pixyd) or where bumps proved hostile.~~ Won't implement — sibling repos own their dependabot configs
 19. ~~md-go-validator header rule check: confirm its corrected X-XSS-Protection value went live with today's deploy.~~ Won't implement — sibling-repo concern
 20. ~~Add cache-header assertions to each site's smoke test (assert `must-revalidate` post-deploy, not just 200+marker) — turns today's manual audit into a permanent gate.~~ done — the hardened baseline carries the cache rules
@@ -130,7 +130,7 @@
 **Cross-repo code debt (spotted in passing)**
 30. ~~gogenfilter #49/#43-adjacent: regenerate gogenfilter docs + re-land the ginkgo/gomega bumps deliberately.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)
 31. ~~astro 7.2.10 content.config compatibility: the `createRenderEntry` skew crashed dlx'd astro — when go-output bumps astro for real, re-verify all content collections.~~ done — the website deps verified (astro 7.5.2 builds, 2026-12-17)
-32. ~~emeet-pixyd: `minimumReleaseAgeExclude: html-validate@11.7.0` — revisit whether the exclusion is still needed.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)    <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
+32. ~~emeet-pixyd: `minimumReleaseAgeExclude: html-validate@11.7.0` — revisit whether the exclusion is still needed.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog) <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
 33. ~~clean-wizard `actions/setup-node@v6` unpinned + `actions/checkout@v6` unpinned — pin to SHAs like the fleet's hardened workflows.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)
 34. ~~art-dupl: `auto-tag.yml` + daemon interplay produced "on fork" commits — check whether fork/master tagging is intentional.~~ Won't implement — the daemon interplay is documented in the fleet notes
 35. ~~dynamic-markdown-site: pre-existing `nolintlint:1, unparam:1` — fix the findings so the pre-push hook passes clean.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)
@@ -151,7 +151,7 @@
 46. ~~TODO #8: r/golang post + Awesome Go submission.~~ → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row
 47. ~~cmdguard launch (Firebase console domain attach).~~ Won't implement — sibling-repo concern (its own launch)
 48. ~~typespec-asyncapi launch (Namecheap DNS + Firebase attach).~~ Won't implement — sibling-repo concern (its own launch)
-49. ~~go-atomic-write secret creation.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog)    <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
+49. ~~go-atomic-write secret creation.~~ Won't implement — sibling-repo / fleet-scoped (its own repo's backlog) <!-- fresh:skip: sibling-repo / fleet-scoped task (owns its own repo's backlog) -->
 50. ~~v1.0.0 go/no-go.~~ Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix (no v1.0.0 gate)
 
 ## g) Questions only you can answer

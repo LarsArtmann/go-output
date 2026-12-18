@@ -239,33 +239,33 @@ The only friction point is the BuildFlow `library-policy` pre-commit hook requir
 
 ## f) Top #25 Things We Should Get Done Next 📋
 
-| Rank | Task                                                                   | Impact      | Effort | Module      |
-| ---- | ---------------------------------------------------------------------- | ----------- | ------ | ----------- |
-|| ~~1~~ | ~~Configure BuildFlow to skip `library-policy` or accept recommendations~~ | ~~🔴 Critical~~ | ~~15m~~ | ~~root~~ | done (2026-12-17: .buildflow.yml budgets library-policy — html/template stays for script/style reasons) |
-|| ~~2~~ | ~~Decide v1 API: exported fields vs getters (Blocked #15)~~ | ~~🔴 Critical~~ | ~~30m~~ | ~~root~~ | → routed to GitHub issue #15 (typed table cells proposal); the API-freeze framing was retired by the owner ruling 2026-12-17 (releases stay on v0.) |
-|| ~~3~~ | ~~Add `gomod2nix` for reproducible Nix builds~~ | ~~🟡 High~~ | ~~2h~~ | ~~nix~~ | Won't implement — superseded: the go-standard flake module + vendorHash own Nix reproducibility |
-|| ~~4~~ | ~~Evaluate `go:generate` for enum boilerplate~~ | ~~🟡 High~~ | ~~1h~~ | ~~root/enum~~ | Won't implement — superseded by hand-written String() methods on the enums |
-|| ~~5~~ | ~~Add race test for `RegisterFormatShapes`~~ | ~~🟡 High~~ | ~~15m~~ | ~~root~~ | Won't implement as a dedicated test — the -race leg exercises registration from module init()s concurrently |
-|| ~~6~~ | ~~Remove `--no-verify` from all workflows~~ | ~~🟡 Medium~~ | ~~10m~~ | ~~docs~~ | done — zero --no-verify in .github/workflows (grep 2026-12-17) |
-|| ~~7~~ | ~~Document `RegisterFormatShapes` in AGENTS.md~~ | ~~🟡 Medium~~ | ~~10m~~ | ~~docs~~ | done — AGENTS.md Patterns documents the shape capability matrix and RegisterFormatShapes |
-|| ~~8~~ | ~~Evaluate `templ` vs `html/template`~~ | ~~🟢 Low~~ | ~~2h~~ | ~~markup~~ | done — decision: html/template stays; templ cannot evaluate expressions inside script/style text nodes (AGENTS.md) |
-|| ~~9~~ | ~~Add `go-error-family` structured errors~~ | ~~🟢 Low~~ | ~~4h~~ | ~~all~~ | done — evaluated and REJECTED: docs/research/go-error-family-adoption-report.html (ADR 013 keeps stdlib patterns) |
-|| ~~10~~ | ~~Consolidate remaining inline test assertions~~ | ~~🟢 Low~~ | ~~1h~~ | ~~all~~ | Won't implement — testhelpers stays zero-dep by design; module-local assertions are the accepted idiom (ADR 005/008) |
-|| ~~11~~ | ~~Post to r/golang (human action)~~ | ~~🟡 Medium~~ | ~~30m~~ | ~~community~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
-|| ~~12~~ | ~~Submit to Awesome Go (human action)~~ | ~~🟡 Medium~~ | ~~30m~~ | ~~community~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
-|| ~~13~~ | ~~Benchmark `html/template` vs strings.Builder~~ | ~~🟢 Low~~ | ~~30m~~ | ~~markup~~ | Won't implement — html/template was rejected for script/style reasons, not perf; no benchmark has a consumer |
-|| ~~14~~ | ~~Add `go:build` constraints for examples~~ | ~~🟢 Low~~ | ~~30m~~ | ~~examples~~ | Won't implement — examples are their own module; build constraints would solve nothing |
-|| ~~15~~ | ~~Update CHANGELOG.md for architecture sprint~~ | ~~🟢 Low~~ | ~~15m~~ | ~~docs~~ | done — CHANGELOG carries the v0.30.0 architecture entries |
-|| ~~16~~ | ~~Verify all `replace` directives are correct~~ | ~~🟢 Low~~ | ~~15m~~ | ~~all~~ | done — Pattern B pins verified (go mod tidy preserves directory-replaced pins; AGENTS.md 2026-09-03 note) |
-|| ~~17~~ | ~~Add integration test for `RegisterFormatShapes`~~ | ~~🟢 Low~~ | ~~20m~~ | ~~integration~~ | done — integration/format_registration_test.go ships |
-|| ~~18~~ | ~~Audit `internal/` package usage~~ | ~~🟢 Low~~ | ~~15m~~ | ~~all~~ | done — root has no internal/ directory; the constraint is recorded in AGENTS.md Gotchas |
-|| ~~19~~ | ~~Add bench test for `escape.SlugifyID`~~ | ~~🟢 Low~~ | ~~10m~~ | ~~escape~~ | Won't implement — no perf signal demanded in eight months |
-|| ~~20~~ | ~~Document `html/template` migration in ADR~~ | ~~🟢 Low~~ | ~~20m~~ | ~~docs~~ | done — the library-policy decision is recorded in AGENTS.md + the templ evaluation notes |
-|| ~~21~~ | ~~Verify `plantuml.go` escape import is correct~~ | ~~🟢 Low~~ | ~~5m~~ | ~~plantuml~~ | done — escape.PlantUMLID is the centralized sanitizer (AGENTS.md v0.38 review) |
-|| ~~22~~ | ~~Check for stale LSP diagnostics in CI~~ | ~~🟢 Low~~ | ~~10m~~ | ~~ci~~ | Won't implement — golangci-lint in CI is the authoritative static gate; LSP state is editor-local |
-|| ~~23~~ | ~~Update FEATURES.md with new capabilities~~ | ~~🟢 Low~~ | ~~10m~~ | ~~docs~~ | done — FEATURES.md tracks the capability matrix across releases |
-|| ~~24~~ | ~~Add `go vet` to pre-commit (already present)~~ | ~~—~~ | ~~—~~ | ~~—~~ | done — vet runs in the CI build leg and pre-tag-check (already present, as the row itself notes) |
-|| ~~25~~ | ~~Archive old status reports~~ | ~~🟢 Low~~ | ~~5m~~ | ~~docs~~ | done (2026-12-17: the docs-gates ritual archive pass — this very sweep) |
+| Rank | Task   | Impact                                                                     | Effort          | Module  |
+| ---- | ------ | -------------------------------------------------------------------------- | --------------- | ------- |
+|      | ~~1~~  | ~~Configure BuildFlow to skip `library-policy` or accept recommendations~~ | ~~🔴 Critical~~ | ~~15m~~ |
+|      | ~~2~~  | ~~Decide v1 API: exported fields vs getters (Blocked #15)~~                | ~~🔴 Critical~~ | ~~30m~~ |
+|      | ~~3~~  | ~~Add `gomod2nix` for reproducible Nix builds~~                            | ~~🟡 High~~     | ~~2h~~  |
+|      | ~~4~~  | ~~Evaluate `go:generate` for enum boilerplate~~                            | ~~🟡 High~~     | ~~1h~~  |
+|      | ~~5~~  | ~~Add race test for `RegisterFormatShapes`~~                               | ~~🟡 High~~     | ~~15m~~ |
+|      | ~~6~~  | ~~Remove `--no-verify` from all workflows~~                                | ~~🟡 Medium~~   | ~~10m~~ |
+|      | ~~7~~  | ~~Document `RegisterFormatShapes` in AGENTS.md~~                           | ~~🟡 Medium~~   | ~~10m~~ |
+|      | ~~8~~  | ~~Evaluate `templ` vs `html/template`~~                                    | ~~🟢 Low~~      | ~~2h~~  |
+|      | ~~9~~  | ~~Add `go-error-family` structured errors~~                                | ~~🟢 Low~~      | ~~4h~~  |
+|      | ~~10~~ | ~~Consolidate remaining inline test assertions~~                           | ~~🟢 Low~~      | ~~1h~~  |
+|      | ~~11~~ | ~~Post to r/golang (human action)~~                                        | ~~🟡 Medium~~   | ~~30m~~ |
+|      | ~~12~~ | ~~Submit to Awesome Go (human action)~~                                    | ~~🟡 Medium~~   | ~~30m~~ |
+|      | ~~13~~ | ~~Benchmark `html/template` vs strings.Builder~~                           | ~~🟢 Low~~      | ~~30m~~ |
+|      | ~~14~~ | ~~Add `go:build` constraints for examples~~                                | ~~🟢 Low~~      | ~~30m~~ |
+|      | ~~15~~ | ~~Update CHANGELOG.md for architecture sprint~~                            | ~~🟢 Low~~      | ~~15m~~ |
+|      | ~~16~~ | ~~Verify all `replace` directives are correct~~                            | ~~🟢 Low~~      | ~~15m~~ |
+|      | ~~17~~ | ~~Add integration test for `RegisterFormatShapes`~~                        | ~~🟢 Low~~      | ~~20m~~ |
+|      | ~~18~~ | ~~Audit `internal/` package usage~~                                        | ~~🟢 Low~~      | ~~15m~~ |
+|      | ~~19~~ | ~~Add bench test for `escape.SlugifyID`~~                                  | ~~🟢 Low~~      | ~~10m~~ |
+|      | ~~20~~ | ~~Document `html/template` migration in ADR~~                              | ~~🟢 Low~~      | ~~20m~~ |
+|      | ~~21~~ | ~~Verify `plantuml.go` escape import is correct~~                          | ~~🟢 Low~~      | ~~5m~~  |
+|      | ~~22~~ | ~~Check for stale LSP diagnostics in CI~~                                  | ~~🟢 Low~~      | ~~10m~~ |
+|      | ~~23~~ | ~~Update FEATURES.md with new capabilities~~                               | ~~🟢 Low~~      | ~~10m~~ |
+|      | ~~24~~ | ~~Add `go vet` to pre-commit (already present)~~                           | ~~—~~           | ~~—~~   |
+|      | ~~25~~ | ~~Archive old status reports~~                                             | ~~🟢 Low~~      | ~~5m~~  |
 
 ---
 

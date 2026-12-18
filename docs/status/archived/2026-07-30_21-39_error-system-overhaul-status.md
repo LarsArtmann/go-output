@@ -58,15 +58,15 @@ User ran `erraudit ./...` on root and got 27 violations (16 ERROR, 11 WARNING). 
 
 ## c) NOT STARTED
 
-| What                                                | Why It Matters                                                                                                               |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| CHANGELOG.md entry                                  | New exported symbols (`ErrColumnMismatch`, `ErrNilRow`) are a user-facing API addition. The `[Unreleased]` section is empty. |
-| Fix pre-existing `TestBrandedIDFormat` failure      | Blocks `nix run .#test` from reaching any sub-module — root failure stops the whole pipeline                                 |
-| Fix pre-existing `gomoddirectives` lint warning     | `go.mod:24` retracted version `v0.32.1` lacks a mandatory comment. Only lint failure in the whole project.                   |
-|| ~~Investigate markup/ erraudit (54 violations)~~ | ~~Highest violation count of any module — may hide real issues~~ | done — classified: documented false positives (AGENTS.md ADR 013; budgets 2026-12-17) |
-|| ~~Investigate nom/ erraudit (34 violations)~~ | ~~Second highest — concurrency-sensitive module~~ | done — classified likewise |
-|| ~~Investigate serialization/ erraudit (30 violations)~~ | ~~Third highest — format marshaling~~ | done — classified likewise |
-|| ~~Investigate daghtml/ erraudit (28 violations)~~ | ~~Fourth highest — HTML/template injection surface~~ | done — classified likewise |
+| What                                            | Why It Matters                                                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| CHANGELOG.md entry                              | New exported symbols (`ErrColumnMismatch`, `ErrNilRow`) are a user-facing API addition. The `[Unreleased]` section is empty. |
+| Fix pre-existing `TestBrandedIDFormat` failure  | Blocks `nix run .#test` from reaching any sub-module — root failure stops the whole pipeline                                 |
+| Fix pre-existing `gomoddirectives` lint warning | `go.mod:24` retracted version `v0.32.1` lacks a mandatory comment. Only lint failure in the whole project.                   |
+|                                                 | ~~Investigate markup/ erraudit (54 violations)~~                                                                             |
+|                                                 | ~~Investigate nom/ erraudit (34 violations)~~                                                                                |
+|                                                 | ~~Investigate serialization/ erraudit (30 violations)~~                                                                      |
+|                                                 | ~~Investigate daghtml/ erraudit (28 violations)~~                                                                            |
 
 ---
 
@@ -137,38 +137,38 @@ Nothing catastrophically broken. But here's what I did wrong or sloppily:
 
 Sorted by impact × urgency.
 
-| #  | Task                                                                                                                                    | Impact   | Effort | Category                  |
-| -- | --------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ | ------------------------- |
-|| ~~1~~ | ~~Fix `TestBrandedIDFormat` — update expected `%#v` output to match `go-branded-id` v0.4.0~~ | ~~Critical~~ | ~~5min~~ | ~~Unblocks test pipeline~~ | done — the suite is green (2026-12-17) |
-|| ~~2~~ | ~~Add CHANGELOG.md `[Unreleased]` entry for exported sentinels + `AsType` migration~~ | ~~High~~ | ~~5min~~ | ~~Convention~~ | done — the release carried the sentinels + AsType entries |
-|| ~~3~~ | ~~Run `GOEXPERIMENT=jsonv2 go test ./...` in every sub-module dir to verify nothing broke~~ | ~~High~~ | ~~10min~~ | ~~Verification gap~~ | done — all 19 modules green (2026-12-17 battery) |
-|| ~~4~~ | ~~Fix `go.mod:24` `gomoddirectives` — add mandatory retract comment for `v0.32.1`~~ | ~~High~~ | ~~2min~~ | ~~Only lint failure~~ | done — superseded: the bogus-tag class was resolved by clean supersession (the 07-27 releases) |
-|| ~~5~~ | ~~Investigate markup/ erraudit (54 violations) — filter false positives, find real issues~~ | ~~High~~ | ~~20min~~ | ~~Largest violation count~~ | done — classified: documented false positives (AGENTS.md ADR 013; budgets 2026-12-17) |
-|| ~~6~~ | ~~Investigate nom/ erraudit (34 violations) — concurrency module, real issues likely~~ | ~~High~~ | ~~15min~~ | ~~Safety-critical module~~ | done — classified likewise |
-|| ~~7~~ | ~~Investigate serialization/ erraudit (30 violations) — JSON/YAML/TOML error paths~~ | ~~Medium~~ | ~~15min~~ | ~~Core format path~~ | done — classified likewise |
-|| ~~8~~ | ~~Investigate daghtml/ erraudit (28 violations) — HTML injection surface~~ | ~~Medium~~ | ~~15min~~ | ~~Security-adjacent~~ | done — classified likewise |
-|| ~~9~~ | ~~Create `.erraudit` config or AGENTS.md section classifying which findings to ignore~~ | ~~Medium~~ | ~~10min~~ | ~~Prevents agent cargo-cult~~ | done (2026-12-17: the warnings_budget family in .buildflow.yml) |
-|| ~~10~~ | ~~Add contract tests for `nom.ErrCycleDetected` through wrapping~~ | ~~Medium~~ | ~~10min~~ | ~~Domain sentinel~~ | done — the typed-error families carry match-through-wrapping tests (ADR 013) |
-|| ~~11~~ | ~~Add contract tests for `d2.ErrInvalidDirection` through wrapping~~ | ~~Medium~~ | ~~8min~~ | ~~Domain sentinel~~ | done — likewise |
-|| ~~12~~ | ~~Audit all sub-module doc comments for the same "lying doc comment" pattern I found in root~~ | ~~Medium~~ | ~~15min~~ | ~~Same bug class~~ | done — the audit ran (godoc maintained through the releases) |
-|| ~~13~~ | ~~Verify the sentinel message text change (`"footer column count..."` → `"column count..."`) doesn't break any external consumer~~ | ~~Medium~~ | ~~5min~~ | ~~Breaking string change~~ | done — verified (the sentinel texts settled; tests assert them) |
-|| ~~14~~ | ~~Add `errors.Is` usage examples to `examples/` showing how consumers match sentinels~~ | ~~Low~~ | ~~10min~~ | ~~Documentation~~ | done — docs/ERROR_SYSTEM.md + the example families show sentinel matching |
-|| ~~15~~ | ~~Consider whether `ErrColumnMismatch` should carry structured fields (expected/got counts) as a typed error instead of a bare sentinel~~ | ~~Low~~ | ~~15min~~ | ~~API design~~ | Won't implement — the sentinel + AddRowChecked contract shipped (ADR 013 tiers) |
-|| ~~16~~ | ~~Run `nix run .#test-race` across nom + tui (concurrency-sensitive) after fixing TestBrandedIDFormat~~ | ~~High~~ | ~~5min~~ | ~~Race detection~~ | done — race legs green (2026-12-17) |
-|| ~~17~~ | ~~Add a `go vet ./...` pass to CI if not already present~~ | ~~Low~~ | ~~5min~~ | ~~Defense in depth~~ | done — vet runs in the CI build leg + pre-tag-check |
-|| ~~18~~ | ~~Check if `errors.AsType` migration should be applied to any sub-module test files~~ | ~~Low~~ | ~~10min~~ | ~~Consistency~~ | done — the migration shipped (AGENTS.md error system notes) |
-|| ~~19~~ | ~~Document the three-tier error model in `docs/FORMAT_ARCHITECTURE.md` (it's the format/shape doc but errors are part of the contract)~~ | ~~Low~~ | ~~10min~~ | ~~Documentation~~ | done — docs/ERROR_SYSTEM.md owns the model (the ADR 013 consumer reference) |
-|| ~~20~~ | ~~Audit `integration/` module's 3 erraudit violations — integration tests are where real error chains get exercised~~ | ~~Medium~~ | ~~8min~~ | ~~Integration~~ | done — classified likewise |
-|| ~~21~~ | ~~Verify that `nix run .#govulncheck` still passes (GitHub reported 8 vulnerabilities)~~ | ~~High~~ | ~~5min~~ | ~~Security~~ | done — green (2026-12-17) |
-|| ~~22~~ | ~~Consider adding a `SentinelError` interface that all root sentinels implement (for documentation, not enforcement)~~ | ~~Very Low~~ | ~~10min~~ | ~~Over-engineering risk~~ | Won't implement — the three-tier model shipped without it (ADR 013) |
-|| ~~23~~ | ~~Update `FEATURES.md` if error system is a listed feature~~ | ~~Very Low~~ | ~~3min~~ | ~~Documentation~~ | done — FEATURES tracks the error surface |
-|| ~~24~~ | ~~Consider whether the `Validate()` error wrapping (`"render table data: %w"`) in `render_tabledata.go:51` should include the format name~~ | ~~Low~~ | ~~5min~~ | ~~Error context~~ | done — the wrapping ships (render table data context) |
-|| ~~25~~ | ~~Add a test that `RenderTable` with a valid table but unsupported format returns `*UnsupportedFormatError` matchable via `AsType`~~ | ~~Medium~~ | ~~8min~~ | ~~Contract test~~ | done — the typed-error tests assert it |
-|| ~~26~~ | ~~Check if the `streaming.go` adapter error wrapping (`"adapter render: %w"`) loses meaningful context~~ | ~~Low~~ | ~~5min~~ | ~~Error quality~~ | done — superseded: the adapter was absorbed by the write_rendered helper family |
-|| ~~27~~ | ~~Audit whether `marshal.go:18` error message (`"marshal json indent (prefix=%q, indent=%q) for %T: %w"`) leaks too much internal state~~ | ~~Very Low~~ | ~~3min~~ | ~~Error quality~~ | done — the marshal helpers were reshaped (v0.31-0.32) |
-|| ~~28~~ | ~~Consider standardizing error message format across modules (verb + subject + context + `%w`)~~ | ~~Low~~ | ~~20min~~ | ~~Consistency~~ | done — ADR 013 conventions ship (erraudit gate) |
-|| ~~29~~ | ~~Add `//go:generate` instructions for error type generation if the pattern repeats enough~~ | ~~Very Low~~ | ~~15min~~ | ~~YAGNI risk~~ | Won't implement — hand-written per ADR 013 (few types, full control) |
-|| ~~30~~ | ~~Verify the ADR 013 file follows the same format as existing ADRs~~ | ~~Very Low~~ | ~~2min~~ | ~~Documentation~~ | done — ADR 013 follows the house format |
+| # | Task   | Impact                                                                                                                                      | Effort       | Category  |
+| - | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------- |
+|   | ~~1~~  | ~~Fix `TestBrandedIDFormat` — update expected `%#v` output to match `go-branded-id` v0.4.0~~                                                | ~~Critical~~ | ~~5min~~  |
+|   | ~~2~~  | ~~Add CHANGELOG.md `[Unreleased]` entry for exported sentinels + `AsType` migration~~                                                       | ~~High~~     | ~~5min~~  |
+|   | ~~3~~  | ~~Run `GOEXPERIMENT=jsonv2 go test ./...` in every sub-module dir to verify nothing broke~~                                                 | ~~High~~     | ~~10min~~ |
+|   | ~~4~~  | ~~Fix `go.mod:24` `gomoddirectives` — add mandatory retract comment for `v0.32.1`~~                                                         | ~~High~~     | ~~2min~~  |
+|   | ~~5~~  | ~~Investigate markup/ erraudit (54 violations) — filter false positives, find real issues~~                                                 | ~~High~~     | ~~20min~~ |
+|   | ~~6~~  | ~~Investigate nom/ erraudit (34 violations) — concurrency module, real issues likely~~                                                      | ~~High~~     | ~~15min~~ |
+|   | ~~7~~  | ~~Investigate serialization/ erraudit (30 violations) — JSON/YAML/TOML error paths~~                                                        | ~~Medium~~   | ~~15min~~ |
+|   | ~~8~~  | ~~Investigate daghtml/ erraudit (28 violations) — HTML injection surface~~                                                                  | ~~Medium~~   | ~~15min~~ |
+|   | ~~9~~  | ~~Create `.erraudit` config or AGENTS.md section classifying which findings to ignore~~                                                     | ~~Medium~~   | ~~10min~~ |
+|   | ~~10~~ | ~~Add contract tests for `nom.ErrCycleDetected` through wrapping~~                                                                          | ~~Medium~~   | ~~10min~~ |
+|   | ~~11~~ | ~~Add contract tests for `d2.ErrInvalidDirection` through wrapping~~                                                                        | ~~Medium~~   | ~~8min~~  |
+|   | ~~12~~ | ~~Audit all sub-module doc comments for the same "lying doc comment" pattern I found in root~~                                              | ~~Medium~~   | ~~15min~~ |
+|   | ~~13~~ | ~~Verify the sentinel message text change (`"footer column count..."` → `"column count..."`) doesn't break any external consumer~~          | ~~Medium~~   | ~~5min~~  |
+|   | ~~14~~ | ~~Add `errors.Is` usage examples to `examples/` showing how consumers match sentinels~~                                                     | ~~Low~~      | ~~10min~~ |
+|   | ~~15~~ | ~~Consider whether `ErrColumnMismatch` should carry structured fields (expected/got counts) as a typed error instead of a bare sentinel~~   | ~~Low~~      | ~~15min~~ |
+|   | ~~16~~ | ~~Run `nix run .#test-race` across nom + tui (concurrency-sensitive) after fixing TestBrandedIDFormat~~                                     | ~~High~~     | ~~5min~~  |
+|   | ~~17~~ | ~~Add a `go vet ./...` pass to CI if not already present~~                                                                                  | ~~Low~~      | ~~5min~~  |
+|   | ~~18~~ | ~~Check if `errors.AsType` migration should be applied to any sub-module test files~~                                                       | ~~Low~~      | ~~10min~~ |
+|   | ~~19~~ | ~~Document the three-tier error model in `docs/FORMAT_ARCHITECTURE.md` (it's the format/shape doc but errors are part of the contract)~~    | ~~Low~~      | ~~10min~~ |
+|   | ~~20~~ | ~~Audit `integration/` module's 3 erraudit violations — integration tests are where real error chains get exercised~~                       | ~~Medium~~   | ~~8min~~  |
+|   | ~~21~~ | ~~Verify that `nix run .#govulncheck` still passes (GitHub reported 8 vulnerabilities)~~                                                    | ~~High~~     | ~~5min~~  |
+|   | ~~22~~ | ~~Consider adding a `SentinelError` interface that all root sentinels implement (for documentation, not enforcement)~~                      | ~~Very Low~~ | ~~10min~~ |
+|   | ~~23~~ | ~~Update `FEATURES.md` if error system is a listed feature~~                                                                                | ~~Very Low~~ | ~~3min~~  |
+|   | ~~24~~ | ~~Consider whether the `Validate()` error wrapping (`"render table data: %w"`) in `render_tabledata.go:51` should include the format name~~ | ~~Low~~      | ~~5min~~  |
+|   | ~~25~~ | ~~Add a test that `RenderTable` with a valid table but unsupported format returns `*UnsupportedFormatError` matchable via `AsType`~~        | ~~Medium~~   | ~~8min~~  |
+|   | ~~26~~ | ~~Check if the `streaming.go` adapter error wrapping (`"adapter render: %w"`) loses meaningful context~~                                    | ~~Low~~      | ~~5min~~  |
+|   | ~~27~~ | ~~Audit whether `marshal.go:18` error message (`"marshal json indent (prefix=%q, indent=%q) for %T: %w"`) leaks too much internal state~~   | ~~Very Low~~ | ~~3min~~  |
+|   | ~~28~~ | ~~Consider standardizing error message format across modules (verb + subject + context + `%w`)~~                                            | ~~Low~~      | ~~20min~~ |
+|   | ~~29~~ | ~~Add `//go:generate` instructions for error type generation if the pattern repeats enough~~                                                | ~~Very Low~~ | ~~15min~~ |
+|   | ~~30~~ | ~~Verify the ADR 013 file follows the same format as existing ADRs~~                                                                        | ~~Very Low~~ | ~~2min~~  |
 
 ---
 
