@@ -6,16 +6,16 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/charmbracelet/x/vt"
+	"charm.land/cvt"
 )
 
-// vtHarness wraps a vt.Emulator as an io.Writer and provides screen assertion
+// vtHarness wraps a cvt.Emulator as an io.Writer and provides screen assertion
 // helpers. The InlineRenderer writes escape sequences to this harness; the
 // underlying VT emulator processes them into a 2D screen buffer that we assert
 // against — testing what a REAL terminal would display, not just which escape
 // codes were emitted.
 type vtHarness struct {
-	term            *vt.Emulator
+	term            *cvt.Emulator
 	cursorHidden    bool
 	syncWasActive   bool // tracks if sync mode was EVER activated (set+reset in one write)
 	syncToggleCount int  // number of sync mode transitions
@@ -27,13 +27,13 @@ type vtHarness struct {
 func newVTHarness(t *testing.T, width, height int) *vtHarness {
 	t.Helper()
 
-	term := vt.NewEmulator(width, height)
+	term := cvt.NewEmulator(width, height)
 
 	t.Cleanup(func() { _ = term.Close() })
 
 	h := &vtHarness{term: term}
 
-	term.SetCallbacks(vt.Callbacks{
+	term.SetCallbacks(cvt.Callbacks{
 		CursorVisibility: func(visible bool) {
 			h.cursorHidden = !visible
 		},

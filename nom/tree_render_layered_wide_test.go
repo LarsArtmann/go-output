@@ -16,13 +16,16 @@ func TestLayered_DoubleDigitLayerAlignment(t *testing.T) {
 	dt := NewDependencyTree()
 	dt.SetRenderMode(RenderModeLayered)
 
-	var ids []ActivityID
-	for i := 0; i < 11; i++ {
+	ids := make([]ActivityID, 0, 11)
+
+	for i := range 11 {
 		id := ActivityID(fmt.Sprintf("n%d", i))
+
 		var deps []ActivityID
 		if len(ids) > 0 {
 			deps = append(deps, ids[len(ids)-1])
 		}
+
 		_ = dt.AddActivity(id, deps)
 		ids = append(ids, id)
 	}
@@ -32,6 +35,7 @@ func TestLayered_DoubleDigitLayerAlignment(t *testing.T) {
 	}
 
 	snapshots := make(map[ActivityID]ActivitySnapshot, len(ids))
+
 	for _, id := range ids {
 		snapshots[id] = ActivitySnapshot{Kind: ActivityKindTask, Label: string(id), Status: ActivityStatusPending}
 	}
@@ -42,15 +46,17 @@ func TestLayered_DoubleDigitLayerAlignment(t *testing.T) {
 	}
 
 	headerCol, separatorCol := -1, -1
-	for _, line := range strings.Split(out, "\n") {
-		if idx := strings.Index(line, "│"); idx >= 0 {
-			headerCol = utf8.RuneCountInString(line[:idx])
+
+	for line := range strings.SplitSeq(out, "\n") {
+		if col, found := runeCol(line, "│"); found {
+			headerCol = col
 		}
 
-		if idx := strings.Index(line, "┼"); idx >= 0 {
-			separatorCol = utf8.RuneCountInString(line[:idx])
+		if col, found := runeCol(line, "┼"); found {
+			separatorCol = col
+
 			if headerCol >= 0 && headerCol != separatorCol {
-				t.Fatalf("separator ┼ (col %d) not under the header column (col %d):\n%s", separatorCol, headerCol, line)
+				t.Fatalf("misaligned separator (┼ col %d, header col %d):\n%s", separatorCol, headerCol, line)
 			}
 		}
 	}
@@ -58,4 +64,15 @@ func TestLayered_DoubleDigitLayerAlignment(t *testing.T) {
 	if separatorCol < 0 {
 		t.Fatal("no separator row rendered")
 	}
+}
+
+// runeCol returns the rune offset of the first marker occurrence in line,
+// so box-drawing characters (3 bytes each) do not skew the column math.
+func runeCol(line, marker string) (int, bool) {
+	before, _, found := strings.Cut(line, marker)
+	if !found {
+		return 0, false
+	}
+
+	return utf8.RuneCountInString(before), true
 }
