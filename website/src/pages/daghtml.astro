@@ -1,0 +1,29 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro';
+import { siteConfig } from '../data/config';
+---
+
+<LandingLayout title={`daghtml — Interactive DAG Visualization | ${siteConfig.name}`}>
+  <main class="max-w-6xl mx-auto px-6 py-16">
+    <h1 class="text-4xl font-bold text-text-primary mb-4">daghtml</h1>
+    <p class="text-lg text-text-secondary mb-8">
+      Zero-dependency interactive DAG visualization: one Go call renders a
+      self-contained HTML page — inline CSS and JavaScript, Sugiyama-layered
+      layout, zoom/pan, click-to-trace, keyboard navigation, dark and light
+      themes. The demo below <em>is</em> the library's output, rendered by
+      <code class="text-text-primary">go run ./examples/daghtml</code>.
+    </p>
+    <ul class="list-disc list-inside text-text-secondary mb-8 space-y-1">
+      <li>Fullscreen demo: <a class="text-accent underline" href="/daghtml-demo.html">/daghtml-demo.html</a></li>
+      <li>Import path: <code class="text-text-primary">github.com/larsartmann/go-output/daghtml</code></li>
+    </ul>
+    <div class="rounded-xl overflow-hidden border border-border-primary">
+      <iframe
+        src="/daghtml-demo.html"
+        title="daghtml live demo"
+        class="w-full h-[720px] bg-bg-primary"
+        loading="lazy"
+      ></iframe>
+    </div>
+  </main>
+</LandingLayout>
