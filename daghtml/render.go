@@ -20,6 +20,7 @@ type pageData struct {
 	Height      int
 	Footer      string
 	Nonce       string
+	ScriptSrc   string
 	Direction   string
 	ShowLabels  bool
 	EmptyHint   string
@@ -34,6 +35,7 @@ const pageTemplate = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {{if .Nonce}}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-{{.Nonce}}'; script-src 'nonce-{{.Nonce}}'; base-uri 'none'; frame-ancestors 'none';">
+{{else if .ScriptSrc}}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; base-uri 'none'; frame-ancestors 'none';">
 {{else}}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none';">
 {{end}}<title>{{.Title}}</title>
 <style{{if .Nonce}} nonce="{{.Nonce}}"{{end}}>
@@ -69,7 +71,8 @@ const graphSectionTemplate = `{{define "graphSection"}}<div id="{{.ContainerID}}
   <div class="graph-live" aria-live="polite" role="status"></div>
 </div>
 <script type="application/json" id="{{.DataID}}">{{.JSON}}</script>
-<script{{if .Nonce}} nonce="{{.Nonce}}"{{end}}>{{.JS}}</script>
+{{if .ScriptSrc}}<script src="{{.ScriptSrc}}"{{if .Nonce}} nonce="{{.Nonce}}"{{end}}></script>
+{{else}}<script{{if .Nonce}} nonce="{{.Nonce}}"{{end}}>{{.JS}}</script>{{end}}
 <script{{if .Nonce}} nonce="{{.Nonce}}"{{end}}>initDAGGraph("{{.ContainerID}}", "{{.DataID}}", { direction: "{{.Direction}}", showEdgeLabels: {{.ShowLabels}}, emptyHint: "{{.EmptyHint}}" });</script>
 {{if .Legend}}<div class="graph-legend">
   <ul>{{range .Legend}}
@@ -133,7 +136,12 @@ func prepareRender(opts []Option, dag DAG) (pageData, error) {
 
 // Render produces a complete, self-contained HTML page with an interactive
 // Sugiyama-layered DAG visualization. The output includes all CSS and
-// JavaScript inline — no external dependencies, no network requests.
+// JavaScript inline (no external dependencies, no network requests) unless
+// [WithScriptSrc] points the page at an external copy of the library script.
+//
+// The page carries its own Content-Security-Policy meta element. Pages meant
+// for a nonce-based policy must pass [WithNonce]; see the package
+// documentation.
 func Render(dag DAG, opts ...Option) (string, error) {
 	data, err := prepareRender(opts, dag)
 	if err != nil {
@@ -171,12 +179,14 @@ func Write(w io.Writer, dag DAG, opts ...Option) error {
 }
 
 // GraphHTML returns just the graph container, controls, JSON data, and
-// JavaScript — without the surrounding <html>, <head>, and <body> tags.
+// JavaScript (inlined, or referenced when [WithScriptSrc] is set), without
+// the surrounding <html>, <head>, and <body> tags.
 //
 // Use this to embed the DAG visualization inside an existing HTML page or
 // dashboard tab. The host page must define the CSS custom properties
 // (--bg, --surface, --accent, --success, --error, etc.) or include the
-// graph CSS via [StyleSheet].
+// graph CSS via [StyleSheet], and its Content Security Policy governs the
+// section: pass [WithNonce] when the page requires nonces for inline scripts.
 func GraphHTML(dag DAG, opts ...Option) (string, error) {
 	data, err := prepareRender(opts, dag)
 	if err != nil {

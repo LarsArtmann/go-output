@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Direction is the flow direction of the layered layout. Down (the
@@ -76,6 +77,9 @@ type config struct {
 	showLabels  bool
 	legend      []LegendEntry
 	nonce       string
+	nonceSet    bool
+	scriptSrc   string
+	scriptSrcSet bool
 	emptyHint   string
 	searchable  bool
 	findings    bool
@@ -83,19 +87,22 @@ type config struct {
 
 func defaultConfig() config {
 	return config{
-		title:       "DAG Visualization",
-		subtitle:    "",
-		containerID: "dag-container",
-		dataID:      "dag-data",
-		height:      500,
-		footer:      "",
-		direction:   DirectionDown,
-		showLabels:  false,
-		legend:      nil,
-		nonce:       "",
-		emptyHint:   "",
-		searchable:  false,
-		findings:    false,
+		title:        "DAG Visualization",
+		subtitle:     "",
+		containerID:  "dag-container",
+		dataID:       "dag-data",
+		height:       500,
+		footer:       "",
+		direction:    DirectionDown,
+		showLabels:   false,
+		legend:       nil,
+		nonce:        "",
+		nonceSet:     false,
+		scriptSrc:    "",
+		scriptSrcSet: false,
+		emptyHint:    "",
+		searchable:   false,
+		findings:     false,
 	}
 }
 
@@ -132,6 +139,22 @@ func (c config) validate() error {
 			Option: "WithContainerID/WithDataID",
 			Value:  c.containerID,
 			Reason: "container and data IDs must differ (the data script lives inside the container)",
+		}
+	}
+
+	if c.nonceSet && !validCSPNonce(c.nonce) {
+		return &InvalidOptionError{
+			Option: "WithNonce",
+			Value:  strconv.Quote(c.nonce),
+			Reason: "must match the CSP nonce grammar: letters, digits, '+', '/', '-', '_', then at most two '='",
+		}
+	}
+
+	if c.scriptSrcSet && strings.TrimSpace(c.scriptSrc) == "" {
+		return &InvalidOptionError{
+			Option: "WithScriptSrc",
+			Value:  strconv.Quote(c.scriptSrc),
+			Reason: "script URL must not be empty",
 		}
 	}
 
@@ -210,9 +233,55 @@ func WithLegend(entries []LegendEntry) Option {
 // <style> and <script> elements carry nonce="<n>" attributes and the
 // Content-Security-Policy meta allows 'nonce-<n>' instead of
 // 'unsafe-inline'. Pair it with the host's own CSP header using the same
-// nonce. No effect on [GraphHTML] sections (they render no CSP meta).
+// nonce. No effect on [GraphHTML] sections (they render no CSP meta), but
+// their executable scripts carry the nonce attribute there too.
+//
+// The nonce must satisfy the CSP nonce grammar (the base64-value production
+// of CSP Level 3: letters, digits, '+', '/', '-', '_', then at most two
+// trailing '='). Anything else, an empty string included, is rejected
+// with an [*InvalidOptionError]: a browser drops a malformed nonce-source
+// expression and silently refuses to run the page's scripts.
 func WithNonce(nonce string) Option {
-	return func(c *config) { c.nonce = nonce }
+	return func(c *config) {
+		c.nonce = nonce
+		c.nonceSet = true
+	}
+}
+
+// validCSPNonce reports whether nonce is a CSP nonce-source value, i.e. the
+// base64-value production of CSP Level 3 (section 6.1.4.2): one or more
+// ALPHA / DIGIT / "+" / "/" / "-" / "_" characters, then at most two "=".
+func validCSPNonce(nonce string) bool {
+	body := strings.TrimRight(nonce, "=")
+	if body == "" || len(nonce)-len(body) > maxCSPNoncePadding {
+		return false
+	}
+
+	for _, char := range body {
+		switch {
+		case char >= 'a' && char <= 'z', char >= 'A' && char <= 'Z', char >= '0' && char <= '9':
+		case char == '+', char == '/', char == '-', char == '_':
+		default:
+			return false
+		}
+	}
+
+	return true
+}
+
+// maxCSPNoncePadding is the number of trailing '=' a CSP base64-value may carry.
+const maxCSPNoncePadding = 2
+
+// WithScriptSrc loads the library script from src (a same-origin path or a
+// full URL) instead of inlining it: the graph section emits a reference to
+// the file and keeps owning the JSON data block and the init call. Serve
+// [Script] from that URL. Combine with [WithNonce] on nonce-policy pages;
+// the reference carries the nonce attribute as well.
+func WithScriptSrc(src string) Option {
+	return func(c *config) {
+		c.scriptSrc = src
+		c.scriptSrcSet = true
+	}
 }
 
 // WithEmptyHint sets a custom hint shown when the DAG has no nodes
