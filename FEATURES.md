@@ -351,7 +351,7 @@ Complete feature inventory for `go-output` — a Go library providing consistent
 | **ADR 013**                | FULLY_FUNCTIONAL | Error system design (three-tier model: sentinels + typed structs + wrapping) |
 | **ADR 014**                | FULLY_FUNCTIONAL | API stability tiers (Frozen vs Experimental post-v0.30.0)                    |
 | **ADR 015**                | FULLY_FUNCTIONAL | Typed table cells (v0.x scope implemented; `Rows` becomes `[][]Cell` in v1)   |
-| **Docs drift guard**       | FULLY_FUNCTIONAL | `docs_drift_test.go` pins the format tables, the activation table and the documented Go versions to the code |
+| **Docs drift guard**       | FULLY_FUNCTIONAL | `docs_drift_test.go` + `format_module_registration_test.go` pin the format tables, the activation table and the documented Go versions to the code |
 | **ERROR_SYSTEM.md**        | FULLY_FUNCTIONAL | Consumer-facing error reference (`docs/ERROR_SYSTEM.md`)                     |
 | **RELEASE.md**             | FULLY_FUNCTIONAL | Release process for 19-module Pattern B workspace                            |
 | **ROADMAP.md**             | FULLY_FUNCTIONAL | Long-term direction and raw ideas                                            |
