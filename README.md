@@ -62,6 +62,8 @@ csv.Flush()
 
 > **Sub-module imports** (e.g., `delimited`, `markdown`, `serialization`) install like any other Go dependency: `go get github.com/larsartmann/go-output/serialization` resolves the published release. Root-only usage is the same with just the root path — see [Installation](#installation).
 
+> **Known issue in v0.39.0.** The `d2`, `markdown`, `table` and `tui` sub-modules published as v0.39.0 still pin their sibling modules at v0.38.7, so `go get github.com/larsartmann/go-output/<module>@v0.39.0` alone does not compile. Until v0.39.1 lands, require the root module at the same version, e.g. `go get github.com/larsartmann/go-output@v0.39.0 github.com/larsartmann/go-output/markdown@v0.39.0` (for `tui` also `github.com/larsartmann/go-output/daghtml@v0.39.0`, for `d2` also `github.com/larsartmann/go-output/escape@v0.39.0`).
+
 Use the `Format` enum for runtime format selection — perfect for CLI flags:
 
 ```go
@@ -121,6 +123,23 @@ root := output.NewTreeBuilder().
 
 ascii, _ := tree.RenderASCII(root)
 ```
+
+### Typed cells: numbers stay numbers
+
+`AddRow` takes strings, so a number becomes `"3"` in every format. `AddRowCells` carries the value next to its text form: tabular formats (CSV, Markdown, terminal table, HTML, ...) show the text, data formats (JSON, YAML, TOML, JSONL) emit the number.
+
+```go
+timings := output.NewTableBuilder().
+    SetHeaders("Step", "Seconds").
+    AddRowCells(output.TextCell("Fetch"), output.NumberCell(0.3)).
+    AddRowCells(output.TextCell("Build"), output.NumberCell(2.1)).
+    Build()
+
+json, _ := serialization.RenderJSON(timings) // "Seconds": 2.1  (a number)
+csv, _ := delimited.RenderCSV(timings)       // Build,2.1       (text)
+```
+
+`Table.Rows` stays the source of truth: a row edited through `Rows` renders as text again.
 
 **Cross-shape projections** convert between data shapes as pure functions:
 
@@ -770,8 +789,7 @@ nix flake check              # Formatting + pre-commit hooks
 
 ### Go toolchain
 
-> **`GOEXPERIMENT=jsonv2` is required** for bare `go build`/`go test` outside Nix (the production code imports `encoding/json/v2`):
-> `export GOEXPERIMENT=jsonv2` first, or use the flake apps above, which set it automatically.
+> **`encoding/json/v2` is on by default in Go 1.27+**, so bare `go build`/`go test` work outside Nix. The flake apps and CI still export `GOEXPERIMENT=jsonv2` to be explicit; setting `GOEXPERIMENT=nojsonv2` breaks the modules that import it (root, `serialization`, `daghtml`).
 
 ```bash
 go build ./...                  # Build all workspace modules
