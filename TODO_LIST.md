@@ -1,7 +1,7 @@
 # TODO_LIST.md — go-output
 
 **Last updated:** 2026-12-17
-**Open items:** 57
+**Open items:** 65
 
 ---
 
@@ -92,3 +92,11 @@ The umbrella row is #31 above; these are its per-item rows, one per open §f ite
 | 56 | **Typed table cells design spike (issue #15)** — design the strongly-typed cell model (ADR + reply on the issue); the v1-API decision framing was retired (owner ruling 2026-12-17: releases stay on v0.). | 36 min | GH issue #15                               |
 | 57 | **daghtml UX batch** — keyboard pan/zoom (+/- keys, arrows), arrow-key spatial navigation between nodes, a live region announcing the selected node, edge-label collision avoidance, and `color-scheme: light dark` native-control theming. | 60 min | daghtml report §f.13-18                    |
 | 58 | **daghtml `Validate` findings surfacing** — decide whether the rendered page shows a notice (e.g. "3 edges dropped").                                                                                        | 12 min | daghtml report §f.27                       |
+| 59 | **Spot-audit 10 random archived verdicts** against the repo (calibrate the class-level "done" depth of the closed corpus).                                                                                     | 20 min | 2026-12-18 status report b-6               |
+| 60 | **Sibling-dispatch ledger** for the 25 fleet-scoped verdicts closed in the 2026-12-18 sweep (which sibling repo owns each).                                                                                     | 20 min | 2026-12-18 status report b-5               |
+| 61 | **daghtml: document the layout constants** and what each tunes.                                                                                                                                                 | 20 min | 2026-12-18 status report #29               |
+| 62 | **nom: layered-mode line width for ≥10 layers** (double-digit layer number alignment polish).                                                                                                                   | 20 min | 2026-12-18 status report #39               |
+| 63 | **Budget or file the `go-upgrade-failure-cache` deprecated-alias preflight warn** (and re-check the lychee `docs/brainstorming/archived` hint).                                                                 | 10 min | 2026-12-18 status report #41-42            |
+| 64 | **`docs-gates` corpus spot-audit as a quarterly task** (decide + schedule).                                                                                                                                     | 10 min | 2026-12-18 status report #46               |
+| 65 | **Owner decisions pending (asked 2026-12-18)**: (a) sibling dispatch session vs sibling TODO ownership; (b) brotli CVE-2026-111497 override/budget/issue; (c) corpus verdict standard (class-level ok vs spot-audit regime). | 2 min | 2026-12-18 status report g |
+| 66 | **ROADMAP: schedule the fleet "zero drift" CI idea evaluation.**                                                                                                                                              | 15 min | 2026-12-18 status report #47               |
