@@ -1,7 +1,7 @@
 # TODO_LIST.md — go-output
 
 **Last updated:** 2026-12-17
-**Open items:** 7
+**Open items:** 16
 
 ---
 
@@ -101,3 +101,12 @@ The umbrella row is #31 above; these are its per-item rows, one per open §f ite
 | 65 | **Owner decisions pending (asked 2026-12-18)**: (a) sibling dispatch session vs sibling TODO ownership; (b) brotli CVE-2026-111497 override/budget/issue; (c) corpus verdict standard (class-level ok vs spot-audit regime). | 2 min | 2026-12-18 status report g |
 | 66 | ~~**ROADMAP: schedule the fleet "zero drift" CI idea evaluation.**~~| 15 min | done — scheduled for fleet-planning post-dispatch-decision (ledger §4) |
 | 67 | **Triage the 18 new strict art-dupl t=1 groups** (daghtml pass fallout) and re-sync the AGENTS.md accepted-groups record. | 45 min | 2026-12-18 art-dupl scan |
+| 68 | Add per-module LICENSE files (or a go-licenses override config) so sub-modules stop reporting "no license found" in go-licenses |
+| 69 | Move the release-cut watcher pattern (/tmp/release-cut2.sh: CI-wait + pre-tag-check + local-tags-only) into scripts/ as a reusable helper |
+| 70 | Add the -count=1 rule (golden/asset tests after JS/CSS changes) to the AGENTS lint commands |
+| 71 | Document the go-licenses `../` URL noise (moduleInfoDynamic on replace paths) as expected multi-module behavior |
+| 72 | Keep dprint.json excludes synced with the corpus conventions (frozen snapshots) from one source |
+| 73 | Add git-sync tag-following hazard guidance to AGENTS Git Workflow (push root tag ALONE) |
+| 74 | Decide the graph.js `new Array(n).fill()` style (oxlint no-new-array: Array.from vs literal) |
+| 75 | Fix or suppress the 3 oxlint unused-import warnings in daghtml jstest files |
+| 76 | Watch z.ai subagent limits per the fallback rule when fan-out resumes |
