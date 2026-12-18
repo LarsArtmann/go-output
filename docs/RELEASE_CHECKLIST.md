@@ -2,7 +2,9 @@
 
 The authoritative 8-step sequence for cutting a release. Every step is
 mandatory. Skipping any step has caused broken releases in the past
-(v0.36.0 and v0.37.0 both shipped without submodule tags).
+(v0.36.0 and v0.37.0 both shipped without submodule tags; v0.39.0 shipped
+with every sub-module still pinning the previous root version, which broke
+`go get` for external consumers).
 
 ## Tag Convention
 
@@ -37,27 +39,30 @@ git add CHANGELOG.md
 git commit -m "chore(release): prepare vX.Y.Z changelog"
 ```
 
-### 2b. Re-bump sibling pins to the new version
+### 2b. Pin every sibling module to the new version (BEFORE tagging)
 
-Every module's `go.mod` must pin the NEW released version for all
+Every module's `go.mod` must pin the NEW version for all
 `github.com/larsartmann/go-output/*` requires (Pattern B, ADR 009
-amendment). The pins point at the PREVIOUS release right now; after
-tagging they must move to the new one so `go mod tidy` and CI keep
-resolving published artifacts and no sentinel ever reappears.
+amendment). The pins point at the PREVIOUS release until this step runs.
+
+The order is load-bearing. Inside the clone the pins are invisible (the
+`replace` directives always win), but they are what an external consumer
+resolves. v0.39.0 was tagged with every sub-module still pinning root
+v0.38.7, so `go get github.com/larsartmann/go-output/markdown@v0.39.0` failed
+to compile with `undefined: output.Alignment` in every consumer that did not
+pin the root module itself.
 
 ```bash
-# After the tags exist locally (step 5), bump every sibling pin:
-NEW="vX.Y.Z"
-for f in go.mod */go.mod */*/go.mod; do
-  sed -i -E "s|(github.com/larsartmann/go-output/[a-z/-]+) v[0-9]+\.[0-9]+\.[0-9]+|\1 $NEW|g" "$f"
-  sed -i -E "s|(github.com/larsartmann/go-output) v[0-9]+\.[0-9]+\.[0-9]+|\1 $NEW|g" "$f"
-done
-nix run .#tidy      # must preserve the pins — if any go.mod reverts, investigate
+scripts/bump-sibling-pins.sh vX.Y.Z   # go get <sibling>@vX.Y.Z in every module
+nix run .#tidy                        # must preserve the pins — if any go.mod reverts, investigate
 nix run .#build && nix run .#test
-git add -A && git commit -m "chore(deps): bump internal modules to $NEW"
+git add -A && git commit -m "chore(deps): pin sibling modules to vX.Y.Z"
 ```
 
-A `v0.0.0-00010101…` sentinel anywhere is a release blocker.
+The version does not have to exist yet: each sibling is replaced by a local
+directory, so `go get` only rewrites the pin. `scripts/pre-tag-check.sh`
+refuses to tag while any pin differs from the release version. A
+`v0.0.0-00010101…` sentinel anywhere is a release blocker.
 
 ### 3. Verify CI is green
 
@@ -71,8 +76,9 @@ nix run .#setup-workspace   # ensure go.work exists
 scripts/pre-tag-check.sh vX.Y.Z
 ```
 
-This builds, tests, and race-tests all 19 modules. It also verifies the
-working tree is clean and the tag does not already exist.
+This verifies the working tree is clean, CI is green on the exact commit, and
+every sibling pin already equals `vX.Y.Z` (step 2b ran), then builds,
+tests, and race-tests all 19 modules.
 
 ### 5. Create the tag family
 
@@ -128,16 +134,19 @@ auto-creates any missing submodule tags as a safety net.
 - If missing, the `release.yml` step failed — check the Actions tab, then follow
   `RELEASE_FAILURE_MODES.md` (recovery is a `gh release create`, never a re-tag).
 
-### 8. Verify module resolution
+### 8. Verify the release works for an external consumer
 
 ```bash
-# From a clean directory (not this repo)
-GOPROXY=off GOWORK=off go mod download github.com/larsartmann/go-output@vX.Y.Z
-GOPROXY=off GOWORK=off go mod download github.com/larsartmann/go-output/testhelpers@vX.Y.Z
+scripts/verify-consumer-build.sh vX.Y.Z
 ```
 
-Both should succeed. The root module is the only one external consumers
-`go get` directly; `testhelpers` is the only independently versioned sub-module.
+For the root module and every tagged sub-module this `go get`s the module at
+`vX.Y.Z` inside a scratch consumer, compiles it, and checks that the published
+`go.mod` pins every sibling at `vX.Y.Z`. It needs network access to the module
+proxy; in-repo checks cannot cover this because the `replace` directives hide
+the pins inside the clone. A red result after the tags are pushed means a
+patch release; until it ships, consumers pin the root module and every
+sub-module they use at `vX.Y.Z` explicitly.
 
 ## Post-Release Verification
 
@@ -186,6 +195,23 @@ git push --force-with-lease origin vX.Y.Z
 This changes only the tag metadata (commit is unchanged). The Go module
 proxy resolves tags to commits, so module content is unaffected.
 
+### Sub-modules still pin the previous release (v0.39.0)
+
+Symptom: `go get github.com/larsartmann/go-output/<module>@vX.Y.Z` compiles
+inside the clone but fails for a consumer (`undefined: output.<NewAPI>`), or
+`scripts/verify-consumer-build.sh vX.Y.Z` reports stale sibling pins.
+
+Cause: the release was tagged before step 2b ran, so the published sub-module
+`go.mod` files still require the previous root version.
+
+Recovery: tags are immutable on the module proxy, so the fix is a patch
+release. Run `scripts/bump-sibling-pins.sh vX.Y.(Z+1)` first, then steps 3-8.
+Workaround for consumers until it ships:
+
+```bash
+go get github.com/larsartmann/go-output@vX.Y.Z github.com/larsartmann/go-output/<module>@vX.Y.Z
+```
+
 ### Retracting a bad release
 
 Add to root `go.mod`:
@@ -201,4 +227,5 @@ retraction in the CHANGELOG.
 
 - `RELEASE_FAILURE_MODES.md` — every way a tag push has silently produced no
   Release (the >3-tags push rule, the runner git-identity bug, frozen workflow
-  files, CI-only gates) with the exact recovery command for each.
+  files, CI-only gates, stale sibling pins) with the exact recovery command
+  for each.
