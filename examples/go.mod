@@ -5,6 +5,7 @@ go 1.27
 require (
 	github.com/larsartmann/go-output v0.38.7
 	github.com/larsartmann/go-output/d2 v0.38.7
+	github.com/larsartmann/go-output/daghtml v0.38.7
 	github.com/larsartmann/go-output/delimited v0.38.7
 	github.com/larsartmann/go-output/graph v0.38.7
 	github.com/larsartmann/go-output/markdown v0.38.7
@@ -66,3 +67,5 @@ replace github.com/larsartmann/go-output/escape => ../escape
 replace github.com/larsartmann/go-output/markdown => ../markdown
 
 replace github.com/larsartmann/go-output/tree => ../tree
+
+replace github.com/larsartmann/go-output/daghtml => ../daghtml
