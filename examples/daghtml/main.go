@@ -21,7 +21,7 @@ func main() {
 		Nodes: []daghtml.Node{
 			{ID: "fetch", Label: "📥 Fetch", Color: "var(--success)", Tooltip: "Fetch | status: succeeded | 42ms"},
 			{ID: "parse", Label: "🔍 Parse", Color: "var(--accent)", Tooltip: "Parse | status: succeeded | 12ms"},
-			{ID: "validate", Label: "✓ Validate", Color: "var(--accent)", Tooltip: "Validate | status: succeeded | 5ms"},
+			{ID: "validate", Label: "✓ Validate", Color: "var(--accent)", Tooltip: "Validate | succeeded | 5ms"},
 			{ID: "render", Label: "🎨 Render", Color: "var(--info)", Tooltip: "Render | status: succeeded | 8ms"},
 			{ID: "deploy", Label: "🚀 Deploy", Color: "var(--warning)", Tooltip: "Deploy | status: running"},
 		},
