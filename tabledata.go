@@ -24,6 +24,12 @@ type Table struct {
 	// Tabular formats (CSV, TSV, Markdown, HTML, XML, AsciiDoc, Table) render it visually.
 	// Data formats (JSON, YAML, TOML, JSONL) and non-tabular formats skip it.
 	Footer []string
+
+	// cells annotates Rows with typed values, one entry per row, and stays
+	// nil until the first AddRowCells call. Rows remains the source of truth
+	// for cell content; a typed cell applies only while it still describes
+	// the string in Rows (see ToValueMapSlice).
+	cells [][]Cell
 }
 
 // NewTable creates a new Table with the given headers.
@@ -41,7 +47,7 @@ func NewTable(headers []string) *Table {
 // mismatched rows. Existing callers that rely on silent acceptance are
 // preserved; new code should prefer AddRowChecked for fail-fast behavior.
 func (d *Table) AddRow(row []string) {
-	d.Rows = append(d.Rows, row)
+	d.appendTextRow(row)
 }
 
 // AddRowChecked adds a row to the table data and returns an error if the
@@ -56,7 +62,7 @@ func (d *Table) AddRowChecked(row []string) error {
 			ErrColumnMismatch, len(row), len(d.Headers))
 	}
 
-	d.Rows = append(d.Rows, row)
+	d.AddRow(row)
 
 	return nil
 }
@@ -222,7 +228,7 @@ func (b *TableStore) SetHeaders(headers []string) {
 // AddRow adds a data row.
 func (b *TableStore) AddRow(row []string) {
 	b.ensureData()
-	b.data.Rows = append(b.data.Rows, row)
+	b.data.AddRow(row)
 }
 
 // SetData sets the table data directly.

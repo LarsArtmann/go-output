@@ -17,10 +17,16 @@ import "slices"
 //	    AddRow("Test", "done").
 //	    SetFooter("Total", "2 tasks").
 //	    Build()
+//
+// AddRowCells adds a row whose cells carry values for the data formats
+// (see [Table.AddRowCells]).
 type TableBuilder struct {
 	headers []string
 	rows    [][]string
-	footer  []string
+	// cells annotates rows with typed cells; nil until the first
+	// AddRowCells call, then entry i belongs to rows[i].
+	cells  [][]Cell
+	footer []string
 }
 
 // NewTableBuilder creates a new TableBuilder.
@@ -38,14 +44,38 @@ func (b *TableBuilder) SetHeaders(headers ...string) *TableBuilder {
 
 // AddRow appends a data row.
 func (b *TableBuilder) AddRow(row ...string) *TableBuilder {
+	b.appendTextRows(1)
 	b.rows = append(b.rows, row)
 	return b
 }
 
 // AddRows appends multiple data rows.
 func (b *TableBuilder) AddRows(rows ...[]string) *TableBuilder {
+	b.appendTextRows(len(rows))
 	b.rows = append(b.rows, rows...)
 	return b
+}
+
+// AddRowCells appends a row of typed cells. The row's text form feeds the
+// tabular formats while the data formats emit each cell's value, so a
+// NumberCell stays a number in JSON, YAML, TOML, and JSONL.
+func (b *TableBuilder) AddRowCells(cells ...Cell) *TableBuilder {
+	if b.cells == nil {
+		b.cells = make([][]Cell, len(b.rows))
+	}
+
+	b.cells = append(b.cells, cells)
+	b.rows = append(b.rows, cellTexts(cells))
+
+	return b
+}
+
+// appendTextRows keeps the typed-cell annotations aligned with rows when
+// the builder already carries any.
+func (b *TableBuilder) appendTextRows(count int) {
+	if b.cells != nil {
+		b.cells = append(b.cells, make([][]Cell, count)...)
+	}
 }
 
 // SetFooter sets the footer row.
@@ -71,9 +101,18 @@ func (b *TableBuilder) Build() *Table {
 		footer = slices.Clone(b.footer)
 	}
 
+	var cells [][]Cell
+	if b.cells != nil {
+		cells = make([][]Cell, len(b.cells))
+		for i, row := range b.cells {
+			cells[i] = slices.Clone(row)
+		}
+	}
+
 	return &Table{
 		Headers: headers,
 		Rows:    rows,
 		Footer:  footer,
+		cells:   cells,
 	}
 }
