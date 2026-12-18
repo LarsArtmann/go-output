@@ -20,6 +20,21 @@ var AllDirections = []Direction{DirectionDown, DirectionRight, DirectionLeft, Di
 // String returns the direction's literal form (used in error messages).
 func (d Direction) String() string { return string(d) }
 
+// jsDirection maps the direction to the keyword the embedded layout engine
+// understands ("TB"/"LR"/"RL"/"BT").
+func (d Direction) jsDirection() string {
+	switch d {
+	case DirectionRight:
+		return "LR"
+	case DirectionLeft:
+		return "RL"
+	case DirectionUp:
+		return "BT"
+	default:
+		return "TB"
+	}
+}
+
 // InvalidOptionError reports an option combination the renderer refuses.
 // Consumers extract it with errors.AsType[*InvalidOptionError] (Go 1.26+).
 type InvalidOptionError struct {
