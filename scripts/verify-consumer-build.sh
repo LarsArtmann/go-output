@@ -68,7 +68,11 @@ first_error() {
 		"$1" 2>/dev/null | head -n 1
 }
 
-FAILURES=()
+# BROKEN: the module does not work for a consumer (does not resolve, or does
+# not compile). STALE: it resolves and compiles, but its published go.mod
+# still names sibling modules at another version than the release.
+BROKEN=()
+STALE=()
 
 check_module() {
 	local module="$1"
@@ -83,14 +87,14 @@ check_module() {
 
 	local log="$dir/go.log"
 	if ! (cd "$dir" && go get "$path@$VERSION" >"$log" 2>&1); then
-		FAILURES+=("$name: go get $path@$VERSION failed: $(first_error "$log")")
+		BROKEN+=("$name: go get $path@$VERSION failed: $(first_error "$log")")
 
 		return
 	fi
 
 	if [[ "$UNIMPORTABLE" != *" $module "* ]]; then
 		if ! (cd "$dir" && go build ./... >"$log" 2>&1); then
-			FAILURES+=("$name: a consumer cannot compile it: $(first_error "$log")")
+			BROKEN+=("$name: a consumer cannot compile it: $(first_error "$log")")
 
 			return
 		fi
@@ -100,7 +104,7 @@ check_module() {
 	published_go_mod="$(cd "$dir" && go mod download -json "$path@$VERSION" 2>"$log" |
 		sed -n 's/.*"GoMod": *"\([^"]*\)".*/\1/p' | head -n 1)"
 	if [ -z "$published_go_mod" ]; then
-		FAILURES+=("$name: cannot locate the published go.mod: $(first_error "$log")")
+		BROKEN+=("$name: cannot locate the published go.mod: $(first_error "$log")")
 
 		return
 	fi
@@ -109,7 +113,7 @@ check_module() {
 	stale="$(grep -E "^[[:space:]]*${MODULE_PATH}(/[a-z/-]+)? v[0-9]+\.[0-9]+\.[0-9]+" "$published_go_mod" |
 		grep -v " $VERSION" | tr -s ' \t' ' ' | tr '\n' ';' || true)"
 	if [ -n "$stale" ]; then
-		FAILURES+=("$name: published go.mod pins siblings below $VERSION:$stale")
+		STALE+=("$name: $stale")
 
 		return
 	fi
@@ -124,11 +128,22 @@ for module in "${MODULES[@]}"; do
 done
 
 echo
-if [ "${#FAILURES[@]}" -gt 0 ]; then
-	echo -e "${RED}FAIL:${NC} ${#FAILURES[@]} module(s) are not consumable at $VERSION:" >&2
-	for failure in "${FAILURES[@]}"; do
+if [ "${#BROKEN[@]}" -gt 0 ]; then
+	echo -e "${RED}FAIL:${NC} ${#BROKEN[@]} module(s) of $VERSION do not work for a consumer:" >&2
+	for failure in "${BROKEN[@]}"; do
 		echo "  $failure" >&2
 	done
+fi
+
+if [ "${#STALE[@]}" -gt 0 ]; then
+	[ "${#BROKEN[@]}" -gt 0 ] && echo >&2
+	echo -e "${RED}FAIL:${NC} ${#STALE[@]} module(s) of $VERSION compile for a consumer but pin sibling modules at another version:" >&2
+	for failure in "${STALE[@]}"; do
+		echo "  $failure" >&2
+	done
+fi
+
+if [ "${#BROKEN[@]}" -gt 0 ] || [ "${#STALE[@]}" -gt 0 ]; then
 	echo >&2
 	echo "Stale sibling pins: cut a patch release with scripts/bump-sibling-pins.sh run BEFORE tagging" >&2
 	echo "(docs/RELEASE_CHECKLIST.md, step 2b). Until then a consumer can pin the root module" >&2
