@@ -837,40 +837,37 @@ function initDAGGraph(containerId, dataScriptId, options) {
     return best;
   }
 
-  svg.addEventListener(
-    "keydown",
-    function (e) {
-      var center = { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 };
-      if (e.key === "+" || e.key === "=") {
-        e.preventDefault();
-        zoomAt(center.x, center.y, 1 / 1.25);
-        announce("Zoomed in to " + Math.round((boxW / vb.w) * 100) + "%");
-      } else if (e.key === "-" || e.key === "_") {
-        e.preventDefault();
-        zoomAt(center.x, center.y, 1.25);
-        announce("Zoomed out to " + Math.round((boxW / vb.w) * 100) + "%");
-      } else if (e.key.indexOf("Arrow") === 0) {
-        e.preventDefault();
-        var active = document.activeElement;
-        if (active && active.classList && active.classList.contains("graph-node")) {
-          var from = parseInt(active.dataset.id, 10);
-          var next = nearestNode(from, e.key);
-          if (next !== null) {
-            nodeEls[next].focus();
-            select(next);
-            announce("Node " + renderNodes[next].label);
-            return;
-          }
-          announce("No node in that direction; panning instead");
+  svg.addEventListener("keydown", function (e) {
+    var center = { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 };
+    if (e.key === "+" || e.key === "=") {
+      e.preventDefault();
+      zoomAt(center.x, center.y, 1 / 1.25);
+      announce("Zoomed in to " + Math.round((boxW / vb.w) * 100) + "%");
+    } else if (e.key === "-" || e.key === "_") {
+      e.preventDefault();
+      zoomAt(center.x, center.y, 1.25);
+      announce("Zoomed out to " + Math.round((boxW / vb.w) * 100) + "%");
+    } else if (e.key.indexOf("Arrow") === 0) {
+      e.preventDefault();
+      var active = document.activeElement;
+      if (active && active.classList && active.classList.contains("graph-node")) {
+        var from = parseInt(active.dataset.id, 10);
+        var next = nearestNode(from, e.key);
+        if (next !== null) {
+          nodeEls[next].focus();
+          select(next);
+          announce("Node " + renderNodes[next].label);
+          return;
         }
-        var dx = (e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0) * vb.w * 0.15;
-        var dy = (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0) * vb.h * 0.15;
-        vb.x += dx;
-        vb.y += dy;
-        applyVB();
+        announce("No node in that direction; panning instead");
       }
-    },
-  );
+      var dx = (e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0) * vb.w * 0.15;
+      var dy = (e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0) * vb.h * 0.15;
+      vb.x += dx;
+      vb.y += dy;
+      applyVB();
+    }
+  });
 
   // Search filter: dim nodes whose id or label does not match; edges dim
   // when neither endpoint matches. Clearing the query restores everything.

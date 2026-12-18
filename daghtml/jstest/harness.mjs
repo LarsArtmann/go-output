@@ -180,4 +180,3 @@ export const chain = {
 		{ from: "b", to: "c" },
 	],
 };
-

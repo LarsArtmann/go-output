@@ -57,4 +57,3 @@ test("1,000-node layout completes inside the budget", (t) => {
 	console.log(`1,000-node layout: ${elapsed.toFixed(0)}ms`);
 	assert.ok(elapsed < 5000, `layout took ${elapsed.toFixed(0)}ms, budget is 5000ms`);
 });
-

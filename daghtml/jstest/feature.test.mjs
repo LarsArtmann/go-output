@@ -60,7 +60,10 @@ test("custom empty hint replaces the default text", () => {
 	data.textContent = JSON.stringify({ nodes: [], edges: [] });
 	globalThis.document = document;
 	initDAGGraph("empty-graph", "empty-graph-data", { emptyHint: "nothing built yet" });
-	assert.ok(container.innerHTML.includes("nothing built yet"), "the custom hint replaces the default");
+	assert.ok(
+		container.innerHTML.includes("nothing built yet"),
+		"the custom hint replaces the default",
+	);
 });
 
 test("selecting a node announces it through the live region", () => {
