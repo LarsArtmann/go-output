@@ -22,10 +22,11 @@ import (
 // workspace template Go rejects.
 
 const (
-	readmePath         = "README.md"
-	websiteDocsPath    = "website/src/content/docs"
-	workspaceTemplate  = "go.work.example"
-	rootImportPathDocs = "github.com/larsartmann/go-output"
+	readmePath          = "README.md"
+	websiteDocsPath     = "website/src/content/docs"
+	workspaceTemplate   = "go.work.example"
+	architectureDocPath = "docs/FORMAT_ARCHITECTURE.md"
+	rootImportPathDocs  = "github.com/larsartmann/go-output"
 )
 
 // repositoryRoot returns the directory of this package's sources, which is
@@ -484,6 +485,46 @@ func TestDocs_FormatTablesMatchRegistry(t *testing.T) {
 	}
 }
 
+// docs/FORMAT_ARCHITECTURE.md carries a third copy of the shape matrix. It
+// marks support with a plain "Y" and has no module column, so it gets its own
+// reader instead of the check-mark parser.
+func TestDocs_ArchitectureShapeMatrixMatchesRegistry(t *testing.T) {
+	t.Parallel()
+
+	doc := architectureDocPath
+	lines := strings.Split(readFile(t, filepath.Join(repositoryRoot(t), doc)), "\n")
+	seen := map[Format]bool{}
+
+	for i, line := range lines {
+		cells := strings.Split(line, "|")
+		// Leading and trailing empty parts, the format cell, one cell per shape.
+		if len(cells) != 3+len(AllShapes) {
+			continue
+		}
+
+		format := Format(strings.TrimSpace(cells[1]))
+		if !slices.Contains(AllFormats, format) {
+			continue
+		}
+
+		seen[format] = true
+
+		for j, shape := range AllShapes {
+			marked := strings.TrimSpace(cells[2+j]) == "Y"
+			if marked != format.Supports(shape) {
+				t.Errorf("%s:%d: %s column for %q is marked %v, but the registry says %v",
+					doc, i+1, shape, format, marked, format.Supports(shape))
+			}
+		}
+	}
+
+	for _, format := range AllFormats {
+		if !seen[format] {
+			t.Errorf("%s: shape matrix has no row for %q", doc, format)
+		}
+	}
+}
+
 func TestDocs_GoVersionMatchesGoMod(t *testing.T) {
 	t.Parallel()
 
@@ -525,7 +566,12 @@ func TestDocs_ImportPathsResolveToDirectories(t *testing.T) {
 	root := repositoryRoot(t)
 	importPathPattern := regexp.MustCompile("`" + regexp.QuoteMeta(rootImportPathDocs) + `/([A-Za-z0-9_-]+)`)
 
-	for _, doc := range []string{readmePath, websiteDocsPath + "/getting-started/installation.mdx", websiteDocsPath + "/format-matrix.mdx"} {
+	for _, doc := range []string{
+		readmePath,
+		websiteDocsPath + "/getting-started/installation.mdx",
+		websiteDocsPath + "/format-matrix.mdx",
+		architectureDocPath,
+	} {
 		for _, match := range importPathPattern.FindAllStringSubmatch(readFile(t, filepath.Join(root, doc)), -1) {
 			if _, err := os.Stat(filepath.Join(root, match[1])); err != nil {
 				t.Errorf("%s documents import path %s/%s, but no such directory exists", doc, rootImportPathDocs, match[1])
