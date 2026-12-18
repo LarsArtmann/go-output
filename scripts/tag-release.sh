@@ -78,7 +78,6 @@ v*) ;;
 *) fail "version must start with 'v' (got: $VERSION)" ;;
 esac
 
-
 info "tagging release $VERSION (root + ${#TAGGED_SUBMODULES[@]} submodules)"
 echo
 
@@ -213,8 +212,8 @@ if [ "$PUSH" = "1" ]; then
 		RUN_STARTED=0
 		for _ in 1 2 3 4 5 6; do
 			sleep 5
-			if gh run list --workflow release.yml --limit 3 --json status,headBranch \
-				| grep -q "$VERSION"; then
+			if gh run list --workflow release.yml --limit 3 --json status,headBranch |
+				grep -q "$VERSION"; then
 				RUN_STARTED=1
 				break
 			fi
