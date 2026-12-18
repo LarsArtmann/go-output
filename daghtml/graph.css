@@ -266,3 +266,155 @@ header h1 .logo-dot {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Edge labels rendered as visible text (WithEdgeLabels). Legible over both
+   the surface fill and the page background via the paint-order halo. */
+.graph-edge-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--text-muted);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.graph-node:focus-visible rect {
+  stroke-width: 2.5;
+}
+
+.graph-node:focus-visible {
+  outline: none;
+}
+
+/* Search box (WithSearchable). */
+.graph-search {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+}
+
+.graph-search-input {
+  width: 220px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.graph-search-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Findings notice (WithFindingsNotice). */
+.graph-findings {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--warning);
+  background: var(--warning-dim);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+}
+
+.graph-findings ul {
+  margin: 0.5rem 0 0 1.25rem;
+}
+
+/* Legend (WithLegend). */
+.graph-legend {
+  margin-top: 1rem;
+}
+
+.graph-legend ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.graph-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.graph-legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* Live region: visually hidden, announced by screen readers. */
+.graph-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Light theme when the OS prefers it. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #faf7f0;
+    --bg-elevated: #f2ede2;
+    --surface: #ffffff;
+    --surface-hover: #f5f0e6;
+    --border: #e2dac8;
+    --border-active: #c8bca0;
+    --text: #32290f;
+    --text-muted: #6b5f45;
+    --text-dim: #8a7d63;
+    --accent: #b07d10;
+    --accent-dim: rgba(176, 125, 16, 0.1);
+    --success: #2e7d4f;
+    --success-dim: rgba(46, 125, 79, 0.1);
+    --warning: #9a6d00;
+    --warning-dim: rgba(154, 109, 0, 0.1);
+    --error: #b3402e;
+    --error-dim: rgba(179, 64, 46, 0.1);
+    --transient: #a05a20;
+    --transient-dim: rgba(160, 90, 32, 0.1);
+    --info: #2d6e8a;
+  }
+}
+
+/* Print: the fixed-height container clips on paper; let it grow and hide
+   the interactive-only chrome. */
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    padding: 0;
+  }
+
+  .dag-container {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .dag-container svg {
+    height: auto;
+    max-height: 90vh;
+  }
+
+  .graph-controls,
+  .graph-search,
+  .graph-live,
+  .graph-info {
+    display: none !important;
+  }
+}
