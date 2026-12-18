@@ -96,6 +96,23 @@ type InvalidXxxError struct {
 | `*InvalidActivityStatusError` | `Value string`, `Allowed []ActivityStatus` | `ParseActivityStatus` |
 | `*InvalidActivityKindError`   | `Value string`, `Allowed []ActivityKind`   | `ParseActivityKind`   |
 
+### What `*UnsupportedFormatError` says
+
+Root registers no format itself, so this error is how a missing import
+surfaces. Its message names the fix for the three situations that produce it:
+
+| Situation                                                        | Message                                                                                                        |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| A built-in format whose sub-module is not imported               | `render table data: format "json" is not activated: import "github.com/larsartmann/go-output/serialization" to register its renderer` |
+| `RenderUnknown` with a format that only renders tables           | `render data: format "csv" does not render arbitrary data; build a Table and call RenderTable`                 |
+| A format string no module defines                                | `render table data: format "custom" is not supported: no renderer is registered`                                 |
+
+`output.ActivatingModule(format)` answers the first question without an error
+round-trip: it returns the import path of the sub-module that registers the
+format, or `ok == false` for a format root does not define. To render a format
+reliably, import its module for the side effect
+(`import _ "github.com/larsartmann/go-output/serialization"`).
+
 ---
 
 ## Consumer Usage Examples
