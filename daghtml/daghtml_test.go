@@ -313,7 +313,7 @@ func TestDAGToJSON_RoundTrip(t *testing.T) {
 	}
 }
 
-func TestRender_DuplicateEdgesDeduplicated(t *testing.T) {
+func TestDAGToJSON_KeepsDuplicateEdges(t *testing.T) {
 	dag := DAG{
 		Nodes: []Node{
 			{ID: "a", Label: "A", Color: "blue"},
@@ -341,7 +341,7 @@ func TestRender_DuplicateEdgesDeduplicated(t *testing.T) {
 	}
 }
 
-func TestRender_DropUnknownEdges(t *testing.T) {
+func TestRender_AcceptsUnknownEdgeReference(t *testing.T) {
 	dag := DAG{
 		Nodes: []Node{
 			{ID: "a", Label: "A", Color: "blue"},
