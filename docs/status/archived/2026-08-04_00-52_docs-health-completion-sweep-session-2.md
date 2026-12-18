@@ -59,4 +59,4 @@ Fixed the ADR numbering collision (`0011` → `0014`), ran the correct quality g
 | 4 | **Annotate 1 planning doc** — `2026-07-02_04-41_innovating-beyond-nom-execution-plan.md` (Tiers 2–4 shipped in v0.23.0)                                        |
 | 5 | **`git push`** — 6 commits on master not pushed to origin                                                                                                      |
 | 6 | **Commit the 3 remaining working-tree files** — planning doc, json-v2-migration status, public-presence status                                                 |
-|   | ~~7~~                                                                                                                                                          |
+|| ~~7~~ | ~~**Run `nix run .#lint`** — ran build + test but not lint~~ | done — the battery is green (2026-12-17 pre-tag-check) |

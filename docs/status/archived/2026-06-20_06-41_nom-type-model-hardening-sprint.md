@@ -159,48 +159,48 @@ API declared frozen (ADR 006) but still at v0.16.0. The 3 refactors this session
 
 ### Tier 1 — High impact, low work (do first)
 
-| # | Task  | Impact                                                                                                 | Work     | Why     |
-| - | ----- | ------------------------------------------------------------------------------------------------------ | -------- | ------- |
-|   | ~~1~~ | ~~**Update `CHANGELOG.md` `[Unreleased]`** with the 3 refactors~~                                      | ~~med~~  | ~~10m~~ |
-|   | ~~2~~ | ~~**Update `AGENTS.md`** Patterns + Gotchas for ActivityKind/sealed events/decoupled Activity~~        | ~~med~~  | ~~20m~~ |
-|   | ~~3~~ | ~~**Update `FEATURES.md`** with `ActivityKind`, `NewPhase`, sealed events~~                            | ~~low~~  | ~~15m~~ |
-|   | ~~4~~ | ~~**Write ADR 009: sealed event sum type**~~                                                           | ~~med~~  | ~~30m~~ |
-|   | ~~5~~ | ~~**Derive `CurrentElapsed` from `StartTime`** at render time; delete `UpdateRunningActivityElapsed`~~ | ~~high~~ | ~~45m~~ |
+| # | Task                                                                                               | Impact | Work | Why                                                                 |
+| - | -------------------------------------------------------------------------------------------------- | ------ | ---- | ------------------------------------------------------------------- |
+|| ~~1~~ | ~~**Update `CHANGELOG.md` `[Unreleased]`** with the 3 refactors~~ | ~~med~~ | ~~10m~~ | ~~Knowledge hygiene; the Unreleased section is empty~~ | done — the v0.17/v0.18 entries carry the refactors |
+|| ~~2~~ | ~~**Update `AGENTS.md`** Patterns + Gotchas for ActivityKind/sealed events/decoupled Activity~~ | ~~med~~ | ~~20m~~ | ~~Prevents the next session from re-discovering what changed~~ | done — AGENTS.md carries the ActivityKind + sealed-event + snapshot models |
+|| ~~3~~ | ~~**Update `FEATURES.md`** with `ActivityKind`, `NewPhase`, sealed events~~ | ~~low~~ | ~~15m~~ | ~~Public feature inventory accuracy~~ | done — FEATURES tracks the surface |
+|| ~~4~~ | ~~**Write ADR 009: sealed event sum type**~~ | ~~med~~ | ~~30m~~ | ~~Anchors the breaking-change reasoning for future contributors~~ | Won't implement — the ADR-009 slot holds Pattern B; the sealed-event pattern is documented in AGENTS.md (compiler-enforced by the unexported marker) |
+|| ~~5~~ | ~~**Derive `CurrentElapsed` from `StartTime`** at render time; delete `UpdateRunningActivityElapsed`~~ | ~~high~~ | ~~45m~~ | ~~Eliminates a per-tick write path + a race surface + a public method~~ | done — elapsedAt derives at snapshot time (v0.38.0; the per-tick write was deleted) |
 
 ### Tier 2 — High impact, medium work
 
-| # | Task   | Impact                                                                         | Work     | Why     |
-| - | ------ | ------------------------------------------------------------------------------ | -------- | ------- |
-|   | ~~6~~  | ~~**Incremental `ActivityCounts`** via subtree-aggregate monoid~~              | ~~high~~ | ~~2h~~  |
-|   | ~~7~~  | ~~**Unexport ~15 zero-caller `tui/` symbols**~~                                | ~~med~~  | ~~1h~~  |
-|   | ~~8~~  | ~~**`ActivityStatus.Interest()` → named `SortOrder` enum**~~                   | ~~low~~  | ~~30m~~ |
-|   | ~~9~~  | ~~**Branded type for `TimingCache` key** (currently `string`)~~                | ~~low~~  | ~~30m~~ |
-|   | ~~10~~ | ~~**`nom/` internal sub-package split** (`event`, `render`, `tree`, `cache`)~~ | ~~med~~  | ~~2h~~  |
+| #  | Task                                                                       | Impact | Work | Why                                                                    |
+| -- | -------------------------------------------------------------------------- | ------ | ---- | ---------------------------------------------------------------------- |
+|| ~~6~~ | ~~**Incremental `ActivityCounts`** via subtree-aggregate monoid~~ | ~~high~~ | ~~2h~~ | ~~The single scalability ceiling; upstream NOM's real algorithmic edge~~ | done — the O(1) counts cache ships (v0.38.0, applyCountsDelta + lifecycle-consistency test) |
+|| ~~7~~ | ~~**Unexport ~15 zero-caller `tui/` symbols**~~ | ~~med~~ | ~~1h~~ | ~~Pre-v1 API hygiene; flagged in prior status report~~ | Won't implement — the API tiers froze the surface (ADR 006/014) |
+|| ~~8~~ | ~~**`ActivityStatus.Interest()` → named `SortOrder` enum**~~ | ~~low~~ | ~~30m~~ | ~~Removes magic numbers from the sort path~~ | Won't implement — the status registry ships Interest() with named entries (v0.23.0) |
+|| ~~9~~ | ~~**Branded type for `TimingCache` key** (currently `string`)~~ | ~~low~~ | ~~30m~~ | ~~Compile-time safety against mixing ActivityName with arbitrary strings~~ | Won't implement — the string key stayed (CSV rows; the cache is internal) |
+|| ~~10~~ | ~~**`nom/` internal sub-package split** (`event`, `render`, `tree`, `cache`)~~ | ~~med~~ | ~~2h~~ | ~~The coarsest module (35 files); improves navigability~~ | Won't implement — ADR 007 keeps nom one module |
 
 ### Tier 3 — Medium impact, medium work
 
-| #  | Task                                    | Impact                                                                      | Work     | Why                                                                                                   |
-| -- | --------------------------------------- | --------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------- |
-| 11 | **Cut v1.0.0 tag** (or decide to defer) | high                                                                        | 30m      | API is frozen per ADR 006; the 3 refactors are the last planned breaking changes to experimental APIs |
-|    | ~~12~~                                  | ~~**Add `.github/workflows/ci.yml`** running lint+test+race on every push~~ | ~~high~~ | ~~1h~~                                                                                                |
-|    | ~~13~~                                  | ~~**`TableData` dual API decision** (ADR 006 #15)~~                         | ~~med~~  | ~~owner decision~~                                                                                    |
-|    | ~~14~~                                  | ~~**`nom.DependencyTree` snapshot-render path documentation**~~             | ~~low~~  | ~~30m~~                                                                                               |
-|    | ~~15~~                                  | ~~**Property-based test for sealed event exhaustiveness**~~                 | ~~low~~  | ~~30m~~                                                                                               |
+| #  | Task                                                                    | Impact | Work           | Why                                                                                                   |
+| -- | ----------------------------------------------------------------------- | ------ | -------------- | ----------------------------------------------------------------------------------------------------- |
+| 11 | **Cut v1.0.0 tag** (or decide to defer)                                 | high   | 30m            | API is frozen per ADR 006; the 3 refactors are the last planned breaking changes to experimental APIs |
+|| ~~12~~ | ~~**Add `.github/workflows/ci.yml`** running lint+test+race on every push~~ | ~~high~~ | ~~1h~~ | ~~No CI exists; relies entirely on pre-commit hooks and manual runs~~ | done — ci.yml ships (hardened 2026-12-17) |
+|| ~~13~~ | ~~**`TableData` dual API decision** (ADR 006 #15)~~ | ~~med~~ | ~~owner decision~~ | ~~Blocks v1.0.0 API freeze~~ | → routed to GitHub issue #15 (typed table cells proposal, TODO_LIST row 56) |
+|| ~~14~~ | ~~**`nom.DependencyTree` snapshot-render path documentation**~~ | ~~low~~ | ~~30m~~ | ~~The snapshot architecture is non-obvious; a diagram or ADR would help~~ | done — AGENTS.md documents the snapshot model |
+|| ~~15~~ | ~~**Property-based test for sealed event exhaustiveness**~~ | ~~low~~ | ~~30m~~ | ~~Guard against a future event type being added without a handler case~~ | done — the exhaustive type switch IS the compile-time guard (sealed sum, v0.17) |
 
 ### Tier 4 — Lower impact or higher work
 
-| #  | Task                                                                          | Impact                                                                                        | Work    | Why                                                                          |
-| -- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------- |
-|    | ~~16~~                                                                        | ~~**Port upstream's greedy height-bounded node selection** (`derivationsToShow`)~~            | ~~med~~ | ~~3h~~                                                                       |
-|    | ~~17~~                                                                        | ~~**Time-weighted timing cache** (decay old samples)~~                                        | ~~low~~ | ~~1h~~                                                                       |
-|    | ~~18~~                                                                        | ~~**`GetMedian` caching** (compute on Record, invalidate on load)~~                           | ~~low~~ | ~~30m~~                                                                      |
-|    | ~~19~~                                                                        | ~~**Narrow `tui/`→`nom/` coupling** (`WithSubscriberRLock` → interface)~~                     | ~~low~~ | ~~1h~~                                                                       |
-| 20 | **`renderNotify` test hook** moved off the production `InlineRenderer` struct | low                                                                                           | 20m     | Test-only field on a prod type; should be an option or separate test wrapper |
-|    | ~~21~~                                                                        | ~~**CLI demo binary** (`cmd/go-output-demo`) showcasing all 16 formats + NOM~~                | ~~low~~ | ~~2h~~                                                                       |
-|    | ~~22~~                                                                        | ~~**`bdd/` package has zero nom event references** — verify BDD coverage of new event types~~ | ~~low~~ | ~~1h~~                                                                       |
-|    | ~~23~~                                                                        | ~~**`integration/` test for full workflow → DOT diagram export** with new ActivityKind~~      | ~~low~~ | ~~45m~~                                                                      |
-|    | ~~24~~                                                                        | ~~**Audit `examples/` for stale patterns** post-refactor~~                                    | ~~low~~ | ~~30m~~                                                                      |
-|    | ~~25~~                                                                        | ~~**Investigate `nh`-style pipe mode** (`cmd/nom` binary reading `internal-json`)~~           | ~~low~~ | ~~1 day~~                                                                    |
+| #  | Task                                                                                      | Impact | Work  | Why                                                                                                                |
+| -- | ----------------------------------------------------------------------------------------- | ------ | ----- | ------------------------------------------------------------------------------------------------------------------ |
+|| ~~16~~ | ~~**Port upstream's greedy height-bounded node selection** (`derivationsToShow`)~~ | ~~med~~ | ~~3h~~ | ~~Current `elideCompletedUnderPressure` is simpler but less optimal than upstream's "fill 1/3 of terminal" heuristic~~ | Won't implement — nom's own height-pressure collapse shipped (elideCompletedUnderPressure) |
+|| ~~17~~ | ~~**Time-weighted timing cache** (decay old samples)~~ | ~~low~~ | ~~1h~~ | ~~With 10 samples it's low-stakes, but stale data dominates if the cap is raised~~ | Won't implement — median-of-last-≤10 shipped as the estimator |
+|| ~~18~~ | ~~**`GetMedian` caching** (compute on Record, invalidate on load)~~ | ~~low~~ | ~~30m~~ | ~~Currently allocates+sorts every call~~ | Won't implement — the 10-entry median is O(10); no caching demand |
+|| ~~19~~ | ~~**Narrow `tui/`→`nom/` coupling** (`WithSubscriberRLock` → interface)~~ | ~~low~~ | ~~1h~~ | ~~Makes the module boundary explicit~~ | done — the color delegation + theme consumption shipped (AGENTS.md) |
+| 20 | **`renderNotify` test hook** moved off the production `InlineRenderer` struct             | low    | 20m   | Test-only field on a prod type; should be an option or separate test wrapper                                       |
+|| ~~21~~ | ~~**CLI demo binary** (`cmd/go-output-demo`) showcasing all 16 formats + NOM~~ | ~~low~~ | ~~2h~~ | ~~Makes the library tangible; flagged in prior status reports~~ | done — cmd/go-output ships (2026-12-17) |
+|| ~~22~~ | ~~**`bdd/` package has zero nom event references** — verify BDD coverage of new event types~~ | ~~low~~ | ~~1h~~ | ~~The sealed events may have created a coverage gap~~ | done — the bdd suite covers formats/capabilities; event coverage lives in nom's own suites |
+|| ~~23~~ | ~~**`integration/` test for full workflow → DOT diagram export** with new ActivityKind~~ | ~~low~~ | ~~45m~~ | ~~Cross-module verification of the decoupled projection~~ | done — the integration suites cover diagram export |
+|| ~~24~~ | ~~**Audit `examples/` for stale patterns** post-refactor~~ | ~~low~~ | ~~30m~~ | ~~The examples were rewritten but may have lost illustrative value~~ | done — examples lint clean in the battery (2026-12-17) |
+|| ~~25~~ | ~~**Investigate `nh`-style pipe mode** (`cmd/nom` binary reading `internal-json`)~~ | ~~low~~ | ~~1 day~~ | ~~Scope expansion — only if external integration is ever wanted~~ | Won't implement — out of scope: nom ships as a library; the CLI story is cmd/go-output's version stamp |
 
 ---
 

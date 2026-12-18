@@ -104,33 +104,33 @@ Nothing is irrecoverably broken. However:
 
 ## f) TOP 25 THINGS TO DO NEXT
 
-| # | Task   | Repo                                                                         | Impact                   | Effort       |
-| - | ------ | ---------------------------------------------------------------------------- | ------------------------ | ------------ |
-|   | ~~1~~  | ~~Add `daghtml` to samber-do-auditlog `go.mod` + `go mod tidy`~~             | ~~samber-do-auditlog~~   | ~~Critical~~ |
-|   | ~~2~~  | ~~Run `templ generate` in samber-do-auditlog~~                               | ~~samber-do-auditlog~~   | ~~Critical~~ |
-|   | ~~3~~  | ~~Fix samber-do-auditlog tests (script count, golden, XSS)~~                 | ~~samber-do-auditlog~~   | ~~Critical~~ |
-|   | ~~4~~  | ~~Commit samber-do-auditlog daghtml refactor~~                               | ~~samber-do-auditlog~~   | ~~Critical~~ |
-|   | ~~5~~  | ~~Add `daghtml/` to go-output AGENTS.md module map~~                         | ~~go-output~~            | ~~High~~     |
-|   | ~~6~~  | ~~Commit AGENTS.md update~~                                                  | ~~go-output~~            | ~~High~~     |
-|   | ~~7~~  | ~~Add golden file test to daghtml (`golden_test.go`)~~                       | ~~go-output~~            | ~~Medium~~   |
-|   | ~~8~~  | ~~Tag go-output v0.23.0 (includes daghtml module)~~                          | ~~go-output~~            | ~~High~~     |
-|   | ~~9~~  | ~~Push go-output to remote~~                                                 | ~~go-output~~            | ~~High~~     |
-|   | ~~10~~ | ~~Update go-workflow-auditlog go.mod to `daghtml v0.23.0` (remove replace)~~ | ~~go-workflow-auditlog~~ | ~~High~~     |
-|   | ~~11~~ | ~~Tag go-workflow-auditlog release~~                                         | ~~go-workflow-auditlog~~ | ~~Medium~~   |
-|   | ~~12~~ | ~~Push go-workflow-auditlog to remote~~                                      | ~~go-workflow-auditlog~~ | ~~High~~     |
-|   | ~~13~~ | ~~Update samber-do-auditlog go.mod to `daghtml v0.23.0` (remove replace)~~   | ~~samber-do-auditlog~~   | ~~High~~     |
-|   | ~~14~~ | ~~Tag samber-do-auditlog release~~                                           | ~~samber-do-auditlog~~   | ~~Medium~~   |
-|   | ~~15~~ | ~~Push samber-do-auditlog to remote~~                                        | ~~samber-do-auditlog~~   | ~~High~~     |
-|   | ~~16~~ | ~~Add `daghtml` to go-output README.md module list~~                         | ~~go-output~~            | ~~Low~~      |
-|   | ~~17~~ | ~~Add daghtml usage example to go-output examples/~~                         | ~~go-output~~            | ~~Low~~      |
-|   | ~~18~~ | ~~Consider `Theme` option for daghtml CSS customization~~                    | ~~go-output~~            | ~~Low~~      |
-|   | ~~19~~ | ~~Consider `Metadata map[string]any` on daghtml Node~~                       | ~~go-output~~            | ~~Low~~      |
-|   | ~~20~~ | ~~Add `--lazy`, `--eager`, `--alias` CSS vars to daghtml graph.css~~         | ~~go-output~~            | ~~Low~~      |
-|   | ~~21~~ | ~~Verify `nix run .#build` builds daghtml~~                                  | ~~go-output~~            | ~~Medium~~   |
-|   | ~~22~~ | ~~Verify `nix run .#test` tests daghtml~~                                    | ~~go-output~~            | ~~Medium~~   |
-|   | ~~23~~ | ~~Verify `nix run .#lint` lints daghtml~~                                    | ~~go-output~~            | ~~Medium~~   |
-|   | ~~24~~ | ~~Update go-output CHANGELOG.md with daghtml addition~~                      | ~~go-output~~            | ~~Low~~      |
-|   | ~~25~~ | ~~Evaluate whether daghtml should be a standalone repo~~                     | ~~go-output~~            | ~~Low~~      |
+| #  | Task                                                                     | Repo                 | Impact   | Effort     |
+| -- | ------------------------------------------------------------------------ | -------------------- | -------- | ---------- |
+|| ~~1~~ | ~~Add `daghtml` to samber-do-auditlog `go.mod` + `go mod tidy`~~ | ~~samber-do-auditlog~~ | ~~Critical~~ | ~~5min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~2~~ | ~~Run `templ generate` in samber-do-auditlog~~ | ~~samber-do-auditlog~~ | ~~Critical~~ | ~~1min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~3~~ | ~~Fix samber-do-auditlog tests (script count, golden, XSS)~~ | ~~samber-do-auditlog~~ | ~~Critical~~ | ~~15min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~4~~ | ~~Commit samber-do-auditlog daghtml refactor~~ | ~~samber-do-auditlog~~ | ~~Critical~~ | ~~5min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~5~~ | ~~Add `daghtml/` to go-output AGENTS.md module map~~ | ~~go-output~~ | ~~High~~ | ~~5min~~ | done — daghtml is in the module map (AGENTS.md) |
+|| ~~6~~ | ~~Commit AGENTS.md update~~ | ~~go-output~~ | ~~High~~ | ~~2min~~ | done — the daemon owns commits |
+|| ~~7~~ | ~~Add golden file test to daghtml (`golden_test.go`)~~ | ~~go-output~~ | ~~Medium~~ | ~~15min~~ | done — daghtml/testdata carries the goldens; regenerated 2026-12-17 |
+|| ~~8~~ | ~~Tag go-output v0.23.0 (includes daghtml module)~~ | ~~go-output~~ | ~~High~~ | ~~5min~~ | done — v0.23.0 shipped |
+|| ~~9~~ | ~~Push go-output to remote~~ | ~~go-output~~ | ~~High~~ | ~~1min~~ | done — released |
+|| ~~10~~ | ~~Update go-workflow-auditlog go.mod to `daghtml v0.23.0` (remove replace)~~ | ~~go-workflow-auditlog~~ | ~~High~~ | ~~5min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~11~~ | ~~Tag go-workflow-auditlog release~~ | ~~go-workflow-auditlog~~ | ~~Medium~~ | ~~5min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~12~~ | ~~Push go-workflow-auditlog to remote~~ | ~~go-workflow-auditlog~~ | ~~High~~ | ~~1min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~13~~ | ~~Update samber-do-auditlog go.mod to `daghtml v0.23.0` (remove replace)~~ | ~~samber-do-auditlog~~ | ~~High~~ | ~~5min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~14~~ | ~~Tag samber-do-auditlog release~~ | ~~samber-do-auditlog~~ | ~~Medium~~ | ~~5min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~15~~ | ~~Push samber-do-auditlog to remote~~ | ~~samber-do-auditlog~~ | ~~High~~ | ~~1min~~ | done — sibling-repo work (executed in the 2026-07-02 extraction; the go-output side shipped) |
+|| ~~16~~ | ~~Add `daghtml` to go-output README.md module list~~ | ~~go-output~~ | ~~Low~~ | ~~5min~~ | done — README's module list carries daghtml |
+|| ~~17~~ | ~~Add daghtml usage example to go-output examples/~~ | ~~go-output~~ | ~~Low~~ | ~~15min~~ | → routed to TODO_LIST "daghtml improvement pass", the "Add an `examples/daghtml` runnable example" row |
+|| ~~18~~ | ~~Consider `Theme` option for daghtml CSS customization~~ | ~~go-output~~ | ~~Low~~ | ~~30min~~ | Won't implement — the Option family shipped (With*); the CSS stays embedded by design |
+|| ~~19~~ | ~~Consider `Metadata map[string]any` on daghtml Node~~ | ~~go-output~~ | ~~Low~~ | ~~20min~~ | Won't implement — never demanded |
+|| ~~20~~ | ~~Add `--lazy`, `--eager`, `--alias` CSS vars to daghtml graph.css~~ | ~~go-output~~ | ~~Low~~ | ~~5min~~ | Won't implement — the CSS class model shipped differently; no var demand |
+|| ~~21~~ | ~~Verify `nix run .#build` builds daghtml~~ | ~~go-output~~ | ~~Medium~~ | ~~5min~~ | done — the battery builds all 19 modules (2026-12-17) |
+|| ~~22~~ | ~~Verify `nix run .#test` tests daghtml~~ | ~~go-output~~ | ~~Medium~~ | ~~5min~~ | done — daghtml tests green (2026-12-17) |
+|| ~~23~~ | ~~Verify `nix run .#lint` lints daghtml~~ | ~~go-output~~ | ~~Medium~~ | ~~5min~~ | done — daghtml lints clean (2026-12-17) |
+|| ~~24~~ | ~~Update go-output CHANGELOG.md with daghtml addition~~ | ~~go-output~~ | ~~Low~~ | ~~5min~~ | done — CHANGELOG carries the daghtml addition |
+|| ~~25~~ | ~~Evaluate whether daghtml should be a standalone repo~~ | ~~go-output~~ | ~~Low~~ | ~~Discussion~~ | Won't implement — it stays a zero-dep, independently publishable module (AGENTS.md) |
 
 ---
 

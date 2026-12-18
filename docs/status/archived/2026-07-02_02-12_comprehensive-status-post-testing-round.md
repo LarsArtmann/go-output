@@ -158,18 +158,18 @@ The project is in **excellent shape for a v1.0.0 release**. All 18 modules build
 
 ## c) NOT STARTED ⬜
 
-| #  | Task                                                | Impact                                        | Effort       | Notes                                                          |
-| -- | --------------------------------------------------- | --------------------------------------------- | ------------ | -------------------------------------------------------------- |
-|    | ~~1~~                                               | ~~**Cut v1.0.0 tag**~~                        | ~~CRITICAL~~ | ~~5min~~                                                       |
-| 2  | **Community launch** (Reddit r/golang, Awesome Go)  | HIGH                                          | 1h           | Needs owner account                                            |
-| 3  | **CI coverage report**                              | MEDIUM                                        | 2h           | Add coverage upload to GitHub Actions                          |
-| 4  | **CONTRIBUTING guide**                              | LOW                                           | 1h           | For external contributors                                      |
-| 5  | **README badges** (coverage, test count)            | LOW                                           | 30min        | Needs CI coverage first                                        |
-|    | ~~6~~                                               | ~~**Streaming progress consumer interface**~~ | ~~MEDIUM~~   | ~~HIGH~~                                                       |
-| 7  | **cellbuf migration**                               | MEDIUM                                        | HIGH         | x/cellbuf still experimental (no SemVer). Revisit when stable. |
-| 8  | **Dogfood in BuildFlow**                            | MEDIUM                                        | 3h           | External project — use go-output's NOM renderer in BuildFlow   |
-| 9  | **TUI display mode toggle key**                     | LOW                                           | 30min        | Feature: hotkey to switch NOM↔Universal mode                   |
-| 10 | **Benchmark: InlineRenderer frame diff vs cellbuf** | LOW                                           | 2h           | Performance comparison — only useful when cellbuf stabilizes   |
+| #  | Task                                                | Impact   | Effort | Notes                                                           |
+| -- | --------------------------------------------------- | -------- | ------ | --------------------------------------------------------------- |
+|| ~~1~~ | ~~**Cut v1.0.0 tag**~~ | ~~CRITICAL~~ | ~~5min~~ | ~~API frozen, everything green. Owner decision only.~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix (next cut v0.39.0, TODO_LIST row 7) |
+| 2  | **Community launch** (Reddit r/golang, Awesome Go)  | HIGH     | 1h     | Needs owner account                                             |
+| 3  | **CI coverage report**                              | MEDIUM   | 2h     | Add coverage upload to GitHub Actions                           |
+| 4  | **CONTRIBUTING guide**                              | LOW      | 1h     | For external contributors                                       |
+| 5  | **README badges** (coverage, test count)            | LOW      | 30min  | Needs CI coverage first                                         |
+|| ~~6~~ | ~~**Streaming progress consumer interface**~~ | ~~MEDIUM~~ | ~~HIGH~~ | ~~Design decision — what interface for external progress sources?~~ | Won't implement — the subscriber API IS the consumer interface |
+| 7  | **cellbuf migration**                               | MEDIUM   | HIGH   | x/cellbuf still experimental (no SemVer). Revisit when stable.  |
+| 8  | **Dogfood in BuildFlow**                            | MEDIUM   | 3h     | External project — use go-output's NOM renderer in BuildFlow    |
+| 9  | **TUI display mode toggle key**                     | LOW      | 30min  | Feature: hotkey to switch NOM↔Universal mode                    |
+| 10 | **Benchmark: InlineRenderer frame diff vs cellbuf** | LOW      | 2h     | Performance comparison — only useful when cellbuf stabilizes    |
 
 ---
 
@@ -226,33 +226,33 @@ The project is in **excellent shape for a v1.0.0 release**. All 18 modules build
 
 Sorted by impact/effort ratio (highest first):
 
-| # | Task                                               | Impact                                                             | Effort       | Category  |
-| - | -------------------------------------------------- | ------------------------------------------------------------------ | ------------ | --------- |
-|   | ~~1~~                                              | ~~**Cut v1.0.0 tag**~~                                             | ~~CRITICAL~~ | ~~5min~~  |
-| 2 | **Post to Reddit r/golang + submit to Awesome Go** | HIGH                                                               | 1h           | Community |
-|   | ~~3~~                                              | ~~**Add golden tests for markup/ (XML, HTML, AsciiDoc)**~~         | ~~MEDIUM~~   | ~~15min~~ |
-|   | ~~4~~                                              | ~~**Add golden tests for markdown/**~~                             | ~~MEDIUM~~   | ~~10min~~ |
-|   | ~~5~~                                              | ~~**Add golden tests for delimited/ (CSV, TSV)**~~                 | ~~MEDIUM~~   | ~~10min~~ |
-|   | ~~6~~                                              | ~~**Update TODO_LIST.md** with this session's completed work~~     | ~~LOW~~      | ~~10min~~ |
-|   | ~~7~~                                              | ~~**Brand nom ActivityID/WorkflowID with go-branded-id**~~         | ~~HIGH~~     | ~~30min~~ |
-|   | ~~8~~                                              | ~~**VT color test for all 4 activity states**~~                    | ~~MEDIUM~~   | ~~20min~~ |
-|   | ~~9~~                                              | ~~**Pipe ALL teatest tests through VT screen**~~                   | ~~MEDIUM~~   | ~~30min~~ |
-|   | ~~10~~                                             | ~~**Add coverage report to CI** (GitHub Actions)~~                 | ~~MEDIUM~~   | ~~2h~~    |
-|   | ~~11~~                                             | ~~**Add README coverage badge**~~                                  | ~~LOW~~      | ~~10min~~ |
-|   | ~~12~~                                             | ~~**Add godoc examples for escape/ module**~~                      | ~~LOW~~      | ~~15min~~ |
-|   | ~~13~~                                             | ~~**Add CONTRIBUTING guide**~~                                     | ~~LOW~~      | ~~1h~~    |
-|   | ~~14~~                                             | ~~**Streaming progress consumer interface design**~~               | ~~MEDIUM~~   | ~~HIGH~~  |
-|   | ~~15~~                                             | ~~**TUI display mode toggle hotkey**~~                             | ~~LOW~~      | ~~30min~~ |
-|   | ~~16~~                                             | ~~**Dogfood go-output NOM in BuildFlow**~~                         | ~~MEDIUM~~   | ~~3h~~    |
-|   | ~~17~~                                             | ~~**CI: add coverage floor gate (fail < 85%)**~~                   | ~~LOW~~      | ~~30min~~ |
-|   | ~~18~~                                             | ~~**Investigate x/cellbuf stability** for InlineRenderer~~         | ~~LOW~~      | ~~2h~~    |
-|   | ~~19~~                                             | ~~**Benchmark: InlineRenderer vs cellbuf**~~                       | ~~LOW~~      | ~~2h~~    |
-|   | ~~20~~                                             | ~~**Add fuzz test for escape module** (all 6 functions)~~          | ~~LOW~~      | ~~30min~~ |
-|   | ~~21~~                                             | ~~**Add property-based test for ActivityCounts cache invariant**~~ | ~~LOW~~      | ~~1h~~    |
-|   | ~~22~~                                             | ~~**Review if golang.org/x/term can be replaced by x/term**~~      | ~~LOW~~      | ~~1h~~    |
-|   | ~~23~~                                             | ~~**Add nom timing cache to example (with custom path)**~~         | ~~LOW~~      | ~~15min~~ |
-|   | ~~24~~                                             | ~~**Document bubbletea v1 → v2 migration path** in README~~        | ~~LOW~~      | ~~30min~~ |
-|   | ~~25~~                                             | ~~**Add TUI screenshot/asciinema to README**~~                     | ~~LOW~~      | ~~30min~~ |
+| #  | Task                                                           | Impact   | Effort | Category     |
+| -- | -------------------------------------------------------------- | -------- | ------ | ------------ |
+|| ~~1~~ | ~~**Cut v1.0.0 tag**~~ | ~~CRITICAL~~ | ~~5min~~ | ~~Release~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix (next cut v0.39.0, TODO_LIST row 7) |
+| 2  | **Post to Reddit r/golang + submit to Awesome Go**             | HIGH     | 1h     | Community    |
+|| ~~3~~ | ~~**Add golden tests for markup/ (XML, HTML, AsciiDoc)**~~ | ~~MEDIUM~~ | ~~15min~~ | ~~Testing~~ | done — markup/testdata/TestGolden_CQRS_XML.golden ships; the golden gate covers it |
+|| ~~4~~ | ~~**Add golden tests for markdown/**~~ | ~~MEDIUM~~ | ~~10min~~ | ~~Testing~~ | Won't implement — markdown ships test-based coverage (no goldens by design; separator math is unit-verified) |
+|| ~~5~~ | ~~**Add golden tests for delimited/ (CSV, TSV)**~~ | ~~MEDIUM~~ | ~~10min~~ | ~~Testing~~ | Won't implement — delimited ships test-based coverage (CQRS stream-vs-registry identity in integration) |
+|| ~~6~~ | ~~**Update TODO_LIST.md** with this session's completed work~~ | ~~LOW~~ | ~~10min~~ | ~~Docs~~ | done — TODO_LIST rebuilt 2026-12-17 |
+|| ~~7~~ | ~~**Brand nom ActivityID/WorkflowID with go-branded-id**~~ | ~~HIGH~~ | ~~30min~~ | ~~Architecture~~ | done — go-branded-id ships (AGENTS.md branded IDs) |
+|| ~~8~~ | ~~**VT color test for all 4 activity states**~~ | ~~MEDIUM~~ | ~~20min~~ | ~~Testing~~ | done — TestVT_ColorOn_EmitsSGR ships (AGENTS.md) |
+|| ~~9~~ | ~~**Pipe ALL teatest tests through VT screen**~~ | ~~MEDIUM~~ | ~~30min~~ | ~~Testing~~ | done — tui/teatest_vt_test.go ships the VT screen assertions |
+|| ~~10~~ | ~~**Add coverage report to CI** (GitHub Actions)~~ | ~~MEDIUM~~ | ~~2h~~ | ~~CI/CD~~ | done (2026-12-17: pre-tag-check step 3 reports coverage with the 80% floor) |
+|| ~~11~~ | ~~**Add README coverage badge**~~ | ~~LOW~~ | ~~10min~~ | ~~Docs~~ | Won't implement — coverage is per-module and gate-enforced; a single badge would mislead |
+|| ~~12~~ | ~~**Add godoc examples for escape/ module**~~ | ~~LOW~~ | ~~15min~~ | ~~Docs~~ | Won't implement — escape ships doc comments + fuzz seeds as its documentation |
+|| ~~13~~ | ~~**Add CONTRIBUTING guide**~~ | ~~LOW~~ | ~~1h~~ | ~~Community~~ | done — CONTRIBUTING.md exists (verified 2026-12-17) |
+|| ~~14~~ | ~~**Streaming progress consumer interface design**~~ | ~~MEDIUM~~ | ~~HIGH~~ | ~~Feature~~ | Won't implement — the subscriber API IS the consumer interface |
+|| ~~15~~ | ~~**TUI display mode toggle hotkey**~~ | ~~LOW~~ | ~~30min~~ | ~~Feature~~ | done — display-mode toggling ships (SetDisplayMode + hotkeys, AGENTS.md TUI scroll model) |
+|| ~~16~~ | ~~**Dogfood go-output NOM in BuildFlow**~~ | ~~MEDIUM~~ | ~~3h~~ | ~~Dogfood~~ | done — BuildFlow consumes nom (the 2026-07 integration landed) |
+|| ~~17~~ | ~~**CI: add coverage floor gate (fail < 85%)**~~ | ~~LOW~~ | ~~30min~~ | ~~CI/CD~~ | done (2026-12-17: pre-tag-check step 3, floor 80%, NO_THRESHOLD exemptions) |
+|| ~~18~~ | ~~**Investigate x/cellbuf stability** for InlineRenderer~~ | ~~LOW~~ | ~~2h~~ | ~~Future~~ | Won't implement — no demand; the diff renderer ships bubbletea v2's own |
+|| ~~19~~ | ~~**Benchmark: InlineRenderer vs cellbuf**~~ | ~~LOW~~ | ~~2h~~ | ~~Perf~~ | Won't implement — follows the declined investigation |
+|| ~~20~~ | ~~**Add fuzz test for escape module** (all 6 functions)~~ | ~~LOW~~ | ~~30min~~ | ~~Testing~~ | done — escape/fuzz_test.go ships (verified 2026-12-17) |
+|| ~~21~~ | ~~**Add property-based test for ActivityCounts cache invariant**~~ | ~~LOW~~ | ~~1h~~ | ~~Testing~~ | done — TestActivityCountsCache_LifecycleConsistency brute-forces the invariant |
+|| ~~22~~ | ~~**Review if golang.org/x/term can be replaced by x/term**~~ | ~~LOW~~ | ~~1h~~ | ~~Tech Debt~~ | done — x/term adopted (writer-aware detection) |
+|| ~~23~~ | ~~**Add nom timing cache to example (with custom path)**~~ | ~~LOW~~ | ~~15min~~ | ~~Docs~~ | Won't implement — the WithCachePath option is godoc-documented |
+|| ~~24~~ | ~~**Document bubbletea v1 → v2 migration path** in README~~ | ~~LOW~~ | ~~30min~~ | ~~Docs~~ | Won't implement — AGENTS.md carries the v2 notes (teatest/v2, KeyPressMsg) |
+|| ~~25~~ | ~~**Add TUI screenshot/asciinema to README**~~ | ~~LOW~~ | ~~30min~~ | ~~Docs~~ | → routed to TODO_LIST "Website & Release Engineering", the "Produce the demo video" row |
 
 ---
 

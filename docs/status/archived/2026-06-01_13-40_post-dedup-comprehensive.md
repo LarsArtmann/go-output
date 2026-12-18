@@ -202,33 +202,33 @@ v0.6.1 was tagged before dependency versions were bumped, leaving `v0.0.0` pseud
 
 ## f) Top #25 Things We Should Get Done Next
 
-| #  | Priority | Item                                                                     | Effort                                                                    | Impact     |
-| -- | -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ---------- |
-|    | ~~1~~    | ~~P0~~                                                                   | ~~Fix `go-structure-linter` pre-commit hook (configure or remove)~~       | ~~Small~~  |
-|    | ~~2~~    | ~~P0~~                                                                   | ~~Update CHANGELOG.md with dedup commits~~                                | ~~Small~~  |
-|    | ~~3~~    | ~~P0~~                                                                   | ~~Update AGENTS.md coverage table (plantuml 97.2%, serialization 91.6%)~~ | ~~Small~~  |
-|    | ~~4~~    | ~~P1~~                                                                   | ~~Decide on `internal/gentest` vs `testhelpers/gentest` (TODO #20)~~      | ~~Small~~  |
-|    | ~~5~~    | ~~P1~~                                                                   | ~~Update TODO_LIST.md — mark dedup work as done, update dates~~           | ~~Small~~  |
-|    | ~~6~~    | ~~P1~~                                                                   | ~~Add `graphtest.NewTestEdge` to AGENTS.md Key Design Patterns~~          | ~~Small~~  |
-|    | ~~7~~    | ~~P1~~                                                                   | ~~Write ADR 007 for graphtest helper extraction~~                         | ~~Small~~  |
-|    | ~~8~~    | ~~P2~~                                                                   | ~~Deduplicate at t=15: investigate 46 clone groups~~                      | ~~Large~~  |
-|    | ~~9~~    | ~~P2~~                                                                   | ~~Add benchmarks for remaining 14 formats (only d2/plantuml have them)~~  | ~~Medium~~ |
-|    | ~~10~~   | ~~P2~~                                                                   | ~~Add fuzz tests for serialization, markup, delimited modules~~           | ~~Medium~~ |
-|    | ~~11~~   | ~~P3~~                                                                   | ~~Evaluate `go:generate stringer` for Format/Shape enums (TODO #47)~~     | ~~Medium~~ |
-| 12 | P3       | Add `gomod2nix` or alternative for reproducible Nix builds (TODO #49)    | Medium                                                                    | Medium     |
-|    | ~~13~~   | ~~P3~~                                                                   | ~~Write v1.0.0 release criteria / roadmap~~                               | ~~Small~~  |
-|    | ~~14~~   | ~~P3~~                                                                   | ~~Investigate streaming renderer unification across formats~~             | ~~Medium~~ |
-|    | ~~15~~   | ~~P4~~                                                                   | ~~Post to r/golang with usage examples (TODO #40)~~                       | ~~Small~~  |
-|    | ~~16~~   | ~~P4~~                                                                   | ~~Submit to Awesome Go (TODO #40)~~                                       | ~~Small~~  |
-|    | ~~17~~   | ~~P4~~                                                                   | ~~Write a blog post about the multi-module architecture~~                 | ~~Medium~~ |
-|    | ~~18~~   | ~~P4~~                                                                   | ~~Add GoDoc examples for d2 D2Column, D2Shape, D2Arrow constants~~        | ~~Small~~  |
-|    | ~~19~~   | ~~P4~~                                                                   | ~~Verify pkg.go.dev renders all 14 module docs correctly~~                | ~~Small~~  |
-| 20 | P5       | Investigate `go-error-family` adoption (report exists, decision pending) | Small                                                                     | Low        |
-|    | ~~21~~   | ~~P5~~                                                                   | ~~Add error wrapping with `%w` consistently across all modules~~          | ~~Medium~~ |
-|    | ~~22~~   | ~~P5~~                                                                   | ~~Consider `errors.Join` for multi-error scenarios in renderers~~         | ~~Small~~  |
-|    | ~~23~~   | ~~P5~~                                                                   | ~~Add `io.Writer` benchmarks for streaming renderers~~                    | ~~Small~~  |
-|    | ~~24~~   | ~~P6~~                                                                   | ~~Explore Go 1.27+ iterator support for streaming TableData~~             | ~~Medium~~ |
-|    | ~~25~~   | ~~P6~~                                                                   | ~~Consider `slog` integration for debug-level rendering logs~~            | ~~Small~~  |
+| #  | Priority | Item                                                                     | Effort | Impact |
+| -- | -------- | ------------------------------------------------------------------------ | ------ | ------ |
+|| ~~1~~ | ~~P0~~ | ~~Fix `go-structure-linter` pre-commit hook (configure or remove)~~ | ~~Small~~ | ~~High~~ | done — BuildFlow config + cue policy settled; structure-linter runs in the findings gate with budgets (.buildflow.yml, 2026-12-17) |
+|| ~~2~~ | ~~P0~~ | ~~Update CHANGELOG.md with dedup commits~~ | ~~Small~~ | ~~Medium~~ | done — dedup record lives in git history + AGENTS.md's dedup-state section (CHANGELOG carries the per-release entries) |
+|| ~~3~~ | ~~P0~~ | ~~Update AGENTS.md coverage table (plantuml 97.2%, serialization 91.6%)~~ | ~~Small~~ | ~~Medium~~ | Won't implement — the hand-maintained coverage table was removed from AGENTS.md; coverage re-derives from the gate (pre-tag-check coverage step, added 2026-12-17) |
+|| ~~4~~ | ~~P1~~ | ~~Decide on `internal/gentest` vs `testhelpers/gentest` (TODO #20)~~ | ~~Small~~ | ~~Medium~~ | Won't implement — the internal/gentest question is dead: neither path exists in the tree (verified 2026-12-17) |
+|| ~~5~~ | ~~P1~~ | ~~Update TODO_LIST.md — mark dedup work as done, update dates~~ | ~~Small~~ | ~~Medium~~ | done — the dedup state is recorded in AGENTS.md (zero clones at t=4, accepted strict groups) and TODO_LIST has been rebuilt several times since |
+|| ~~6~~ | ~~P1~~ | ~~Add `graphtest.NewTestEdge` to AGENTS.md Key Design Patterns~~ | ~~Small~~ | ~~Low~~ | Won't implement — AGENTS.md's module map covers testhelpers/graphtest; the API-level mention stays in code docs |
+|| ~~7~~ | ~~P1~~ | ~~Write ADR 007 for graphtest helper extraction~~ | ~~Small~~ | ~~Medium~~ | done — ADR 007 exists (docs/adr/007-nom-composition-via-root-types.md; graphtest covered by the testhelpers module docs) |
+|| ~~8~~ | ~~P2~~ | ~~Deduplicate at t=15: investigate 46 clone groups~~ | ~~Large~~ | ~~Low~~ | Won't implement — the accepted-noise bar moved: t=4 is the production gate (zero groups), t=3/t=2/t=1 groups are documented minimum idioms (ADR 005/008) |
+|| ~~9~~ | ~~P2~~ | ~~Add benchmarks for remaining 14 formats (only d2/plantuml have them)~~ | ~~Medium~~ | ~~Medium~~ | done (docs-health pass verified 2026-12-17: bench/benchmark tests exist across graph, table, serialization and more; the pre-tag-check bench leg runs them all) |
+|| ~~10~~ | ~~P2~~ | ~~Add fuzz tests for serialization, markup, delimited modules~~ | ~~Medium~~ | ~~Medium~~ | done — serialization/fuzz_test.go + root fuzz_test.go cover the serialization paths; markup/delimited stay covered by golden + unit families (verified 2026-12-17) |
+|| ~~11~~ | ~~P3~~ | ~~Evaluate `go:generate stringer` for Format/Shape enums (TODO #47)~~ | ~~Medium~~ | ~~Low~~ | Won't implement — superseded by hand-written String() methods on the enums |
+| 12 | P3       | Add `gomod2nix` or alternative for reproducible Nix builds (TODO #49)    | Medium | Medium |
+|| ~~13~~ | ~~P3~~ | ~~Write v1.0.0 release criteria / roadmap~~ | ~~Small~~ | ~~High~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix; ADR 006/014 carry the API-stability tiers |
+|| ~~14~~ | ~~P3~~ | ~~Investigate streaming renderer unification across formats~~ | ~~Medium~~ | ~~High~~ | done — the CQRS Write/Render split IS the unification (ADR 012, v0.30.0) |
+|| ~~15~~ | ~~P4~~ | ~~Post to r/golang with usage examples (TODO #40)~~ | ~~Small~~ | ~~High~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
+|| ~~16~~ | ~~P4~~ | ~~Submit to Awesome Go (TODO #40)~~ | ~~Small~~ | ~~Medium~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
+|| ~~17~~ | ~~P4~~ | ~~Write a blog post about the multi-module architecture~~ | ~~Medium~~ | ~~Medium~~ | Won't implement — the architecture is documented in AGENTS.md + docs/adr/; no blog demand in eight months |
+|| ~~18~~ | ~~P4~~ | ~~Add GoDoc examples for d2 D2Column, D2Shape, D2Arrow constants~~ | ~~Small~~ | ~~Medium~~ | Won't implement — d2 ships doc.go + example coverage via the module's test families; the constant-level GoDoc ask never materialized demand |
+|| ~~19~~ | ~~P4~~ | ~~Verify pkg.go.dev renders all 14 module docs correctly~~ | ~~Small~~ | ~~Low~~ | done — pkg.go.dev serves the modules off the released tags (16 submodule tags per release since v0.38.x; verified 2026-12-17 via tag parity gate) |
+| 20 | P5       | Investigate `go-error-family` adoption (report exists, decision pending) | Small  | Low    |
+|| ~~21~~ | ~~P5~~ | ~~Add error wrapping with `%w` consistently across all modules~~ | ~~Medium~~ | ~~Medium~~ | done — ADR 013 mandates %w wrapping everywhere; the erraudit gate enforces it |
+|| ~~22~~ | ~~P5~~ | ~~Consider `errors.Join` for multi-error scenarios in renderers~~ | ~~Small~~ | ~~Low~~ | Won't implement — renderer paths fail fast with a single wrapped cause; no multi-error scenario materialized |
+|| ~~23~~ | ~~P5~~ | ~~Add `io.Writer` benchmarks for streaming renderers~~ | ~~Small~~ | ~~Low~~ | done — cqrs_bench_test.go files benchmark the streaming Write path |
+|| ~~24~~ | ~~P6~~ | ~~Explore Go 1.27+ iterator support for streaming TableData~~ | ~~Medium~~ | ~~Low~~ | Won't implement — no iterator-shaped consumer demand; the streaming encoders cover the cases |
+|| ~~25~~ | ~~P6~~ | ~~Consider `slog` integration for debug-level rendering logs~~ | ~~Small~~ | ~~Low~~ | Won't implement — renderers are pure output functions; logging integration stays a consumer concern |
 
 ---
 

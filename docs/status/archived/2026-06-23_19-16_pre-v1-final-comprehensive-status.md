@@ -129,14 +129,14 @@ This session (2026-06-23) executed 14 skills, ran 3 rounds of brutal self-review
 
 ## C. NOT STARTED ⬜
 
-| Item                                                  | Why Not Started                                                      | Effort | Impact                                                                                                                                                  |
-| ----------------------------------------------------- | -------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **TODO #14: Post to r/golang + submit to Awesome Go** | Needs owner Reddit account                                           | Low    | Medium (community visibility)                                                                                                                           |
-| **TODO #16: Cut v1.0.0 tag**                          | Awaiting owner decision. API is frozen, all checks green.            | Low    | High (milestone) → routed to TODO_LIST "Website & Release Engineering", the "Cut the next release (v0.39.0)" row (owner ruling 2026-12-17: stay on v0.) |
-| **samber/lo migration**                               | Owner decision needed pre-v1.0.0 (adds dep)                          | Medium | Low                                                                                                                                                     |
-| **go-branded-id → go-composable-business-types**      | Skill alignment only, no functional difference. 18-module migration. | High   | Low                                                                                                                                                     |
-| **ColorValue branded type**                           | Would prevent injection at type level. Pre-v1 API change.            | High   | Medium                                                                                                                                                  |
-| **`mo.Option[int]` for FontSize/Opacity**             | Would fix "0 means unset" ambiguity. Pre-v1 API change.              | High   | Medium                                                                                                                                                  |
+| Item                                                  | Why Not Started                                                      | Effort | Impact                        |
+| ----------------------------------------------------- | -------------------------------------------------------------------- | ------ | ----------------------------- |
+| **TODO #14: Post to r/golang + submit to Awesome Go** | Needs owner Reddit account                                           | Low    | Medium (community visibility) |
+| **TODO #16: Cut v1.0.0 tag**                          | Awaiting owner decision. API is frozen, all checks green.            | Low    | High (milestone)               → routed to TODO_LIST "Website & Release Engineering", the "Cut the next release (v0.39.0)" row (owner ruling 2026-12-17: stay on v0.) |
+| **samber/lo migration**                               | Owner decision needed pre-v1.0.0 (adds dep)                          | Medium | Low                           |
+| **go-branded-id → go-composable-business-types**      | Skill alignment only, no functional difference. 18-module migration. | High   | Low                           |
+| **ColorValue branded type**                           | Would prevent injection at type level. Pre-v1 API change.            | High   | Medium                        |
+| **`mo.Option[int]` for FontSize/Opacity**             | Would fix "0 means unset" ambiguity. Pre-v1 API change.              | High   | Medium                        |
 
 ---
 
@@ -207,11 +207,11 @@ This session (2026-06-23) executed 14 skills, ran 3 rounds of brutal self-review
 
 ### Owner Action Required (Blocking v1.0.0)
 
-| # | Task                              | Effort | Impact      | Type                                                                                                                                             |
-| - | --------------------------------- | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1 | **Cut v1.0.0 tag**                | Low    | 🔴 Critical | Milestone → routed to TODO_LIST "Website & Release Engineering", the "Cut the next release (v0.39.0)" row (owner ruling 2026-12-17: stay on v0.) |
-| 2 | **Update CHANGELOG [Unreleased]** | Low    | High        | Release prep                                                                                                                                     |
-| 3 | **Post to r/golang + Awesome Go** | Low    | Medium      | Community                                                                                                                                        |
+| # | Task                              | Effort | Impact      | Type         |
+| - | --------------------------------- | ------ | ----------- | ------------ |
+| 1 | **Cut v1.0.0 tag**                | Low    | 🔴 Critical | Milestone     → routed to TODO_LIST "Website & Release Engineering", the "Cut the next release (v0.39.0)" row (owner ruling 2026-12-17: stay on v0.) |
+| 2 | **Update CHANGELOG [Unreleased]** | Low    | High        | Release prep |
+| 3 | **Post to r/golang + Awesome Go** | Low    | Medium      | Community    |
 
 ### High-Impact, Low-Effort (Ship Now)
 

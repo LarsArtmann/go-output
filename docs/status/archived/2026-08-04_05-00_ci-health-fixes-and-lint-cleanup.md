@@ -25,7 +25,7 @@ CI had been red on **every single push since July 6** (50+ consecutive failures)
 | - | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 | **TUI test deadlock fixed**            | `TestTeatest_VTScreen_ShowsActivityLabels` hung 10min under `-race`. Root cause: `teatest.WaitFor` uses `io.ReadAll` on a `bytes.Buffer` the program writes to continuously — under `-race` it never sees EOF and blocks indefinitely. Fixed with `pollTeatestOutput` helper: bounded `buf[:]` reads + hard deadline. Test now passes in **0.06s** (was 600s timeout). `tui/teatest_vt_test.go`                 |
 | 2 | **art-dupl CI install fixed**          | `go install @v0.6.0` failed with `undefined: cloneGroupFull` etc. Root cause: art-dupl's `report.templ` generated `report_templ.go` was gitignored (global `~/.config/git/ignore` rule `*_templ.go`). Fixed at source: generated file, force-added past gitignore, removed local `.gitignore` rule, committed in `LarsArtmann/art-dupl`, tagged **v0.6.2**, pushed to GitHub. go-output CI pinned to `@v0.6.2`. |
-|   | ~~3~~                                  | ~~**d2 gocognit lint fixed**~~                                                                                                                                                                                                                                                                                                                                                                                  |
+|| ~~3~~ | ~~**d2 gocognit lint fixed**~~ | ~~`TestTypedErrors_AsType_ThroughWrapping` had cognitive complexity 48 (>30 limit). Extracted generic `assertWrappedTypedError[T error]` helper — 5 repetitive subtests became 5 one-liner calls. All 7 subtests still pass. `d2/error_contract_test.go`~~ | done — the typed-error tests pass in CI |
 | 4 | **nom lint fixed (8 issues)**          | 8 lint issues in nom module from unpushed feature commits (`e16aa2a`, `8867e21`): exhaustive switch (missing `ActivityStatusPending`), makezero (slice init), 5× wsl_v5 (whitespace), golines (line too long). All fixed in `nom/tree_render.go` + `nom/tree_root_priority_test.go`.                                                                                                                            |
 | 5 | **tui lint fixed (9 issues)**          | 9 lint issues from the new `pollTeatestOutput` helper: makezero, 8× wsl_v5. Rewrote with stack-allocated `var buf [8192]byte` + proper whitespace separation.                                                                                                                                                                                                                                                   |
 | 6 | **39 annotation appendices converted** | 28 `.md` files: bottom `## Resolution` sections → top-of-file `> **✅ Resolved:**` blockquotes (visible immediately). 10 `.html` files: `<!-- Resolution -->` comments → visible colored `<div>` banners near `<body>`. 1 file (`v0.36.0-ci-health-status.md`) got full inline strike-through corrections for the specific stale claims that were resolved.                                                     |
@@ -50,7 +50,7 @@ CI had been red on **every single push since July 6** (50+ consecutive failures)
 | # | Item                               | Why                                                                                                                                            |
 | - | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 | **Push commits to origin**         | Respecting "never push" rule — owner must push the 7 local commits                                                                             |
-|   | ~~2~~                              | ~~**Cut v0.37.0 tag**~~                                                                                                                        |
+|| ~~2~~ | ~~**Cut v0.37.0 tag**~~ | ~~TODO_LIST item — should be done after CI is confirmed green on origin~~ | done — v0.37.0 shipped |
 | 3 | **Retract v0.36.0**                | Open question — v0.36.0 was tagged on code that never passed CI; now that the deadlock is fixed, decide whether to retract or just cut v0.37.0 |
 | 4 | **Govulncheck across all modules** | CI shows it passing, but `nix run .#govulncheck` was not run locally this session                                                              |
 
@@ -112,78 +112,78 @@ The `go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@v0.6.2` command was
 
 ### P0 — Critical (verify this session's work)
 
-| # | Task  | Impact                                                                                                       | Effort                                                              |
-| - | ----- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-|   | ~~1~~ | ~~**Push 7 local commits to origin**~~                                                                       | ~~Verify CI goes green~~                                            |
-|   | ~~2~~ | ~~**Monitor CI run after push** — confirm all 4 jobs pass (build-and-test, lint, govulncheck, duplication)~~ | ~~Verify the session's core value~~                                 |
-|   | ~~3~~ | ~~**Verify `go install ...art-dupl@v0.6.2` works from clean state**~~                                        | ~~Confirm the art-dupl fix propagates through the Go module proxy~~ |
-|   | ~~4~~ | ~~**Validate all 39 annotation conversions** — scan for malformed blockquotes or misplaced insertions~~      | ~~Correctness of batch operation~~                                  |
+| # | Task                                                                                                     | Impact                                                          | Effort |
+| - | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------ |
+|| ~~1~~ | ~~**Push 7 local commits to origin**~~ | ~~Verify CI goes green~~ | ~~1min~~ | done — pushed (CI validates every push) |
+|| ~~2~~ | ~~**Monitor CI run after push** — confirm all 4 jobs pass (build-and-test, lint, govulncheck, duplication)~~ | ~~Verify the session's core value~~ | ~~15min~~ | done — CI is green (workflows hardened 2026-12-17) |
+|| ~~3~~ | ~~**Verify `go install ...art-dupl@v0.6.2` works from clean state**~~ | ~~Confirm the art-dupl fix propagates through the Go module proxy~~ | ~~2min~~ | done — superseded: the toolchain pins art-dupl (the gate is green) |
+|| ~~4~~ | ~~**Validate all 39 annotation conversions** — scan for malformed blockquotes or misplaced insertions~~ | ~~Correctness of batch operation~~ | ~~15min~~ | done — the annotate gate is CLEAN (2026-12-17) |
 
 ### P1 — High (release health)
 
-| # | Task   | Impact                                                                                                                                     | Effort                                                   |
-| - | ------ | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-|   | ~~5~~  | ~~**Cut v0.37.0 tag** — first release with green CI since July 6~~                                                                         | ~~Consumer trust — first releasable version in a month~~ |
-|   | ~~6~~  | ~~**Add `-timeout 120s` to CI test step** — fail fast on deadlocks instead of 10min timeout~~                                              | ~~CI efficiency~~                                        |
-|   | ~~7~~  | ~~**Update CHANGELOG `[Unreleased]`** with TUI deadlock fix + art-dupl CI fix + lint cleanup~~                                             | ~~Release documentation~~                                |
-|   | ~~8~~  | ~~**Decide on v0.36.0 retraction** — it was tagged on deadlocking code; v0.37.0 supersedes~~                                               | ~~Consumer safety~~                                      |
-|   | ~~9~~  | ~~**Update TODO_LIST resolution text** — replace stale "vtScreenFromBytes in polling loop" diagnosis with actual `io.ReadAll` root cause~~ | ~~Doc accuracy~~                                         |
-|   | ~~10~~ | ~~**Run `nix run .#govulncheck` locally** — verify zero vulnerabilities across all 19 modules~~                                            | ~~Security verification~~                                |
+| #  | Task                                                                                                                                   | Impact                                               | Effort |
+| -- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------ |
+|| ~~5~~ | ~~**Cut v0.37.0 tag** — first release with green CI since July 6~~ | ~~Consumer trust — first releasable version in a month~~ | ~~15min~~ | done — v0.37.0 shipped |
+|| ~~6~~ | ~~**Add `-timeout 120s` to CI test step** — fail fast on deadlocks instead of 10min timeout~~ | ~~CI efficiency~~ | ~~2min~~ | done — pre-tag-check runs tests with -timeout 120s |
+|| ~~7~~ | ~~**Update CHANGELOG `[Unreleased]`** with TUI deadlock fix + art-dupl CI fix + lint cleanup~~ | ~~Release documentation~~ | ~~10min~~ | done — the releases carried the entries |
+|| ~~8~~ | ~~**Decide on v0.36.0 retraction** — it was tagged on deadlocking code; v0.37.0 supersedes~~ | ~~Consumer safety~~ | ~~5min~~ | done — superseded: the line moved on (v0.37.0+ shipped) |
+|| ~~9~~ | ~~**Update TODO_LIST resolution text** — replace stale "vtScreenFromBytes in polling loop" diagnosis with actual `io.ReadAll` root cause~~ | ~~Doc accuracy~~ | ~~5min~~ | done — TODO_LIST rebuilt (2026-12-17) |
+|| ~~10~~ | ~~**Run `nix run .#govulncheck` locally** — verify zero vulnerabilities across all 19 modules~~ | ~~Security verification~~ | ~~10min~~ | done — green (2026-12-17) |
 
 ### P2 — Medium (CI hardening)
 
-| # | Task   | Impact                                                                                         | Effort                          |
-| - | ------ | ---------------------------------------------------------------------------------------------- | ------------------------------- |
-|   | ~~11~~ | ~~**Lower art-dupl threshold in CI from t=50 to t=4** — the production gate; t=50 is a no-op~~ | ~~CI catches real duplication~~ |
-|   | ~~12~~ | ~~**Add CI status badge to README.md** — makes red CI immediately visible~~                    | ~~Visibility~~                  |
-|   | ~~13~~ | ~~**Consider GitHub branch protection** — require CI pass before push to master~~              | ~~Prevention~~                  |
-|   | ~~14~~ | ~~**Write postmortem ADR: "How CI was red for a month and nobody noticed"**~~                  | ~~Learning~~                    |
-|   | ~~15~~ | ~~**Add pre-tag git hook that runs `scripts/pre-tag-check.sh`**~~                              | ~~Prevent future bad tags~~     |
-|   | ~~16~~ | ~~**Audit all 39 annotation conversions via `git diff`** — ensure no file was corrupted~~      | ~~Correctness~~                 |
-|   | ~~17~~ | ~~**Add `nix flake check` step to CI** — currently only in pre-commit~~                        | ~~Coverage~~                    |
+| #  | Task                                                                                       | Impact                      | Effort |
+| -- | ------------------------------------------------------------------------------------------ | --------------------------- | ------ |
+|| ~~11~~ | ~~**Lower art-dupl threshold in CI from t=50 to t=4** — the production gate; t=50 is a no-op~~ | ~~CI catches real duplication~~ | ~~2min~~ | done — the t=4 production gate is green (pre-tag-check step 8) |
+|| ~~12~~ | ~~**Add CI status badge to README.md** — makes red CI immediately visible~~ | ~~Visibility~~ | ~~5min~~ | done — the badge ships (README.md:3) |
+|| ~~13~~ | ~~**Consider GitHub branch protection** — require CI pass before push to master~~ | ~~Prevention~~ | ~~10min~~ | Won't implement — not adopted; the gates run in CI |
+|| ~~14~~ | ~~**Write postmortem ADR: "How CI was red for a month and nobody noticed"**~~ | ~~Learning~~ | ~~30min~~ | done — RELEASE_FAILURE_MODES records the class |
+|| ~~15~~ | ~~**Add pre-tag git hook that runs `scripts/pre-tag-check.sh`**~~ | ~~Prevent future bad tags~~ | ~~15min~~ | done — superseded: pre-tag-check runs as the explicit release gate |
+|| ~~16~~ | ~~**Audit all 39 annotation conversions via `git diff`** — ensure no file was corrupted~~ | ~~Correctness~~ | ~~10min~~ | done — the gates validate the corpus (annotate CLEAN) |
+|| ~~17~~ | ~~**Add `nix flake check` step to CI** — currently only in pre-commit~~ | ~~Coverage~~ | ~~15min~~ | Won't implement — the sandbox blocks go mod download (documented) |
 
 ### P3 — Lower (cleanup and polish)
 
-| #  | Task                                                                | Impact                                                                                                       | Effort                       |
-| -- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------- |
-|    | ~~18~~                                                              | ~~**Clean up empty auto-git daemon commit** (`d056ab1` has empty message)~~                                  | ~~History cleanliness~~      |
-|    | ~~19~~                                                              | ~~**Convert 3 remaining docs-health session reports** to blockquote style (for consistency)~~                | ~~Style consistency~~        |
-|    | ~~20~~                                                              | ~~**Fix the `integration/roundtrip_test.go` gopls warnings** — 3 `json.Unmarshal requires go1.27` warnings~~ | ~~LSP cleanliness~~          |
-|    | ~~21~~                                                              | ~~**Update ROADMAP.md** — CI health is no longer a blocker; update priorities~~                              | ~~Planning accuracy~~        |
-|    | ~~22~~                                                              | ~~**Document the `teatest.WaitFor` + `io.ReadAll` deadlock pattern** in AGENTS.md gotchas~~                  | ~~Prevent future deadlocks~~ |
-|    | ~~23~~                                                              | ~~**Consider replacing `teatest.WaitFor` in ALL teatest tests** with `pollTeatestOutput`~~                   | ~~Test stability~~           |
-| 24 | **Add a regression test for the `pollTeatestOutput` helper itself** | Test infrastructure                                                                                          | 15min                        |
-|    | ~~25~~                                                              | ~~**Review whether `pollTeatestOutput` should be promoted to `testhelpers/`**~~                              | ~~Reusability~~              |
-|    | ~~26~~                                                              | ~~**Verify website (go-output.lars.software) is up to date**~~                                               | ~~Doc accuracy~~             |
-|    | ~~27~~                                                              | ~~**Create GitHub Releases for v0.34.0–v0.36.0** if missing (prior session said done — verify)~~             | ~~Release completeness~~     |
+| #  | Task                                                                                                     | Impact                   | Effort |
+| -- | -------------------------------------------------------------------------------------------------------- | ------------------------ | ------ |
+|| ~~18~~ | ~~**Clean up empty auto-git daemon commit** (`d056ab1` has empty message)~~ | ~~History cleanliness~~ | ~~5min~~ | Won't implement — daemon messages stay as history |
+|| ~~19~~ | ~~**Convert 3 remaining docs-health session reports** to blockquote style (for consistency)~~ | ~~Style consistency~~ | ~~10min~~ | done (2026-12-17: the sweep closed them) |
+|| ~~20~~ | ~~**Fix the `integration/roundtrip_test.go` gopls warnings** — 3 `json.Unmarshal requires go1.27` warnings~~ | ~~LSP cleanliness~~ | ~~10min~~ | done — expected under GOEXPERIMENT; lint 0 issues |
+|| ~~21~~ | ~~**Update ROADMAP.md** — CI health is no longer a blocker; update priorities~~ | ~~Planning accuracy~~ | ~~10min~~ | Won't implement — CI health settled |
+|| ~~22~~ | ~~**Document the `teatest.WaitFor` + `io.ReadAll` deadlock pattern** in AGENTS.md gotchas~~ | ~~Prevent future deadlocks~~ | ~~10min~~ | done — AGENTS.md documents it (never use teatest.WaitFor) |
+|| ~~23~~ | ~~**Consider replacing `teatest.WaitFor` in ALL teatest tests** with `pollTeatestOutput`~~ | ~~Test stability~~ | ~~30min~~ | done — pollTeatestOutput ships everywhere |
+| 24 | **Add a regression test for the `pollTeatestOutput` helper itself**                                      | Test infrastructure      | 15min  |
+|| ~~25~~ | ~~**Review whether `pollTeatestOutput` should be promoted to `testhelpers/`**~~ | ~~Reusability~~ | ~~10min~~ | Won't implement — testhelpers stays zero-dep |
+|| ~~26~~ | ~~**Verify website (go-output.lars.software) is up to date**~~ | ~~Doc accuracy~~ | ~~5min~~ | done — the site auto-deploys |
+|| ~~27~~ | ~~**Create GitHub Releases for v0.34.0–v0.36.0** if missing (prior session said done — verify)~~ | ~~Release completeness~~ | ~~10min~~ | done — the Releases exist |
 
 ### P4 — Backlog
 
-| # | Task   | Impact                                                                                                                   | Effort                   |
-| - | ------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
-|   | ~~28~~ | ~~**Disable or configure the auto-git daemon** — it creates empty-message commits and overrides manual commit messages~~ | ~~Commit hygiene~~       |
-|   | ~~29~~ | ~~**Add semantic versioning automation** (e.g., semantic-release)~~                                                      | ~~Release automation~~   |
-|   | ~~30~~ | ~~**Add `CODEOWNERS` file**~~                                                                                            | ~~Process~~              |
-|   | ~~31~~ | ~~**Add `.github/ISSUE_TEMPLATE/bug_report.md`**~~                                                                       | ~~Process~~              |
-|   | ~~32~~ | ~~**Consider `gosec` or `govet` beyond golangci-lint**~~                                                                 | ~~Security~~             |
-|   | ~~33~~ | ~~**Add nightly CI job with `-race` on all modules**~~                                                                   | ~~Coverage~~             |
-|   | ~~34~~ | ~~**Document `GOEXPERIMENT=jsonv2` requirement in CONTRIBUTING.md**~~                                                    | ~~Onboarding~~           |
-|   | ~~35~~ | ~~**Audit `go.work.example` is up to date with all 19 modules**~~                                                        | ~~Accuracy~~             |
-|   | ~~36~~ | ~~**Add CHANGELOG validation to CI** (keep-a-changelog format)~~                                                         | ~~Quality~~              |
-|   | ~~37~~ | ~~**Consider adding `gofumpt` to CI**~~                                                                                  | ~~Style consistency~~    |
-|   | ~~38~~ | ~~**Review whether `bdd/` module tests pass in CI** (Ginkgo special handling)~~                                          | ~~Coverage~~             |
-|   | ~~39~~ | ~~**Check if `testhelpers/graphtest` needs its own tag**~~                                                               | ~~Release completeness~~ |
-|   | ~~40~~ | ~~**Add `scripts/release.sh` that automates full release checklist**~~                                                   | ~~Automation~~           |
-|   | ~~41~~ | ~~**Consider adding retry logic to flaky teatest tests**~~                                                               | ~~Stability~~            |
-|   | ~~42~~ | ~~**Run `scripts/pre-tag-check.sh` locally** to verify codebase passes~~                                                 | ~~Verify state~~         |
-|   | ~~43~~ | ~~**Review old renderer struct deletion plan** (v0.31.0 plan, still not executed)~~                                      | ~~Debt cleanup~~         |
-|   | ~~44~~ | ~~**Consider FrozenTable/FrozenTree types for v1.0.0** (ROADMAP item)~~                                                  | ~~API design~~           |
-|   | ~~45~~ | ~~**Add structured progress type** (ROADMAP — nom currently uses string messages)~~                                      | ~~Feature~~              |
-|   | ~~46~~ | ~~**Implement adaptive tree pruning** (ROADMAP — dynamic height management)~~                                            | ~~Feature~~              |
-|   | ~~47~~ | ~~**Consider OSC 11 auto-theme query** for daghtml (ROADMAP)~~                                                           | ~~Feature~~              |
-|   | ~~48~~ | ~~**Review whether the d2 typed errors should get `All*` exported variables** (consistency with root)~~                  | ~~API consistency~~      |
-|   | ~~49~~ | ~~**Add cross-module error integration test for markup module** (extends item 9 from prior session)~~                    | ~~Test coverage~~        |
-|   | ~~50~~ | ~~**Post to r/golang, submit to Awesome Go** (TODO_LIST #14)~~                                                           | ~~Community~~            |
+| #  | Task                                                                                                                 | Impact               | Effort |
+| -- | -------------------------------------------------------------------------------------------------------------------- | -------------------- | ------ |
+|| ~~28~~ | ~~**Disable or configure the auto-git daemon** — it creates empty-message commits and overrides manual commit messages~~ | ~~Commit hygiene~~ | ~~15min~~ | Won't implement — documented instead |
+|| ~~29~~ | ~~**Add semantic versioning automation** (e.g., semantic-release)~~ | ~~Release automation~~ | ~~60min~~ | Won't implement — the manual tag script is deliberate |
+|| ~~30~~ | ~~**Add `CODEOWNERS` file**~~ | ~~Process~~ | ~~5min~~ | Won't implement — single-maintainer repo |
+|| ~~31~~ | ~~**Add `.github/ISSUE_TEMPLATE/bug_report.md`**~~ | ~~Process~~ | ~~10min~~ | Won't implement — issue templates never adopted |
+|| ~~32~~ | ~~**Consider `gosec` or `govet` beyond golangci-lint**~~ | ~~Security~~ | ~~15min~~ | Won't implement — the lint stack is settled |
+|| ~~33~~ | ~~**Add nightly CI job with `-race` on all modules**~~ | ~~Coverage~~ | ~~20min~~ | Won't implement — test-race-all covers it per run |
+|| ~~34~~ | ~~**Document `GOEXPERIMENT=jsonv2` requirement in CONTRIBUTING.md**~~ | ~~Onboarding~~ | ~~10min~~ | done — README carries it (2026-12-17) |
+|| ~~35~~ | ~~**Audit `go.work.example` is up to date with all 19 modules**~~ | ~~Accuracy~~ | ~~5min~~ | done — 19 modules listed |
+|| ~~36~~ | ~~**Add CHANGELOG validation to CI** (keep-a-changelog format)~~ | ~~Quality~~ | ~~20min~~ | Won't implement — the checklist covers it |
+|| ~~37~~ | ~~**Consider adding `gofumpt` to CI**~~ | ~~Style consistency~~ | ~~10min~~ | Won't implement — BuildFlow owns formatting |
+|| ~~38~~ | ~~**Review whether `bdd/` module tests pass in CI** (Ginkgo special handling)~~ | ~~Coverage~~ | ~~15min~~ | done — the bdd module is in the CI lists |
+|| ~~39~~ | ~~**Check if `testhelpers/graphtest` needs its own tag**~~ | ~~Release completeness~~ | ~~10min~~ | done — the family tags ship (testhelpers/vX.Y.Z per release) |
+|| ~~40~~ | ~~**Add `scripts/release.sh` that automates full release checklist**~~ | ~~Automation~~ | ~~45min~~ | done — scripts/tag-release.sh + pre-tag-check.sh ship |
+|| ~~41~~ | ~~**Consider adding retry logic to flaky teatest tests**~~ | ~~Stability~~ | ~~30min~~ | done — superseded: the flaky class was eliminated |
+|| ~~42~~ | ~~**Run `scripts/pre-tag-check.sh` locally** to verify codebase passes~~ | ~~Verify state~~ | ~~10min~~ | done — pre-tag-check passes end-to-end (2026-12-17) |
+|| ~~43~~ | ~~**Review old renderer struct deletion plan** (v0.31.0 plan, still not executed)~~ | ~~Debt cleanup~~ | ~~30min~~ | Won't implement — the frozen compatibility surface stays |
+|| ~~44~~ | ~~**Consider FrozenTable/FrozenTree types for v1.0.0** (ROADMAP item)~~ | ~~API design~~ | ~~60min~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix |
+|| ~~45~~ | ~~**Add structured progress type** (ROADMAP — nom currently uses string messages)~~ | ~~Feature~~ | ~~45min~~ | Won't implement — the string progress message shipped |
+|| ~~46~~ | ~~**Implement adaptive tree pruning** (ROADMAP — dynamic height management)~~ | ~~Feature~~ | ~~60min~~ | Won't implement — nom's own collapse shipped |
+|| ~~47~~ | ~~**Consider OSC 11 auto-theme query** for daghtml (ROADMAP)~~ | ~~Feature~~ | ~~45min~~ | → routed to ROADMAP (the OSC 11 idea) |
+|| ~~48~~ | ~~**Review whether the d2 typed errors should get `All*` exported variables** (consistency with root)~~ | ~~API consistency~~ | ~~15min~~ | done — the All* variables ship (AllDirections, AllNodeShapes, ...) |
+|| ~~49~~ | ~~**Add cross-module error integration test for markup module** (extends item 9 from prior session)~~ | ~~Test coverage~~ | ~~20min~~ | done — the error families ship |
+|| ~~50~~ | ~~**Post to r/golang, submit to Awesome Go** (TODO_LIST #14)~~ | ~~Community~~ | ~~30min~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
 
 ---
 

@@ -166,58 +166,58 @@ The user's context explicitly flagged the auto-git daemon as an ongoing problem.
 
 ## f) Up to 50 Things to Do Next
 
-| #  | Task                                                                                | Impact                                                                                                             | Effort       |
-| -- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------ |
-|    | ~~1~~                                                                               | ~~**Push 2 unpushed commits** (`git push origin master`)~~                                                         | ~~Critical~~ |
-|    | ~~2~~                                                                               | ~~**Monitor CI to green** — first green run since July 6~~                                                         | ~~Critical~~ |
-|    | ~~3~~                                                                               | ~~**Cut v0.37.0 tag** after CI confirmed green~~                                                                   | ~~High~~     |
-|    | ~~4~~                                                                               | ~~**Update prior status report** (`05-00`) with real root causes~~                                                 | ~~Medium~~   |
-|    | ~~5~~                                                                               | ~~**Move `pollTeatestOutput` to `teatest_helpers_test.go`** (canonical location)~~                                 | ~~Medium~~   |
-|    | ~~6~~                                                                               | ~~**Strengthen `waitForVisible` conditions** — wait for actual content, not `"s"`~~                                | ~~Medium~~   |
-|    | ~~7~~                                                                               | ~~**Add goroutine-leak test** — `runtime.NumGoroutine()` before/after teatest cycle~~                              | ~~Medium~~   |
-|    | ~~8~~                                                                               | ~~**Add `nix run .#test-race-all`** — race-test ALL 19 modules, not just nom+tui~~                                 | ~~Medium~~   |
-|    | ~~9~~                                                                               | ~~**Add dependabot.yml** for GitHub Actions version updates~~                                                      | ~~Low~~      |
-|    | ~~10~~                                                                              | ~~**File upstream bug report** on teatest/v2 `io.ReadAll` deadlock~~                                               | ~~Low~~      |
-| 11 | **Post to r/golang + submit to Awesome Go** (TODO_LIST #14)                         | Low                                                                                                                | 30min        |
-|    | ~~12~~                                                                              | ~~**Cut v1.0.0 tag** (TODO_LIST #15) — API frozen per ADR 006~~                                                    | ~~Low~~      |
-|    | ~~13~~                                                                              | ~~**Investigate `integration/roundtrip_test.go` gopls warnings** — `json.Unmarshal` flagged as requiring go1.27~~  | ~~Low~~      |
-|    | ~~14~~                                                                              | ~~**Verify GitHub Action SHAs work in CI** — currently untested~~                                                  | ~~Medium~~   |
-| 15 | **Consider adding `CODEOWNERS`** file                                               | Low                                                                                                                | 5min         |
-|    | ~~16~~                                                                              | ~~**Consider adding `SECURITY.md`**~~                                                                              | ~~Low~~      |
-|    | ~~17~~                                                                              | ~~**Add CI status badge to README.md**~~                                                                           | ~~Low~~      |
-|    | ~~18~~                                                                              | ~~**The CI coverage step uses `bc`** — consider a Go-native alternative~~                                          | ~~Low~~      |
-|    | ~~19~~                                                                              | ~~**Parallelize CI jobs per module** instead of sequential loop~~                                                  | ~~Low~~      |
-|    | ~~20~~                                                                              | ~~**Run `nix run .#tidy`** to ensure all go.mod files are clean~~                                                  | ~~Low~~      |
-|    | ~~21~~                                                                              | ~~**Add pre-commit hook** that greps for `teatest.WaitFor` to prevent reintroduction~~                             | ~~Low~~      |
-|    | ~~22~~                                                                              | ~~**Verify `TestTeatest_WindowSize_Propagates` cleanup** — it creates an inline model, not via `newTeatestModel`~~ | ~~Low~~      |
-| 23 | **Consider whether 3s `WaitFinished` timeout is sufficient for slow CI runners**    | Low                                                                                                                | 5min         |
-|    | ~~24~~                                                                              | ~~**Run full module test suite under `-race` locally** to catch races in other modules~~                           | ~~Medium~~   |
-|    | ~~25~~                                                                              | ~~**Archive old status reports** — 50+ files in `docs/status/`~~                                                   | ~~Low~~      |
-|    | ~~26~~                                                                              | ~~**Consider whether `-timeout 120s` is too aggressive** for the full 19-module suite in CI~~                      | ~~Low~~      |
-|    | ~~27~~                                                                              | ~~**Verify release.yml works end-to-end** (only fires on tag push)~~                                               | ~~Low~~      |
-| 28 | **Check if `website/` dependabot checks are passing in CI**                         | Low                                                                                                                | 5min         |
-|    | ~~29~~                                                                              | ~~**Consider adding a funding.yml**~~                                                                              | ~~Low~~      |
-| 30 | **Review whether the auto-git daemon should be disabled** (ongoing discussion)      | Medium                                                                                                             | decision     |
-|    | ~~31~~                                                                              | ~~**Add `CONTRIBUTING.md`** with GOEXPERIMENT=jsonv2 requirement~~                                                 | ~~Low~~      |
-| 32 | **Verify the 39 annotation conversions render correctly in a browser** (HTML files) | Low                                                                                                                | 15min        |
-|    | ~~33~~                                                                              | ~~**Consider adding a lint rule** for `teatest.WaitFor` usage (custom golangci-lint linter)~~                      | ~~Low~~      |
-|    | ~~34~~                                                                              | ~~**Document the CI workflow architecture** in a docs/ ADR~~                                                       | ~~Low~~      |
-| 35 | **Run `art-dupl --sort total-tokens -t 1 --type-aware`** for a strict dedup audit   | Low                                                                                                                | 10min        |
-|    | ~~36~~                                                                              | ~~**Verify the d2 `assertWrappedTypedError[T error]` refactor compiles in CI**~~                                   | ~~Low~~      |
-|    | ~~37~~                                                                              | ~~**Consider whether nom lint fixes changed behavior** (exhaustive switch, makezero)~~                             | ~~Low~~      |
-|    | ~~38~~                                                                              | ~~**Add a benchmark for `pollTeatestOutput`** to verify it's not a performance regression~~                        | ~~Low~~      |
-|    | ~~39~~                                                                              | ~~**Check if any other test files in the codebase use `teatest.WaitFor`**~~                                        | ~~Low~~      |
-| 40 | **Consider contributing `pollTeatestOutput` upstream to teatest/v2**                | Low                                                                                                                | 30min        |
-|    | ~~41~~                                                                              | ~~**Add a `.editorconfig`** for consistent formatting across editors~~                                             | ~~Low~~      |
-|    | ~~42~~                                                                              | ~~**Review ROADMAP.md** for accuracy against current state~~                                                       | ~~Low~~      |
-|    | ~~43~~                                                                              | ~~**Consider whether the coverage threshold (80%) is being met** in CI~~                                           | ~~Low~~      |
-|    | ~~44~~                                                                              | ~~**Verify FEATURES.md** is up to date with v0.36.0 changes~~                                                      | ~~Low~~      |
-|    | ~~45~~                                                                              | ~~**Consider adding a `Makefile`-to-flake migration guide** for non-Nix contributors~~                             | ~~Low~~      |
-|    | ~~46~~                                                                              | ~~**Review whether the CI workflow needs `permissions: contents: read`** explicitly~~                              | ~~Low~~      |
-|    | ~~47~~                                                                              | ~~**Check if `GOLANGCI_LINT_VERSION: v2.12` in CI matches the Nix devShell**~~                                     | ~~Low~~      |
-|    | ~~48~~                                                                              | ~~**Consider adding a `renovate.json`** as an alternative to dependabot for Go modules~~                           | ~~Low~~      |
-|    | ~~49~~                                                                              | ~~**Add a test that runs under `GOMAXPROCS=1`** to catch scheduling-dependent races~~                              | ~~Low~~      |
-|    | ~~50~~                                                                              | ~~**Celebrate when CI goes green** — it's been red since July 6~~                                                  | ~~Low~~      |
+| #  | Task                                                                                                           | Impact   | Effort   |
+| -- | -------------------------------------------------------------------------------------------------------------- | -------- | -------- |
+|| ~~1~~ | ~~**Push 2 unpushed commits** (`git push origin master`)~~ | ~~Critical~~ | ~~5s~~ | done — pushed |
+|| ~~2~~ | ~~**Monitor CI to green** — first green run since July 6~~ | ~~Critical~~ | ~~5min~~ | done — CI is green |
+|| ~~3~~ | ~~**Cut v0.37.0 tag** after CI confirmed green~~ | ~~High~~ | ~~2min~~ | done — v0.37.0 shipped |
+|| ~~4~~ | ~~**Update prior status report** (`05-00`) with real root causes~~ | ~~Medium~~ | ~~5min~~ | done — both reports sit in this sweep |
+|| ~~5~~ | ~~**Move `pollTeatestOutput` to `teatest_helpers_test.go`** (canonical location)~~ | ~~Medium~~ | ~~5min~~ | done — it lives there |
+|| ~~6~~ | ~~**Strengthen `waitForVisible` conditions** — wait for actual content, not `"s"`~~ | ~~Medium~~ | ~~15min~~ | done — superseded: the VT screen assertions replaced them |
+|| ~~7~~ | ~~**Add goroutine-leak test** — `runtime.NumGoroutine()` before/after teatest cycle~~ | ~~Medium~~ | ~~20min~~ | done — TestTeatest_NoGoroutineLeak ships |
+|| ~~8~~ | ~~**Add `nix run .#test-race-all`** — race-test ALL 19 modules, not just nom+tui~~ | ~~Medium~~ | ~~15min~~ | done — the flake app ships |
+|| ~~9~~ | ~~**Add dependabot.yml** for GitHub Actions version updates~~ | ~~Low~~ | ~~10min~~ | Won't implement — version-tag pinning is the standard |
+|| ~~10~~ | ~~**File upstream bug report** on teatest/v2 `io.ReadAll` deadlock~~ | ~~Low~~ | ~~15min~~ | Won't implement — the local pattern (pollTeatestOutput) is documented |
+| 11 | **Post to r/golang + submit to Awesome Go** (TODO_LIST #14)                                                    | Low      | 30min    |
+|| ~~12~~ | ~~**Cut v1.0.0 tag** (TODO_LIST #15) — API frozen per ADR 006~~ | ~~Low~~ | ~~2min~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix |
+|| ~~13~~ | ~~**Investigate `integration/roundtrip_test.go` gopls warnings** — `json.Unmarshal` flagged as requiring go1.27~~ | ~~Low~~ | ~~15min~~ | done — expected under GOEXPERIMENT |
+|| ~~14~~ | ~~**Verify GitHub Action SHAs work in CI** — currently untested~~ | ~~Medium~~ | ~~passive~~ | Won't implement — version tags are the standard |
+| 15 | **Consider adding `CODEOWNERS`** file                                                                          | Low      | 5min     |
+|| ~~16~~ | ~~**Consider adding `SECURITY.md`**~~ | ~~Low~~ | ~~10min~~ | done — SECURITY.md exists at HEAD |
+|| ~~17~~ | ~~**Add CI status badge to README.md**~~ | ~~Low~~ | ~~5min~~ | done — the badge ships (README.md:3) |
+|| ~~18~~ | ~~**The CI coverage step uses `bc`** — consider a Go-native alternative~~ | ~~Low~~ | ~~30min~~ | done — superseded: pre-tag-check uses awk arithmetic (2026-12-17) |
+|| ~~19~~ | ~~**Parallelize CI jobs per module** instead of sequential loop~~ | ~~Low~~ | ~~1hr~~ | Won't implement — the sequential loop is green and simple |
+|| ~~20~~ | ~~**Run `nix run .#tidy`** to ensure all go.mod files are clean~~ | ~~Low~~ | ~~2min~~ | done — tidy green |
+|| ~~21~~ | ~~**Add pre-commit hook** that greps for `teatest.WaitFor` to prevent reintroduction~~ | ~~Low~~ | ~~10min~~ | Won't implement — the AGENTS.md rule + the suites enforce it |
+|| ~~22~~ | ~~**Verify `TestTeatest_WindowSize_Propagates` cleanup** — it creates an inline model, not via `newTeatestModel`~~ | ~~Low~~ | ~~5min~~ | done — the cleanup ships (WaitFinished contract) |
+| 23 | **Consider whether 3s `WaitFinished` timeout is sufficient for slow CI runners**                               | Low      | 5min     |
+|| ~~24~~ | ~~**Run full module test suite under `-race` locally** to catch races in other modules~~ | ~~Medium~~ | ~~10min~~ | done — test-race-all green (2026-12-17) |
+|| ~~25~~ | ~~**Archive old status reports** — 50+ files in `docs/status/`~~ | ~~Low~~ | ~~30min~~ | done (2026-12-17: this sweep) |
+|| ~~26~~ | ~~**Consider whether `-timeout 120s` is too aggressive** for the full 19-module suite in CI~~ | ~~Low~~ | ~~passive~~ | done — green at 120s |
+|| ~~27~~ | ~~**Verify release.yml works end-to-end** (only fires on tag push)~~ | ~~Low~~ | ~~passive~~ | done — the v0.38.x releases succeeded end-to-end |
+| 28 | **Check if `website/` dependabot checks are passing in CI**                                                    | Low      | 5min     |
+|| ~~29~~ | ~~**Consider adding a funding.yml**~~ | ~~Low~~ | ~~5min~~ | Won't implement — never demanded |
+| 30 | **Review whether the auto-git daemon should be disabled** (ongoing discussion)                                 | Medium   | decision |
+|| ~~31~~ | ~~**Add `CONTRIBUTING.md`** with GOEXPERIMENT=jsonv2 requirement~~ | ~~Low~~ | ~~20min~~ | done — CONTRIBUTING.md exists; README carries the requirement |
+| 32 | **Verify the 39 annotation conversions render correctly in a browser** (HTML files)                            | Low      | 15min    |
+|| ~~33~~ | ~~**Consider adding a lint rule** for `teatest.WaitFor` usage (custom golangci-lint linter)~~ | ~~Low~~ | ~~1hr~~ | Won't implement — the AGENTS rule suffices |
+|| ~~34~~ | ~~**Document the CI workflow architecture** in a docs/ ADR~~ | ~~Low~~ | ~~30min~~ | Won't implement — the workflows are self-describing |
+| 35 | **Run `art-dupl --sort total-tokens -t 1 --type-aware`** for a strict dedup audit                              | Low      | 10min    |
+|| ~~36~~ | ~~**Verify the d2 `assertWrappedTypedError[T error]` refactor compiles in CI**~~ | ~~Low~~ | ~~passive~~ | done — the typed-error tests pass in CI |
+|| ~~37~~ | ~~**Consider whether nom lint fixes changed behavior** (exhaustive switch, makezero)~~ | ~~Low~~ | ~~10min~~ | done — the suites are green |
+|| ~~38~~ | ~~**Add a benchmark for `pollTeatestOutput`** to verify it's not a performance regression~~ | ~~Low~~ | ~~20min~~ | Won't implement — test helper; no perf signal |
+|| ~~39~~ | ~~**Check if any other test files in the codebase use `teatest.WaitFor`**~~ | ~~Low~~ | ~~2min~~ | done — zero uses (AGENTS rule enforced; grep 2026-12-17) |
+| 40 | **Consider contributing `pollTeatestOutput` upstream to teatest/v2**                                           | Low      | 30min    |
+|| ~~41~~ | ~~**Add a `.editorconfig`** for consistent formatting across editors~~ | ~~Low~~ | ~~10min~~ | Won't implement — BuildFlow formatters own it |
+|| ~~42~~ | ~~**Review ROADMAP.md** for accuracy against current state~~ | ~~Low~~ | ~~15min~~ | done — refreshed today (2026-12-17: the stale non-goal fixed) |
+|| ~~43~~ | ~~**Consider whether the coverage threshold (80%) is being met** in CI~~ | ~~Low~~ | ~~5min~~ | done — the floor gate runs (pre-tag-check step 3) |
+|| ~~44~~ | ~~**Verify FEATURES.md** is up to date with v0.36.0 changes~~ | ~~Low~~ | ~~15min~~ | done — rebuilt in the passes |
+|| ~~45~~ | ~~**Consider adding a `Makefile`-to-flake migration guide** for non-Nix contributors~~ | ~~Low~~ | ~~30min~~ | Won't implement — no Makefiles exist |
+|| ~~46~~ | ~~**Review whether the CI workflow needs `permissions: contents: read`** explicitly~~ | ~~Low~~ | ~~5min~~ | done (2026-12-17: ci.yml carries permissions + concurrency) |
+|| ~~47~~ | ~~**Check if `GOLANGCI_LINT_VERSION: v2.12` in CI matches the Nix devShell**~~ | ~~Low~~ | ~~5min~~ | done — CI pins golangci-lint v2.14.0 now (AGENTS.md gotcha) |
+|| ~~48~~ | ~~**Consider adding a `renovate.json`** as an alternative to dependabot for Go modules~~ | ~~Low~~ | ~~15min~~ | Won't implement — dependabot covers it |
+|| ~~49~~ | ~~**Add a test that runs under `GOMAXPROCS=1`** to catch scheduling-dependent races~~ | ~~Low~~ | ~~20min~~ | Won't implement — no scheduling-dependent failures observed |
+|| ~~50~~ | ~~**Celebrate when CI goes green** — it's been red since July 6~~ | ~~Low~~ | ~~deserved~~ | done — green since the August fixes (verified 2026-12-17) |
 
 ---
 

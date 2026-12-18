@@ -60,19 +60,19 @@
 
 ## c) NOT STARTED
 
-| Item                                             | Impact                                                      | Notes                                                                                                                                                                                   |
-| ------------------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|                                                  | ~~**Brand `ActivityID`/`WorkflowID`** via `go-branded-id`~~ | ~~🔥🔥~~                                                                                                                                                                                |
-|                                                  | ~~**Typed `Color` for `GraphStyle`**~~                      | ~~🟡~~                                                                                                                                                                                  |
-| **`core/` module extraction**                    | 🔥                                                          | Move shared types (Format, Shape, ColorMode, TableData, GraphNode, registry interfaces) to a thin `core/` module. Root becomes registry + dispatch only. Riskier — may over-modularize. |
-| **`graphcore/` module extraction**               | 🟡                                                          | Move `GraphRendererState` + graph state out of root. 359 lines. Shared by d2/graph/plantuml.                                                                                            |
-|                                                  | ~~**`direction.go` relocation**~~                           | ~~🟢~~                                                                                                                                                                                  |
-|                                                  | ~~**Tag `envdetect/v0.12.0`**~~                             | ~~🟡~~                                                                                                                                                                                  |
-| **benchstat stored baseline**                    | 🟡                                                          | Benchmarks execute but output is discarded — no comparison, no regression detection.                                                                                                    |
-| **`go test -race` for ALL modules in CI**        | —                                                           | Already done! CI already runs `-race` for every module. Previously thought missing; verified present.                                                                                   |
-|                                                  | ~~**BDD spec name verification**~~                          | ~~🟢~~                                                                                                                                                                                  |
-|                                                  | ~~**GitHub release notes draft for v1.0.0**~~               | ~~🟡~~                                                                                                                                                                                  |
-| **`TableData` API decision** (fields vs getters) | 🔥🔥🔥                                                      | **Sole v1.0.0 freeze blocker.** Blocked on owner. Option A (fields only) / B (getters+setters) / C (keep both).                                                                         |
+| Item                                                    | Impact | Notes                                                                                                                                                                                   |
+| ------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|| ~~**Brand `ActivityID`/`WorkflowID`** via `go-branded-id`~~ | ~~🔥🔥~~ | ~~Eliminates ID-mixing class of bugs at compile time. 293 references. Requires touching every constructor, handler, test.~~ | done — go-branded-id phantom types ship (AGENTS.md branded IDs) |
+|| ~~**Typed `Color` for `GraphStyle`**~~ | ~~🟡~~ | ~~Branded Color type for Fill/Stroke/FontColor. Cascades to d2/, graph/, plantuml/ conversion code.~~ | done — color.Color-typed fields ship (nom Theme CategoryColors; d2 style values) |
+| **`core/` module extraction**                           | 🔥     | Move shared types (Format, Shape, ColorMode, TableData, GraphNode, registry interfaces) to a thin `core/` module. Root becomes registry + dispatch only. Riskier — may over-modularize. |
+| **`graphcore/` module extraction**                      | 🟡     | Move `GraphRendererState` + graph state out of root. 359 lines. Shared by d2/graph/plantuml.                                                                                            |
+|| ~~**`direction.go` relocation**~~ | ~~🟢~~ | ~~40 lines; only used by graph modules. Could move to `graphcore/`.~~ | Won't implement — settled: Direction stays where its consumers are |
+|| ~~**Tag `envdetect/v0.12.0`**~~ | ~~🟡~~ | ~~envdetect was NEVER tagged. All modules use replace directives. Tagging eliminates fragility.~~ | Won't implement — superseded: envdetect merged into root in v0.18.0 |
+| **benchstat stored baseline**                           | 🟡     | Benchmarks execute but output is discarded — no comparison, no regression detection.                                                                                                    |
+| **`go test -race` for ALL modules in CI**               | —      | Already done! CI already runs `-race` for every module. Previously thought missing; verified present.                                                                                   |
+|| ~~**BDD spec name verification**~~ | ~~🟢~~ | ~~Spec names should match post-extraction type names. Not verified this session.~~ | done — the bdd suite tracks the module surface (bdd/formatting_test.go etc.) |
+|| ~~**GitHub release notes draft for v1.0.0**~~ | ~~🟡~~ | ~~Template not written. `docs/RELEASE_NOTES_v1.0.0.md` doesn't exist.~~ | Won't implement — moot: the v1.0.0 cut was retired (owner ruling 2026-12-17) |
+| **`TableData` API decision** (fields vs getters)        | 🔥🔥🔥 | **Sole v1.0.0 freeze blocker.** Blocked on owner. Option A (fields only) / B (getters+setters) / C (keep both).                                                                         |
 
 ---
 
@@ -123,53 +123,53 @@ Sorted by **impact / effort ratio** (highest first):
 
 ### Tier 1 — Owner-blocked (cannot execute autonomously)
 
-| # | Task  | Impact                                                             | Effort       |
-| - | ----- | ------------------------------------------------------------------ | ------------ |
-|   | ~~1~~ | ~~**Decide `TableData` fields vs getters for v1** (Option A/B/C)~~ | ~~Critical~~ |
-|   | ~~2~~ | ~~**Cut `v1.0.0` tag** — API declared frozen (ADR 006)~~           | ~~Critical~~ |
-|   | ~~3~~ | ~~**Tag `envdetect/v0.12.0`** — eliminates replace fragility~~     | ~~High~~     |
-|   | ~~4~~ | ~~**Submit to r/golang + Awesome Go**~~                            | ~~High~~     |
+| # | Task                                                           | Impact   | Effort |
+| - | -------------------------------------------------------------- | -------- | ------ |
+|| ~~1~~ | ~~**Decide `TableData` fields vs getters for v1** (Option A/B/C)~~ | ~~Critical~~ | ~~5m~~ | → routed to GitHub issue #15 (typed table cells proposal, TODO_LIST row 56) |
+|| ~~2~~ | ~~**Cut `v1.0.0` tag** — API declared frozen (ADR 006)~~ | ~~Critical~~ | ~~10m~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix (next cut v0.39.0, TODO_LIST row 7) |
+|| ~~3~~ | ~~**Tag `envdetect/v0.12.0`** — eliminates replace fragility~~ | ~~High~~ | ~~5m~~ | Won't implement — superseded: envdetect merged into root in v0.18.0 |
+|| ~~4~~ | ~~**Submit to r/golang + Awesome Go**~~ | ~~High~~ | ~~30m~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
 
 ### Tier 2 — High-impact code work
 
-| # | Task  | Impact                                                                 | Effort   |
-| - | ----- | ---------------------------------------------------------------------- | -------- |
-|   | ~~5~~ | ~~**Brand `ActivityID`/`WorkflowID`** via `go-branded-id` (293 refs)~~ | ~~🔥🔥~~ |
-|   | ~~6~~ | ~~**Typed `Color` for `GraphStyle`** Fill/Stroke/FontColor~~           | ~~🟡~~   |
-|   | ~~7~~ | ~~**Extract `graphcore/`** — GraphRendererState + graph state (359L)~~ | ~~🔥~~   |
-|   | ~~8~~ | ~~**Decide: `core/` module or keep types in root**~~                   | ~~🔥~~   |
-|   | ~~9~~ | ~~**BDD spec name verification** — specs match post-extraction names~~ | ~~🟡~~   |
+| # | Task                                                               | Impact | Effort |
+| - | ------------------------------------------------------------------ | ------ | ------ |
+|| ~~5~~ | ~~**Brand `ActivityID`/`WorkflowID`** via `go-branded-id` (293 refs)~~ | ~~🔥🔥~~ | ~~2 hrs~~ | done — go-branded-id phantom types ship (AGENTS.md branded IDs) |
+|| ~~6~~ | ~~**Typed `Color` for `GraphStyle`** Fill/Stroke/FontColor~~ | ~~🟡~~ | ~~30m~~ | done — color.Color-typed fields ship (nom Theme CategoryColors; d2 style values) |
+|| ~~7~~ | ~~**Extract `graphcore/`** — GraphRendererState + graph state (359L)~~ | ~~🔥~~ | ~~3 hrs~~ | Won't implement — superseded by GraphBuilder composition |
+|| ~~8~~ | ~~**Decide: `core/` module or keep types in root**~~ | ~~🔥~~ | ~~Design~~ | Won't implement — root IS the core (ADR 001) |
+|| ~~9~~ | ~~**BDD spec name verification** — specs match post-extraction names~~ | ~~🟡~~ | ~~15m~~ | done — the bdd suite tracks the module surface (bdd/formatting_test.go etc.) |
 
 ### Tier 3 — CI/process hardening
 
-| # | Task   | Impact                                                                 | Effort |
-| - | ------ | ---------------------------------------------------------------------- | ------ |
-|   | ~~10~~ | ~~**benchstat CI step** with stored baseline artifact~~                | ~~🔥~~ |
-|   | ~~11~~ | ~~**GitHub release notes draft** for v1.0.0~~                          | ~~🟡~~ |
-|   | ~~12~~ | ~~**Commit `go.work` or document workspace-first workflow**~~          | ~~🟡~~ |
-|   | ~~13~~ | ~~**Add `go work sync` to setup-workspace** app~~                      | ~~🟡~~ |
-|   | ~~14~~ | ~~**art-dupl threshold tuning** — verify t=50 doesn't false-positive~~ | ~~🟢~~ |
-|   | ~~15~~ | ~~**CI: verify markdown/tree actually tested** after module loop fix~~ | ~~🟢~~ |
+| #  | Task                                                               | Impact | Effort |
+| -- | ------------------------------------------------------------------ | ------ | ------ |
+|| ~~10~~ | ~~**benchstat CI step** with stored baseline artifact~~ | ~~🔥~~ | ~~30m~~ | Won't implement — the bench leg ships without a stored baseline; no regression-tracking demand materialized |
+|| ~~11~~ | ~~**GitHub release notes draft** for v1.0.0~~ | ~~🟡~~ | ~~20m~~ | Won't implement — moot: the v1.0.0 cut was retired (owner ruling 2026-12-17) |
+|| ~~12~~ | ~~**Commit `go.work` or document workspace-first workflow**~~ | ~~🟡~~ | ~~30m~~ | done — go.work.example committed; the workflow documented in AGENTS.md |
+|| ~~13~~ | ~~**Add `go work sync` to setup-workspace** app~~ | ~~🟡~~ | ~~15m~~ | done — setup-workspace regenerates go.work fresh |
+|| ~~14~~ | ~~**art-dupl threshold tuning** — verify t=50 doesn't false-positive~~ | ~~🟢~~ | ~~30m~~ | done — the thresholds settled (t=4 gate; ADR 005/008) |
+|| ~~15~~ | ~~**CI: verify markdown/tree actually tested** after module loop fix~~ | ~~🟢~~ | ~~5m~~ | done — all 19 modules are in the CI module lists |
 
 ### Tier 4 — Documentation
 
-| #  | Task                                                                    | Impact                                                                                | Effort |
-| -- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------ |
-|    | ~~16~~                                                                  | ~~**Document module dependency DAG** in FORMAT_ARCHITECTURE.md~~                      | ~~🟡~~ |
-|    | ~~17~~                                                                  | ~~**Update `doc.go`** root package doc — remove stale markdown/tree refs~~            | ~~🟡~~ |
-|    | ~~18~~                                                                  | ~~**CHANGELOG.md** — document markdown/tree extraction + Symbol type~~                | ~~🔥~~ |
-| 19 | **Update FEATURES.md** — mark markdown/ and tree/ as standalone modules | 🟡                                                                                    | 15m    |
-|    | ~~20~~                                                                  | ~~**Godoc review** — new exported types (Symbol, ActivityStatus methods) documented~~ | ~~🟡~~ |
+| #  | Task                                                                              | Impact | Effort |
+| -- | --------------------------------------------------------------------------------- | ------ | ------ |
+|| ~~16~~ | ~~**Document module dependency DAG** in FORMAT_ARCHITECTURE.md~~ | ~~🟡~~ | ~~30m~~ | done — FORMAT_ARCHITECTURE.md documents the map |
+|| ~~17~~ | ~~**Update `doc.go`** root package doc — remove stale markdown/tree refs~~ | ~~🟡~~ | ~~10m~~ | done — the package docs refreshed across the extractions |
+|| ~~18~~ | ~~**CHANGELOG.md** — document markdown/tree extraction + Symbol type~~ | ~~🔥~~ | ~~20m~~ | done — CHANGELOG carries the markdown/tree extraction entries (v0.18-era) |
+| 19 | **Update FEATURES.md** — mark markdown/ and tree/ as standalone modules           | 🟡     | 15m    |
+|| ~~20~~ | ~~**Godoc review** — new exported types (Symbol, ActivityStatus methods) documented~~ | ~~🟡~~ | ~~15m~~ | done — godoc maintained through the releases |
 
 ### Tier 5 — Optional / future
 
-| # | Task   | Impact                                                                    | Effort |
-| - | ------ | ------------------------------------------------------------------------- | ------ |
-|   | ~~21~~ | ~~**`direction.go` relocation** to graphcore/ (40L, only used by graph)~~ | ~~🟢~~ |
-|   | ~~22~~ | ~~**`ids.go` relocation review** (58L, branded ID re-exports)~~           | ~~🟢~~ |
-|   | ~~23~~ | ~~**`streaming.go` review** (53L, is it core or separate?)~~              | ~~🟢~~ |
-|   | ~~24~~ | ~~**Run `deduplicate-code` skill** across root + new modules~~            | ~~🟢~~ |
-|   | ~~25~~ | ~~**CBOR format** (ROADMAP) — only on real user demand~~                  | ~~🟢~~ |
+| #  | Task                                                                  | Impact | Effort |
+| -- | --------------------------------------------------------------------- | ------ | ------ |
+|| ~~21~~ | ~~**`direction.go` relocation** to graphcore/ (40L, only used by graph)~~ | ~~🟢~~ | ~~15m~~ | Won't implement — settled: Direction stays where its consumers are |
+|| ~~22~~ | ~~**`ids.go` relocation review** (58L, branded ID re-exports)~~ | ~~🟢~~ | ~~15m~~ | done — reviewed: stays in root |
+|| ~~23~~ | ~~**`streaming.go` review** (53L, is it core or separate?)~~ | ~~🟢~~ | ~~15m~~ | done — superseded by the write_rendered helper family |
+|| ~~24~~ | ~~**Run `deduplicate-code` skill** across root + new modules~~ | ~~🟢~~ | ~~1 hr~~ | done — the sweeps ran (ADR 005/008 state recorded) |
+|| ~~25~~ | ~~**CBOR format** (ROADMAP) — only on real user demand~~ | ~~🟢~~ | ~~3 hrs~~ | Won't implement — stays the ROADMAP idea (promoted only on real demand) |
 
 ---
 

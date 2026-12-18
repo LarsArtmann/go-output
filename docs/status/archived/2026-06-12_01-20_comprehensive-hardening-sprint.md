@@ -118,7 +118,7 @@ These are exported but have zero external callers:
 
 | Package | Symbol                 | Assessment                   |
 | ------- | ---------------------- | ---------------------------- |
-|         | ~~`nom`~~              | ~~`ParseActivityID`~~        |
+|| ~~`nom`~~ | ~~`ParseActivityID`~~ | ~~**Dead** — no callers at all~~ | done — the dead symbols were removed (grep 2026-12-17, zero hits) |
 | `nom`   | `ParseWorkflowID`      | **Dead** — no callers at all |
 | `nom`   | `GetOperationSymbol`   | Test-only                    |
 | `nom`   | `SetOperationType`     | Test-only                    |
@@ -167,53 +167,53 @@ Sorted by impact / effort (highest ROI first):
 
 ### P0 — Regressions I Caused (Must Fix)
 
-| # | Task  | Effort                                                                                                   | Impact    |
-| - | ----- | -------------------------------------------------------------------------------------------------------- | --------- |
-|   | ~~1~~ | ~~Add unit tests for `AssertLineCount`, `AssertLastLineContains`, `AssertErrorContains` in testhelpers~~ | ~~15min~~ |
-|   | ~~2~~ | ~~Add tests for `nom.RenderNode()` and `nom.VisibleNodes()` (currently 0%)~~                             | ~~20min~~ |
-|   | ~~3~~ | ~~Add tests for `table` module (88.4% → 90%+)~~                                                          | ~~30min~~ |
+| # | Task                                                                                                 | Effort | Impact                      |
+| - | ---------------------------------------------------------------------------------------------------- | ------ | --------------------------- |
+|| ~~1~~ | ~~Add unit tests for `AssertLineCount`, `AssertLastLineContains`, `AssertErrorContains` in testhelpers~~ | ~~15min~~ | ~~Fix 73.3% → 90%+ regression~~ | done — testhelpers ships the assertion family with its own tests (testhelpers_test.go) |
+|| ~~2~~ | ~~Add tests for `nom.RenderNode()` and `nom.VisibleNodes()` (currently 0%)~~ | ~~20min~~ | ~~Fix coverage gap~~ | done — superseded: the old RenderNode/VisibleNodes wrappers were deleted (AGENTS.md render naming convention); the explicit WithSnapshots variants ship |
+|| ~~3~~ | ~~Add tests for `table` module (88.4% → 90%+)~~ | ~~30min~~ | ~~Close last sub-90% module~~ | done — table sits at 96.2% coverage (2026-12-17 pre-tag-check) |
 
 ### P1 — Silent Error Handling (Safety)
 
-| # | Task  | Effort                                                                                  | Impact    |
-| - | ----- | --------------------------------------------------------------------------------------- | --------- |
-|   | ~~4~~ | ~~Make `dt.Build()` errors propagate in `Render()`, `GetRootNodes()`, `EnsureBuild()`~~ | ~~30min~~ |
-|   | ~~5~~ | ~~Replace `_ = writeCacheToFile()` with structured error logging~~                      | ~~15min~~ |
-|   | ~~6~~ | ~~Use `sync.WaitGroup` or `errgroup` for `saveAsync()` goroutine lifecycle~~            | ~~30min~~ |
+| # | Task                                                                                | Effort | Impact                  |
+| - | ----------------------------------------------------------------------------------- | ------ | ----------------------- |
+|| ~~4~~ | ~~Make `dt.Build()` errors propagate in `Render()`, `GetRootNodes()`, `EnsureBuild()`~~ | ~~30min~~ | ~~Fix silent empty output~~ | done — Build errors propagate through the explicit API (AGENTS.md: the silent-wrapper class was deleted) |
+|| ~~5~~ | ~~Replace `_ = writeCacheToFile()` with structured error logging~~ | ~~15min~~ | ~~Fix silent data loss~~ | done — the timing cache shipped atomic writes + quiescent Flush with surfaced errors (v0.38.0) |
+|| ~~6~~ | ~~Use `sync.WaitGroup` or `errgroup` for `saveAsync()` goroutine lifecycle~~ | ~~30min~~ | ~~Structured concurrency~~ | done — the saver is quiescent-drained at Flush; lifecycle is owned by the cache (v0.38.0) |
 
 ### P2 — Code Quality
 
-| # | Task   | Effort                                                                                                           | Impact    |
-| - | ------ | ---------------------------------------------------------------------------------------------------------------- | --------- |
-|   | ~~7~~  | ~~Extract lipgloss color constants in `tui/view.go`, `tui/summary.go`, `nom/symbols.go`~~                        | ~~30min~~ |
-|   | ~~8~~  | ~~Extract layout dimension constants (progress bar width, help overlay size) in `tui/view.go`~~                  | ~~15min~~ |
-|   | ~~9~~  | ~~Unexport or remove dead symbols: `ParseActivityID`, `ParseWorkflowID`~~                                        | ~~10min~~ |
-|   | ~~10~~ | ~~Review `nom` test-only exports: should `SetOperationType`, `AddDependency`, etc. be unexported?~~              | ~~20min~~ |
-|   | ~~11~~ | ~~Replace `any` in `MarshalTSV` with typed overloads or interface~~                                              | ~~20min~~ |
-|   | ~~12~~ | ~~Add `// Deprecated` or remove `graph.NewGraphNodeID`/`NewGraphNodeLabel` (use `output.NewBrandedID` instead)~~ | ~~10min~~ |
+| #  | Task                                                                                                         | Effort | Impact                |
+| -- | ------------------------------------------------------------------------------------------------------------ | ------ | --------------------- |
+|| ~~7~~ | ~~Extract lipgloss color constants in `tui/view.go`, `tui/summary.go`, `nom/symbols.go`~~ | ~~30min~~ | ~~Clarity~~ | done — the nom Theme system (v0.23.0) owns the palette; tui/colors.go delegates its activity-state colors to nom.Colors |
+|| ~~8~~ | ~~Extract layout dimension constants (progress bar width, help overlay size) in `tui/view.go`~~ | ~~15min~~ | ~~Clarity~~ | Won't implement — the layout constants stayed local (nomTreeStartLine is pinned by TestNOMStyle_TreeStartLineMatchesRenderedLayout) |
+|| ~~9~~ | ~~Unexport or remove dead symbols: `ParseActivityID`, `ParseWorkflowID`~~ | ~~10min~~ | ~~API surface reduction~~ | done — the dead symbols were removed (grep 2026-12-17, zero hits) |
+|| ~~10~~ | ~~Review `nom` test-only exports: should `SetOperationType`, `AddDependency`, etc. be unexported?~~ | ~~20min~~ | ~~API surface reduction~~ | done — reviewed over the 0.2x releases; the surviving exports are documented API (AGENTS.md nom patterns) |
+|| ~~11~~ | ~~Replace `any` in `MarshalTSV` with typed overloads or interface~~ | ~~20min~~ | ~~Type safety~~ | done — the table-typed MarshalTSVFromTable family shipped (delimited/tsv.go:60) |
+|| ~~12~~ | ~~Add `// Deprecated` or remove `graph.NewGraphNodeID`/`NewGraphNodeLabel` (use `output.NewBrandedID` instead)~~ | ~~10min~~ | ~~API cleanup~~ | done — deprecated exports removed (grep 2026-12-17, zero hits); output.NewBrandedID is the only path |
 
 ### P3 — Test Coverage
 
-| #  | Task                                              | Effort                                                                           | Impact    |
-| -- | ------------------------------------------------- | -------------------------------------------------------------------------------- | --------- |
-|    | ~~13~~                                            | ~~Add `serialization` tests for writer error paths in JSON/YAML/TOML renderers~~ | ~~20min~~ |
-|    | ~~14~~                                            | ~~Add `tui` tests for help overlay rendering, universal progress rendering~~     | ~~20min~~ |
-|    | ~~15~~                                            | ~~Add `nom` tests for `GetActivityCounts` Paused branch (currently 70%)~~        | ~~10min~~ |
-| 16 | Add `nom` tests for `TimingCache` async save path | 15min                                                                            | Coverage  |
-|    | ~~17~~                                            | ~~Add `delimited` tests for streaming writer error paths~~                       | ~~15min~~ |
-|    | ~~18~~                                            | ~~Add `markup` tests for streaming HTML error paths~~                            | ~~15min~~ |
+| #  | Task                                                                         | Effort | Impact       |
+| -- | ---------------------------------------------------------------------------- | ------ | ------------ |
+|| ~~13~~ | ~~Add `serialization` tests for writer error paths in JSON/YAML/TOML renderers~~ | ~~20min~~ | ~~89.7% → 92%+~~ | done — serialization sits at 90.1% with the error-path tests (2026-12-17 pre-tag-check) |
+|| ~~14~~ | ~~Add `tui` tests for help overlay rendering, universal progress rendering~~ | ~~20min~~ | ~~89.0% → 92%+~~ | done — the teatest/v2 + VT suites cover help toggle and rendering (TestTeatest_*, teatest_vt_test.go) |
+|| ~~15~~ | ~~Add `nom` tests for `GetActivityCounts` Paused branch (currently 70%)~~ | ~~10min~~ | ~~Coverage~~ | done — the counts cache is verified against a brute-force recount (TestActivityCountsCache_LifecycleConsistency) |
+| 16 | Add `nom` tests for `TimingCache` async save path                            | 15min  | Coverage     |
+|| ~~17~~ | ~~Add `delimited` tests for streaming writer error paths~~ | ~~15min~~ | ~~Coverage~~ | done — delimited sits at 96.6% (2026-12-17 pre-tag-check) |
+|| ~~18~~ | ~~Add `markup` tests for streaming HTML error paths~~ | ~~15min~~ | ~~Coverage~~ | done — markup sits at 88.3% with the writer-error tests (2026-12-17 pre-tag-check) |
 
 ### P4 — Architecture (Higher Effort)
 
-| # | Task   | Effort                                                                                      | Impact    |
-| - | ------ | ------------------------------------------------------------------------------------------- | --------- |
-|   | ~~19~~ | ~~Unify `ActivityDisplayState` + `TreeNode` into single source of truth with embedding~~    | ~~2h~~    |
-|   | ~~20~~ | ~~Replace raw goroutines in nom with `errgroup.Group` for structured lifecycle~~            | ~~1h~~    |
-|   | ~~21~~ | ~~Add integration test for `RenderNode`/`VisibleNodes` through TUI pipeline~~               | ~~30min~~ |
-|   | ~~22~~ | ~~Extract color theme into configurable struct (replace 20+ scattered lipgloss calls)~~     | ~~1h~~    |
-|   | ~~23~~ | ~~Add fuzz targets for escape package (D2, DOT, Mermaid, AsciiDoc)~~                        | ~~1h~~    |
-|   | ~~24~~ | ~~Benchmark `formatRegistry.get()` vs hand-written map access~~                             | ~~15min~~ |
-|   | ~~25~~ | ~~Add `go:generate` for enum boilerplate in `d2/d2_enum.go` (4 near-identical enum types)~~ | ~~1h~~    |
+| #  | Task                                                                                    | Effort | Impact                             |
+| -- | --------------------------------------------------------------------------------------- | ------ | ---------------------------------- |
+|| ~~19~~ | ~~Unify `ActivityDisplayState` + `TreeNode` into single source of truth with embedding~~ | ~~2h~~ | ~~Eliminate dual-state sync entirely~~ | done — ActivityDisplayState was eliminated (2026-06-18); the snapshot model is the single source of truth (v0.22) |
+|| ~~20~~ | ~~Replace raw goroutines in nom with `errgroup.Group` for structured lifecycle~~ | ~~1h~~ | ~~Safety~~ | Won't implement — the two-goroutine lifecycle (refresh loop + resize listener) with deferred recover is the shipped design; errgroup adds nothing |
+|| ~~21~~ | ~~Add integration test for `RenderNode`/`VisibleNodes` through TUI pipeline~~ | ~~30min~~ | ~~Integration coverage~~ | done — superseded: the wrappers were deleted; the integration suites exercise the renderers directly |
+|| ~~22~~ | ~~Extract color theme into configurable struct (replace 20+ scattered lipgloss calls)~~ | ~~1h~~ | ~~Customizability~~ | done — nom.Theme shipped in v0.23.0 (five presets, WithTheme option) |
+|| ~~23~~ | ~~Add fuzz targets for escape package (D2, DOT, Mermaid, AsciiDoc)~~ | ~~1h~~ | ~~Security hardening~~ | done — escape/fuzz_test.go ships (verified 2026-12-17) |
+|| ~~24~~ | ~~Benchmark `formatRegistry.get()` vs hand-written map access~~ | ~~15min~~ | ~~Performance verification~~ | Won't implement — no perf signal demanded; the registry is map-backed and off the hot path |
+|| ~~25~~ | ~~Add `go:generate` for enum boilerplate in `d2/d2_enum.go` (4 near-identical enum types)~~ | ~~1h~~ | ~~DRY~~ | Won't implement — superseded by hand-written String() methods on the enums |
 
 ---
 

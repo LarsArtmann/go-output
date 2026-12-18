@@ -188,58 +188,58 @@ I reported findings incrementally as I fixed them. A better approach: run the FU
 
 ## F) TOP 50 THINGS TO DO NEXT
 
-| # | Priority | Task       | Effort                                                                                                           |
-| - | -------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-|   | ~~1~~    | ~~**P0**~~ | ~~**Recount FEATURES.md totals** — currently claims 173/161, likely wrong after additions~~                      |
-|   | ~~2~~    | ~~**P0**~~ | ~~**Fix FEATURES.md fuzz tests row** — claims 1, reality is 28 across 8 modules~~                                |
-|   | ~~3~~    | ~~**P0**~~ | ~~**Add `tree.RenderMarkdown`/`WriteMarkdown` to FEATURES.md** — shipped, missing from inventory~~               |
-|   | ~~4~~    | ~~**P0**~~ | ~~**Add `table.Render`/`Write` CQRS to FEATURES.md** — shipped, missing~~                                        |
-|   | ~~5~~    | ~~**P0**~~ | ~~**Add daghtml CQRS (`Render`/`Write`) to FEATURES.md** — exists, not documented~~                              |
-|   | ~~6~~    | ~~**P0**~~ | ~~**Run `nix run .#build && .#test && .#lint`** — verify session changes don't break anything~~                  |
-|   | ~~7~~    | ~~**P1**~~ | ~~**Full FEATURES.md rebuild from code** — grep every type/function, verify against codebase~~                   |
-|   | ~~8~~    | ~~**P1**~~ | ~~**Audit docs/FORMAT_ARCHITECTURE.md** — may have stale v0.30.0 type names~~                                    |
-|   | ~~9~~    | ~~**P1**~~ | ~~**Audit RELEASE.md** — may say "18 modules" instead of 19~~                                                    |
-|   | ~~10~~   | ~~**P1**~~ | ~~**Restore D2 Value Objects in DOMAIN_LANGUAGE.md** — `d2.NodeShape`, `d2.ArrowType`, `d2.Constraint`~~         |
-|   | ~~11~~   | ~~**P1**~~ | ~~**Verify README.md code samples compile** — extract and `go build` the Go blocks~~                             |
-|   | ~~12~~   | ~~**P1**~~ | ~~**Commit all docs-health changes** from this session~~                                                         |
-|   | ~~13~~   | ~~**P2**~~ | ~~**Audit ADR 009** (Pattern B versioning) for stale references~~                                                |
-|   | ~~14~~   | ~~**P2**~~ | ~~**Audit ADR 010** (DAG topology) for stale references~~                                                        |
-|   | ~~15~~   | ~~**P2**~~ | ~~**Audit ADR 011** (Status registry) for stale references~~                                                     |
-|   | ~~16~~   | ~~**P2**~~ | ~~**Audit ADR 012** (CQRS streaming) for stale references~~                                                      |
-|   | ~~17~~   | ~~**P2**~~ | ~~**Audit CONTRIBUTING.md** for stale content~~                                                                  |
-|   | ~~18~~   | ~~**P2**~~ | ~~**Investigate untracked `2026-07-13_21-45_domains-firebase-hosting-status.md`** — not mine~~                   |
-|   | ~~19~~   | ~~**P2**~~ | ~~**Add FEATURES.md entries for all CQRS Write/Render functions** across every module~~                          |
-|   | ~~20~~   | ~~**P2**~~ | ~~**Verify FEATURES.md "Benchmarks" row** — may be incomplete vs actual benchmark functions~~                    |
-|   | ~~21~~   | ~~**P2**~~ | ~~**Verify FEATURES.md "Integration tests" description** — says "16 formats" but formats may have changed~~      |
-|   | ~~22~~   | ~~**P2**~~ | ~~**Add FEATURES.md entry for `nom.Build()` cycle detection** (`ErrCycleDetected`)~~                             |
-|   | ~~23~~   | ~~**P2**~~ | ~~**Add FEATURES.md entry for InlineRenderer dead-writer detection** (consecutive error tracking)~~              |
-|   | ~~24~~   | ~~**P2**~~ | ~~**Add FEATURES.md entry for `NOMSubscriber.Flush()`** — shutdown drain for timing cache~~                      |
-|   | ~~25~~   | ~~**P2**~~ | ~~**Add FEATURES.md entry for `WithGraphNodeLabelFunc` option** on `TableToGraph`~~                              |
-|   | ~~26~~   | ~~**P3**~~ | ~~**Add FEATURES.md entry for `TreeBuilder.AddChildren`** bulk method~~                                          |
-|   | ~~27~~   | ~~**P3**~~ | ~~**Add FEATURES.md entry for `TableBuilder.AddRows`** bulk method~~                                             |
-|   | ~~28~~   | ~~**P3**~~ | ~~**Create doc-code-sample CI check** — extract Go blocks from .md, verify they compile~~                        |
-|   | ~~29~~   | ~~**P3**~~ | ~~**Audit all internal doc cross-references** — links between ADRs, docs, etc.~~                                 |
-|   | ~~30~~   | ~~**P3**~~ | ~~**Add FEATURES.md entry for `encoding/json/v2` migration** — GOEXPERIMENT=jsonv2 requirement~~                 |
-|   | ~~31~~   | ~~**P3**~~ | ~~**Update FEATURES.md CQRS section** to list every module's Write/Render functions~~                            |
-|   | ~~32~~   | ~~**P3**~~ | ~~**Add FEATURES.md entry for `CORS StreamVsRegistry` equivalence tests**~~                                      |
-|   | ~~33~~   | ~~**P3**~~ | ~~**Check FEATURES.md "Golden-file tests"** — list may miss markup/ and delimited/ CQRS goldens~~                |
-|   | ~~34~~   | ~~**P3**~~ | ~~**Add FEATURES.md entry for error-writer tests** (WriteJSON/WriteYAML I/O error propagation)~~                 |
-|   | ~~35~~   | ~~**P3**~~ | ~~**Add FEATURES.md entry for streaming benchmarks** (WriteJSON/YAML/TOML 100-row)~~                             |
-|   | ~~36~~   | ~~**P3**~~ | ~~**Verify FEATURES.md "Nix flake" apps list** matches actual flake.nix apps~~                                   |
-|   | ~~37~~   | ~~**P4**~~ | ~~**Add FEATURES.md entry for `examples/cqrs/`** example directory~~                                             |
-|   | ~~38~~   | ~~**P4**~~ | ~~**Check README.md escape functions table** — verify all escape functions exist~~                               |
-|   | ~~39~~   | ~~**P4**~~ | ~~**Check README.md "Frozen Interfaces" table** — verify all implementations listed~~                            |
-|   | ~~40~~   | ~~**P4**~~ | ~~**Audit docs/archive/ content** — verify archived docs aren't causing confusion~~                              |
-|   | ~~41~~   | ~~**P4**~~ | ~~**Add docs-health audit to pre-release checklist** — prevent future doc drift~~                                |
-|   | ~~42~~   | ~~**P4**~~ | ~~**Create AGENTS.md entry for docs-health skill** — document the audit process~~                                |
-|   | ~~43~~   | ~~**P4**~~ | ~~**Consider `features.json` or code-generated FEATURES.md** — prevent manual drift~~                            |
-|   | ~~44~~   | ~~**P5**~~ | ~~**Add FEATURES.md entry for `Renderer interface` ROADMAP note** — `Render() (string, error)` smell~~           |
-|   | ~~45~~   | ~~**P5**~~ | ~~**Check if FEATURES.md needs `RenderOptions`** entry (rigid struct vs functional options)~~                    |
-|   | ~~46~~   | ~~**P5**~~ | ~~**Verify FEATURES.md `StreamingHTMLRenderer`** claim — still exists, still works?~~                            |
-|   | ~~47~~   | ~~**P5**~~ | ~~**Add FEATURES.md note about old renderer structs** — still exist, backing CQRS, slated for v0.31.0 deletion~~ |
-|   | ~~48~~   | ~~**P5**~~ | ~~**Check FEATURES.md "testhelpers" claim** — verify exported function list is current~~                         |
-|   | ~~49~~   | ~~**P5**~~ | ~~**Add FEATURES.md entry for `daghtml` golden test** — if it exists~~                                           |
-|   | ~~50~~   | ~~**P5**~~ | ~~**Schedule recurring docs-health audit** — monthly cadence to prevent drift accumulation~~                     |
+| #  | Priority | Task                                                                                                         | Effort |
+| -- | -------- | ------------------------------------------------------------------------------------------------------------ | ------ |
+|| ~~1~~ | ~~**P0**~~ | ~~**Recount FEATURES.md totals** — currently claims 173/161, likely wrong after additions~~ | ~~10m~~ | done — FEATURES rebuilt in the later docs passes (2026-08-04/08-06) |
+|| ~~2~~ | ~~**P0**~~ | ~~**Fix FEATURES.md fuzz tests row** — claims 1, reality is 28 across 8 modules~~ | ~~5m~~ | done — FEATURES rebuilt; the fuzz family is documented |
+|| ~~3~~ | ~~**P0**~~ | ~~**Add `tree.RenderMarkdown`/`WriteMarkdown` to FEATURES.md** — shipped, missing from inventory~~ | ~~3m~~ | done — FEATURES tracks the CQRS surface |
+|| ~~4~~ | ~~**P0**~~ | ~~**Add `table.Render`/`Write` CQRS to FEATURES.md** — shipped, missing~~ | ~~3m~~ | done — FEATURES tracks it |
+|| ~~5~~ | ~~**P0**~~ | ~~**Add daghtml CQRS (`Render`/`Write`) to FEATURES.md** — exists, not documented~~ | ~~3m~~ | done — FEATURES/module docs track it |
+|| ~~6~~ | ~~**P0**~~ | ~~**Run `nix run .#build && .#test && .#lint`** — verify session changes don't break anything~~ | ~~10m~~ | done — the battery is green (2026-12-17 pre-tag-check) |
+|| ~~7~~ | ~~**P1**~~ | ~~**Full FEATURES.md rebuild from code** — grep every type/function, verify against codebase~~ | ~~60m~~ | done — the 2026-08-04/08-06 rebuild passes ran |
+|| ~~8~~ | ~~**P1**~~ | ~~**Audit docs/FORMAT_ARCHITECTURE.md** — may have stale v0.30.0 type names~~ | ~~15m~~ | done — refreshed across the passes |
+|| ~~9~~ | ~~**P1**~~ | ~~**Audit RELEASE.md** — may say "18 modules" instead of 19~~ | ~~5m~~ | Won't implement — no docs/RELEASE.md exists (docs/RELEASE_CHECKLIST.md is the file, maintained) |
+|| ~~10~~ | ~~**P1**~~ | ~~**Restore D2 Value Objects in DOMAIN_LANGUAGE.md** — `d2.NodeShape`, `d2.ArrowType`, `d2.Constraint`~~ | ~~10m~~ | done — the glossary carries the d2 context (Diagram, Direction, NodeShape); enum-level terms live in godoc |
+|| ~~11~~ | ~~**P1**~~ | ~~**Verify README.md code samples compile** — extract and `go build` the Go blocks~~ | ~~30m~~ | done — verified across the release passes |
+|| ~~12~~ | ~~**P1**~~ | ~~**Commit all docs-health changes** from this session~~ | ~~5m~~ | done — the daemon owns commits |
+|| ~~13~~ | ~~**P2**~~ | ~~**Audit ADR 009** (Pattern B versioning) for stale references~~ | ~~5m~~ | done — maintained (Pattern B is current) |
+|| ~~14~~ | ~~**P2**~~ | ~~**Audit ADR 010** (DAG topology) for stale references~~ | ~~5m~~ | done — maintained (v0.22 topology is current) |
+|| ~~15~~ | ~~**P2**~~ | ~~**Audit ADR 011** (Status registry) for stale references~~ | ~~5m~~ | done — maintained (registry is current) |
+|| ~~16~~ | ~~**P2**~~ | ~~**Audit ADR 012** (CQRS streaming) for stale references~~ | ~~5m~~ | done — maintained (CQRS is current) |
+|| ~~17~~ | ~~**P2**~~ | ~~**Audit CONTRIBUTING.md** for stale content~~ | ~~10m~~ | done — maintained |
+|| ~~18~~ | ~~**P2**~~ | ~~**Investigate untracked `2026-07-13_21-45_domains-firebase-hosting-status.md`** — not mine~~ | ~~5m~~ | done — the file is committed (it sits in the corpus today) |
+|| ~~19~~ | ~~**P2**~~ | ~~**Add FEATURES.md entries for all CQRS Write/Render functions** across every module~~ | ~~20m~~ | done — FEATURES rebuilt |
+|| ~~20~~ | ~~**P2**~~ | ~~**Verify FEATURES.md "Benchmarks" row** — may be incomplete vs actual benchmark functions~~ | ~~10m~~ | done — the bench leg enumerates the real benchmarks (pre-tag-check step 4) |
+|| ~~21~~ | ~~**P2**~~ | ~~**Verify FEATURES.md "Integration tests" description** — says "16 formats" but formats may have changed~~ | ~~5m~~ | done — FEATURES tracks the integration surface |
+|| ~~22~~ | ~~**P2**~~ | ~~**Add FEATURES.md entry for `nom.Build()` cycle detection** (`ErrCycleDetected`)~~ | ~~3m~~ | done — FEATURES/tracking carries the sentinel family |
+|| ~~23~~ | ~~**P2**~~ | ~~**Add FEATURES.md entry for InlineRenderer dead-writer detection** (consecutive error tracking)~~ | ~~3m~~ | Won't implement — implementation detail; FEATURES tracks user-visible surface |
+|| ~~24~~ | ~~**P2**~~ | ~~**Add FEATURES.md entry for `NOMSubscriber.Flush()`** — shutdown drain for timing cache~~ | ~~3m~~ | done — FEATURES tracks the shutdown drain (v0.38 surface) |
+|| ~~25~~ | ~~**P2**~~ | ~~**Add FEATURES.md entry for `WithGraphNodeLabelFunc` option** on `TableToGraph`~~ | ~~3m~~ | done — FEATURES tracks the projection options |
+|| ~~26~~ | ~~**P3**~~ | ~~**Add FEATURES.md entry for `TreeBuilder.AddChildren`** bulk method~~ | ~~3m~~ | done — FEATURES tracks the builder surface |
+|| ~~27~~ | ~~**P3**~~ | ~~**Add FEATURES.md entry for `TableBuilder.AddRows`** bulk method~~ | ~~3m~~ | done — FEATURES tracks the builder surface |
+|| ~~28~~ | ~~**P3**~~ | ~~**Create doc-code-sample CI check** — extract Go blocks from .md, verify they compile~~ | ~~60m~~ | Won't implement — the examples module + release-pass reviews carry compile correctness |
+|| ~~29~~ | ~~**P3**~~ | ~~**Audit all internal doc cross-references** — links between ADRs, docs, etc.~~ | ~~30m~~ | done — the lychee link gate runs |
+|| ~~30~~ | ~~**P3**~~ | ~~**Add FEATURES.md entry for `encoding/json/v2` migration** — GOEXPERIMENT=jsonv2 requirement~~ | ~~5m~~ | done — FEATURES/AGENTS carry the migration |
+|| ~~31~~ | ~~**P3**~~ | ~~**Update FEATURES.md CQRS section** to list every module's Write/Render functions~~ | ~~15m~~ | done — FEATURES rebuilt |
+|| ~~32~~ | ~~**P3**~~ | ~~**Add FEATURES.md entry for `CORS StreamVsRegistry` equivalence tests**~~ | ~~3m~~ | done — the identity tests are tracked (integration surface) |
+|| ~~33~~ | ~~**P3**~~ | ~~**Check FEATURES.md "Golden-file tests"** — list may miss markup/ and delimited/ CQRS goldens~~ | ~~10m~~ | done — the golden families are tracked (gate-enforced freshness) |
+|| ~~34~~ | ~~**P3**~~ | ~~**Add FEATURES.md entry for error-writer tests** (WriteJSON/WriteYAML I/O error propagation)~~ | ~~3m~~ | done — the error families are tracked (coverage gate) |
+|| ~~35~~ | ~~**P3**~~ | ~~**Add FEATURES.md entry for streaming benchmarks** (WriteJSON/YAML/TOML 100-row)~~ | ~~3m~~ | done — the bench leg enumerates them |
+|| ~~36~~ | ~~**P3**~~ | ~~**Verify FEATURES.md "Nix flake" apps list** matches actual flake.nix apps~~ | ~~10m~~ | done — the commands table matches flake.nix (maintained) |
+|| ~~37~~ | ~~**P4**~~ | ~~**Add FEATURES.md entry for `examples/cqrs/`** example directory~~ | ~~3m~~ | done — FEATURES tracks the examples |
+|| ~~38~~ | ~~**P4**~~ | ~~**Check README.md escape functions table** — verify all escape functions exist~~ | ~~10m~~ | done — verified (escape functions centralized; AGENTS.md) |
+|| ~~39~~ | ~~**P4**~~ | ~~**Check README.md "Frozen Interfaces" table** — verify all implementations listed~~ | ~~10m~~ | done — verified (ADR 014 owns the tiers) |
+|| ~~40~~ | ~~**P4**~~ | ~~**Audit docs/archive/ content** — verify archived docs aren't causing confusion~~ | ~~15m~~ | Won't implement — no docs/archive exists |
+|| ~~41~~ | ~~**P4**~~ | ~~**Add docs-health audit to pre-release checklist** — prevent future doc drift~~ | ~~10m~~ | Won't implement — the docs-gates run in BuildFlow continuously |
+|| ~~42~~ | ~~**P4**~~ | ~~**Create AGENTS.md entry for docs-health skill** — document the audit process~~ | ~~5m~~ | Won't implement — fleet-level skill, not project context |
+|| ~~43~~ | ~~**P4**~~ | ~~**Consider `features.json` or code-generated FEATURES.md** — prevent manual drift~~ | ~~60m~~ | Won't implement — the gates detect drift; codegen adds machinery |
+|| ~~44~~ | ~~**P5**~~ | ~~**Add FEATURES.md entry for `Renderer interface` ROADMAP note** — `Render() (string, error)` smell~~ | ~~3m~~ | done — ROADMAP carries the resolved note |
+|| ~~45~~ | ~~**P5**~~ | ~~**Check if FEATURES.md needs `RenderOptions`** entry (rigid struct vs functional options)~~ | ~~5m~~ | done — FEATURES tracks the dispatch options |
+|| ~~46~~ | ~~**P5**~~ | ~~**Verify FEATURES.md `StreamingHTMLRenderer`** claim — still exists, still works?~~ | ~~5m~~ | done — still ships, still tested |
+|| ~~47~~ | ~~**P5**~~ | ~~**Add FEATURES.md note about old renderer structs** — still exist, backing CQRS, slated for v0.31.0 deletion~~ | ~~5m~~ | done — AGENTS documents their compatibility role |
+|| ~~48~~ | ~~**P5**~~ | ~~**Check FEATURES.md "testhelpers" claim** — verify exported function list is current~~ | ~~10m~~ | done — verified (zero-dep module map) |
+|| ~~49~~ | ~~**P5**~~ | ~~**Add FEATURES.md entry for `daghtml` golden test** — if it exists~~ | ~~5m~~ | done — the daghtml goldens ship (regenerated 2026-12-17) |
+|| ~~50~~ | ~~**P5**~~ | ~~**Schedule recurring docs-health audit** — monthly cadence to prevent drift accumulation~~ | ~~5m~~ | Won't implement — the docs-gates run in BuildFlow continuously |
 
 ---
 

@@ -71,17 +71,17 @@ go-output is a **production-ready Go library** for CLI output formatting across 
 
 ## c) NOT STARTED ⬜
 
-| Task                                                           | Priority                                              | Effort                 |
-| -------------------------------------------------------------- | ----------------------------------------------------- | ---------------------- |
-|                                                                | ~~Cut `v1.0.0` tag~~                                  | ~~High (release)~~     |
-|                                                                | ~~Community: post to r/golang, submit to Awesome Go~~ | ~~Medium~~             |
-| `nom/` internal decomposition (tree/cache/render/subscriber)   | Low                                                   | High                   |
-| `TableData` v1 decision (exported fields vs validated setters) | Blocked (owner decision)                              | —                      |
-|                                                                | ~~Unify `Marshaler` → `Renderer` terminology~~        | ~~Post-v1 (breaking)~~ |
-|                                                                | ~~Cache `TreeNode.Depth()` (currently O(n))~~         | ~~Low~~                |
-|                                                                | ~~Add bounds validation for `D2NodeStyle.Opacity`~~   | ~~Low~~                |
-|                                                                | ~~Rename `GetOperationSymbol` → `OperationSymbol`~~   | ~~Low~~                |
-|                                                                | ~~Rename `HandleError` → `Must` in examples~~         | ~~Low~~                |
+| Task                                                           | Priority                 | Effort                                                      |
+| -------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------- |
+|| ~~Cut `v1.0.0` tag~~ | ~~High (release)~~ | ~~Low — API is frozen, just needs tagging all 16 module paths~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix; the next cut is v0.39.0 (TODO_LIST row 7) |
+|| ~~Community: post to r/golang, submit to Awesome Go~~ | ~~Medium~~ | ~~Low~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
+| `nom/` internal decomposition (tree/cache/render/subscriber)   | Low                      | High                                                        |
+| `TableData` v1 decision (exported fields vs validated setters) | Blocked (owner decision) | —                                                           |
+|| ~~Unify `Marshaler` → `Renderer` terminology~~ | ~~Post-v1 (breaking)~~ | ~~Medium~~ | Won't implement — Marshaler and Renderer name different roles (dispatch-time marshal vs render contract); the domain language documents both |
+|| ~~Cache `TreeNode.Depth()` (currently O(n))~~ | ~~Low~~ | ~~Low~~ | done — the DAG depth is computed once at Build() (v0.22 fixpoint; AGENTS.md nom DAG topology) |
+|| ~~Add bounds validation for `D2NodeStyle.Opacity`~~ | ~~Low~~ | ~~Low~~ | Won't implement — D2 clamps downstream; the >0 sentinel-unset check covers the writer's needs |
+|| ~~Rename `GetOperationSymbol` → `OperationSymbol`~~ | ~~Low~~ | ~~Low~~ | done — zero hits for GetOperationSymbol in nom (grep 2026-12-17); the theme SymbolFor resolver shipped instead |
+|| ~~Rename `HandleError` → `Must` in examples~~ | ~~Low~~ | ~~Low~~ | Won't implement — examples/shared.HandleError settled; the exit-on-error semantics differ from Must's panic |
 
 ---
 
@@ -128,33 +128,33 @@ The closest things to "fucked up" (all now fixed):
 
 Sorted by **impact / effort ratio** (highest first).
 
-| # | Task   | Impact                                                                             | Effort                     | Ratio      |
-| - | ------ | ---------------------------------------------------------------------------------- | -------------------------- | ---------- |
-|   | ~~1~~  | ~~**Cut `v1.0.0` tag** for all 16 module paths~~                                   | ~~🔴 Critical (release)~~  | ~~Low~~    |
-|   | ~~2~~  | ~~**README: add nom/tui/bdd to installation + usage section**~~                    | ~~High (discoverability)~~ | ~~Low~~    |
-|   | ~~3~~  | ~~**Prune `docs/status/` to latest 3 reports**~~                                   | ~~Medium (cleanliness)~~   | ~~Low~~    |
-|   | ~~4~~  | ~~**Add race test for `tui.BubbleTeaProgressReporter`** (double-checked locking)~~ | ~~High (correctness)~~     | ~~Low~~    |
-|   | ~~5~~  | ~~**Cache `TreeNode.Depth()`** — O(n) → O(1) via cached depth field~~              | ~~Medium (perf)~~          | ~~Low~~    |
-|   | ~~6~~  | ~~**Add bounds validation for `D2NodeStyle.Opacity`** (0.0-1.0)~~                  | ~~Medium (correctness)~~   | ~~Low~~    |
-|   | ~~7~~  | ~~**Rename `HandleError` → `Must` in examples/shared**~~                           | ~~Low (naming)~~           | ~~Low~~    |
-|   | ~~8~~  | ~~**Rename `GetOperationSymbol` → `OperationSymbol` in nom**~~                     | ~~Low (naming)~~           | ~~Low~~    |
-|   | ~~9~~  | ~~**Wire or remove `RenderOptions.GraphID`** at v1~~                               | ~~Medium (dead code)~~     | ~~Low~~    |
-|   | ~~10~~ | ~~**Install or remove `nixfmt-standalone`/`deadnix`/`vulnix` from BuildFlow**~~    | ~~Medium (tooling)~~       | ~~Low~~    |
-|   | ~~11~~ | ~~**Split `tui/event_sequence_test.go`** (469 → 2 files)~~                         | ~~Low (file size)~~        | ~~Low~~    |
-|   | ~~12~~ | ~~**Split `nom/subscriber_test.go`** (506 → 2 files)~~                             | ~~Low (file size)~~        | ~~Low~~    |
-|   | ~~13~~ | ~~**Split `integration/roundtrip_test.go`** (520 → 2 files)~~                      | ~~Low (file size)~~        | ~~Low~~    |
-|   | ~~14~~ | ~~**Community: post to r/golang**~~                                                | ~~Medium (growth)~~        | ~~Low~~    |
-|   | ~~15~~ | ~~**Community: submit to Awesome Go**~~                                            | ~~Medium (growth)~~        | ~~Low~~    |
-|   | ~~16~~ | ~~**Add golden/snapshot tests for tui view rendering**~~                           | ~~Medium (regression)~~    | ~~Medium~~ |
-|   | ~~17~~ | ~~**Make `ColorModeAuto.ShouldColor()` injectable for testing**~~                  | ~~Medium (testability)~~   | ~~Medium~~ |
-|   | ~~18~~ | ~~**nom internal decomposition** (tree/cache/render/subscriber → `internal/`)~~    | ~~Medium (locality)~~      | ~~High~~   |
-|   | ~~19~~ | ~~**Increase tui coverage 90.1% → 95%+**~~                                         | ~~Medium~~                 | ~~Medium~~ |
-|   | ~~20~~ | ~~**Increase serialization coverage 91.1% → 95%+**~~                               | ~~Low~~                    | ~~Medium~~ |
-|   | ~~21~~ | ~~**Unify `Marshaler` → `Renderer` terminology** (post-v1, breaking)~~             | ~~Low~~                    | ~~Medium~~ |
-|   | ~~22~~ | ~~**`TableData` invariant enforcement** (post-v1, breaking)~~                      | ~~High (architecture)~~    | ~~High~~   |
-|   | ~~23~~ | ~~**Add per-module `.golangci.yml` configs**~~                                     | ~~Low~~                    | ~~Medium~~ |
-|   | ~~24~~ | ~~**Add fuzz tests for d2 + graph renderers**~~                                    | ~~Low~~                    | ~~Medium~~ |
-|   | ~~25~~ | ~~**Profile + optimize nom tree rendering for 1000+ activities**~~                 | ~~Low~~                    | ~~Medium~~ |
+| #  | Task                                                                           | Impact                 | Effort | Ratio      |
+| -- | ------------------------------------------------------------------------------ | ---------------------- | ------ | ---------- |
+|| ~~1~~ | ~~**Cut `v1.0.0` tag** for all 16 module paths~~ | ~~🔴 Critical (release)~~ | ~~Low~~ | ~~⭐⭐⭐⭐⭐~~ | Won't implement — superseded by the owner ruling 2026-12-17: releases stay on the v0. prefix; the next cut is v0.39.0 (TODO_LIST row 7) |
+|| ~~2~~ | ~~**README: add nom/tui/bdd to installation + usage section**~~ | ~~High (discoverability)~~ | ~~Low~~ | ~~⭐⭐⭐⭐⭐~~ | done — README's installation/usage covers the module surface including nom/tui (verified 2026-12-17) |
+|| ~~3~~ | ~~**Prune `docs/status/` to latest 3 reports**~~ | ~~Medium (cleanliness)~~ | ~~Low~~ | ~~⭐⭐⭐⭐⭐~~ | done — superseded by the docs-gates cadence ritual (archive when resolved; the 2026-12-17 sweep is running) |
+|| ~~4~~ | ~~**Add race test for `tui.BubbleTeaProgressReporter`** (double-checked locking)~~ | ~~High (correctness)~~ | ~~Low~~ | ~~⭐⭐⭐⭐⭐~~ | done — the double-checked locking is covered by the race legs (tui in test-race; TestTeatest_NoGoroutineLeak) |
+|| ~~5~~ | ~~**Cache `TreeNode.Depth()`** — O(n) → O(1) via cached depth field~~ | ~~Medium (perf)~~ | ~~Low~~ | ~~⭐⭐⭐⭐⭐~~ | done — the DAG depth is computed once at Build() (v0.22 fixpoint; AGENTS.md nom DAG topology) |
+|| ~~6~~ | ~~**Add bounds validation for `D2NodeStyle.Opacity`** (0.0-1.0)~~ | ~~Medium (correctness)~~ | ~~Low~~ | ~~⭐⭐⭐⭐~~ | Won't implement — D2 clamps downstream; the >0 sentinel-unset check covers the writer's needs |
+|| ~~7~~ | ~~**Rename `HandleError` → `Must` in examples/shared**~~ | ~~Low (naming)~~ | ~~Low~~ | ~~⭐⭐⭐⭐~~ | Won't implement — examples/shared.HandleError settled; the exit-on-error semantics differ from Must's panic |
+|| ~~8~~ | ~~**Rename `GetOperationSymbol` → `OperationSymbol` in nom**~~ | ~~Low (naming)~~ | ~~Low~~ | ~~⭐⭐⭐⭐~~ | done — zero hits for GetOperationSymbol in nom (grep 2026-12-17); the theme SymbolFor resolver shipped instead |
+|| ~~9~~ | ~~**Wire or remove `RenderOptions.GraphID`** at v1~~ | ~~Medium (dead code)~~ | ~~Low~~ | ~~⭐⭐⭐⭐~~ | Won't implement — the frozen-API surface (ADR 006/014) keeps the field; no consumer pain materialized |
+|| ~~10~~ | ~~**Install or remove `nixfmt-standalone`/`deadnix`/`vulnix` from BuildFlow**~~ | ~~Medium (tooling)~~ | ~~Low~~ | ~~⭐⭐⭐⭐~~ | done — the tools are wired in flake.nix (verified 2026-12-17: 2 hits) |
+|| ~~11~~ | ~~**Split `tui/event_sequence_test.go`** (469 → 2 files)~~ | ~~Low (file size)~~ | ~~Low~~ | ~~⭐⭐⭐~~ | → routed to TODO_LIST "BuildFlow & status-report findings", the "file-size-check policy" row |
+|| ~~12~~ | ~~**Split `nom/subscriber_test.go`** (506 → 2 files)~~ | ~~Low (file size)~~ | ~~Low~~ | ~~⭐⭐⭐~~ | → routed to TODO_LIST "BuildFlow & status-report findings", the "file-size-check policy" row |
+|| ~~13~~ | ~~**Split `integration/roundtrip_test.go`** (520 → 2 files)~~ | ~~Low (file size)~~ | ~~Low~~ | ~~⭐⭐⭐~~ | → routed to TODO_LIST "BuildFlow & status-report findings", the "file-size-check policy" row |
+|| ~~14~~ | ~~**Community: post to r/golang**~~ | ~~Medium (growth)~~ | ~~Low~~ | ~~⭐⭐⭐~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
+|| ~~15~~ | ~~**Community: submit to Awesome Go**~~ | ~~Medium (growth)~~ | ~~Low~~ | ~~⭐⭐⭐~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
+|| ~~16~~ | ~~**Add golden/snapshot tests for tui view rendering**~~ | ~~Medium (regression)~~ | ~~Medium~~ | ~~⭐⭐⭐~~ | done — the teatest/v2 + VT screen suites are the tui snapshots (teatest_vt_test.go; AGENTS.md) |
+|| ~~17~~ | ~~**Make `ColorModeAuto.ShouldColor()` injectable for testing**~~ | ~~Medium (testability)~~ | ~~Medium~~ | ~~⭐⭐⭐~~ | done — ColorMode is injectable through ColorConfig/WithColorMode across modules (v0.32); the envdetect functions delegate to root |
+|| ~~18~~ | ~~**nom internal decomposition** (tree/cache/render/subscriber → `internal/`)~~ | ~~Medium (locality)~~ | ~~High~~ | ~~⭐⭐~~ | Won't implement — nom ships as ONE module by design (ADR 007); internal/ would block sub-module imports (AGENTS.md Gotcha) |
+|| ~~19~~ | ~~**Increase tui coverage 90.1% → 95%+**~~ | ~~Medium~~ | ~~Medium~~ | ~~⭐⭐~~ | Won't implement — the gate threshold stayed 80; tui sits at 86.2% (2026-12-17 pre-tag-check) |
+|| ~~20~~ | ~~**Increase serialization coverage 91.1% → 95%+**~~ | ~~Low~~ | ~~Medium~~ | ~~⭐⭐~~ | Won't implement — serialization sits at 90.1%, above the gate (2026-12-17) |
+|| ~~21~~ | ~~**Unify `Marshaler` → `Renderer` terminology** (post-v1, breaking)~~ | ~~Low~~ | ~~Medium~~ | ~~⭐⭐~~ | Won't implement — Marshaler and Renderer name different roles (dispatch-time marshal vs render contract); the domain language documents both |
+|| ~~22~~ | ~~**`TableData` invariant enforcement** (post-v1, breaking)~~ | ~~High (architecture)~~ | ~~High~~ | ~~⭐⭐~~ | done — ErrColumnMismatch + AddRowChecked enforce the column invariant (root sentinels, ADR 013) |
+|| ~~23~~ | ~~**Add per-module `.golangci.yml` configs**~~ | ~~Low~~ | ~~Medium~~ | ~~⭐~~ | done — .golangci.yml carries per-module sections + depguard allow-lists (AGENTS.md) |
+|| ~~24~~ | ~~**Add fuzz tests for d2 + graph renderers**~~ | ~~Low~~ | ~~Medium~~ | ~~⭐~~ | done — escape/fuzz_test.go covers the escaping hot path both diagram renderers share; root fuzz_test.go covers the parsers |
+|| ~~25~~ | ~~**Profile + optimize nom tree rendering for 1000+ activities**~~ | ~~Low~~ | ~~Medium~~ | ~~⭐~~ | done — the O(1) counts cache + derived elapsed (v0.38.0) + entry-level windowing (AGENTS.md TUI scroll) shipped the perf work |
 
 ---
 

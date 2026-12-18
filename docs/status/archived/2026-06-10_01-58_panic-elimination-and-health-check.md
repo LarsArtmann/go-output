@@ -167,33 +167,33 @@ This is caused by a stale/corrupt `~/.cache/nom-timing.csv` on the local machine
 
 ## F) Top 25 Things to Get Done Next
 
-| #  | Task                                  | Impact                                                              | Effort     | Category           |
-| -- | ------------------------------------- | ------------------------------------------------------------------- | ---------- | ------------------ |
-|    | ~~1~~                                 | ~~Fix flaky `TestTimingCache_EnsureLoaded` — use `t.TempDir()`~~    | ~~High~~   | ~~15 min~~         |
-|    | ~~2~~                                 | ~~Raise TUI coverage to 90%+~~                                      | ~~High~~   | ~~2h~~             |
-|    | ~~3~~                                 | ~~Finalize v1.0 API decision on TableData fields~~                  | ~~High~~   | ~~Owner decision~~ |
-|    | ~~4~~                                 | ~~Add ADR 007: No-panic policy~~                                    | ~~Medium~~ | ~~20 min~~         |
-|    | ~~5~~                                 | ~~Add `go:generate stringer` for 7 enum types~~                     | ~~Medium~~ | ~~1h~~             |
-|    | ~~6~~                                 | ~~Add benchmark suite for all 16 formats~~                          | ~~Medium~~ | ~~2h~~             |
-|    | ~~7~~                                 | ~~Add structured error types (`FormatError`, `ValidationError`)~~   | ~~Medium~~ | ~~3h~~             |
-|    | ~~8~~                                 | ~~Fix pre-commit hook false positives from go-structure-linter~~    | ~~Medium~~ | ~~15 min~~         |
-|    | ~~9~~                                 | ~~Update CHANGELOG.md with panic removal~~                          | ~~Medium~~ | ~~10 min~~         |
-|    | ~~10~~                                | ~~Update FEATURES.md — remove MustRender entry~~                    | ~~Low~~    | ~~10 min~~         |
-|    | ~~11~~                                | ~~Update AGENTS.md — remove MustRender references~~                 | ~~Low~~    | ~~10 min~~         |
-|    | ~~12~~                                | ~~Add compilation tests for examples module~~                       | ~~Low~~    | ~~30 min~~         |
-|    | ~~13~~                                | ~~Add streaming API for CSV/TSV/JSONL consumers~~                   | ~~Low~~    | ~~4h~~             |
-|    | ~~14~~                                | ~~Polish README.md for community launch~~                           | ~~Medium~~ | ~~2h~~             |
-|    | ~~15~~                                | ~~Create gif demos for README~~                                     | ~~Medium~~ | ~~1h~~             |
-|    | ~~16~~                                | ~~Submit to Awesome Go~~                                            | ~~Low~~    | ~~30 min~~         |
-|    | ~~17~~                                | ~~Post to r/golang~~                                                | ~~Low~~    | ~~30 min~~         |
-|    | ~~18~~                                | ~~Add `gomod2nix` for Nix reproducibility~~                         | ~~Low~~    | ~~30 min~~         |
-|    | ~~19~~                                | ~~Add fuzz tests for ParseFormat, ParseShape~~                      | ~~Low~~    | ~~1h~~             |
-|    | ~~20~~                                | ~~Review pkg.go.dev rendered docs~~                                 | ~~Low~~    | ~~1h~~             |
-|    | ~~21~~                                | ~~Add cross-module version consistency check in CI~~                | ~~Medium~~ | ~~1h~~             |
-| 22 | Consider `Go 1.27` compatibility test | Low                                                                 | 30 min     | Future-proofing    |
-|    | ~~23~~                                | ~~Add `//go:build ignore` integration test for real-world usage~~   | ~~Low~~    | ~~1h~~             |
-|    | ~~24~~                                | ~~Evaluate `go-error-family` adoption (revisit from research doc)~~ | ~~Low~~    | ~~2h~~             |
-|    | ~~25~~                                | ~~Clean up `docs/research/` — archive stale research docs~~         | ~~Low~~    | ~~15 min~~         |
+| #  | Task                                                            | Impact | Effort         | Category        |
+| -- | --------------------------------------------------------------- | ------ | -------------- | --------------- |
+|| ~~1~~ | ~~Fix flaky `TestTimingCache_EnsureLoaded` — use `t.TempDir()`~~ | ~~High~~ | ~~15 min~~ | ~~Bug fix~~ | done — the timing cache shipped atomic writes + quiescent Flush (v0.38.0, TestTimingCache_ConcurrentInstances_LoadNeverTorn) |
+|| ~~2~~ | ~~Raise TUI coverage to 90%+~~ | ~~High~~ | ~~2h~~ | ~~Test quality~~ | Won't implement — the gate threshold stayed 80; tui sits at 86.2% (2026-12-17 pre-tag-check coverage leg) |
+|| ~~3~~ | ~~Finalize v1.0 API decision on TableData fields~~ | ~~High~~ | ~~Owner decision~~ | ~~Architecture~~ | → routed to GitHub issue #15 (typed table cells proposal); the v1 framing was retired by the owner ruling 2026-12-17 |
+|| ~~4~~ | ~~Add ADR 007: No-panic policy~~ | ~~Medium~~ | ~~20 min~~ | ~~Documentation~~ | Won't implement — the no-panic render contract is documented in AGENTS.md (Render naming convention) + ADR 013's error system |
+|| ~~5~~ | ~~Add `go:generate stringer` for 7 enum types~~ | ~~Medium~~ | ~~1h~~ | ~~Code quality~~ | Won't implement — superseded by hand-written String() methods on the enums |
+|| ~~6~~ | ~~Add benchmark suite for all 16 formats~~ | ~~Medium~~ | ~~2h~~ | ~~Performance~~ | done — bench/benchmark tests across the format modules; the pre-tag-check bench leg (added 2026-12-17) runs them all |
+|| ~~7~~ | ~~Add structured error types (`FormatError`, `ValidationError`)~~ | ~~Medium~~ | ~~3h~~ | ~~API design~~ | done — ADR 013 ships the typed-error family (InvalidFormatError, UnsupportedFormatError, ...) with errors.AsType support |
+|| ~~8~~ | ~~Fix pre-commit hook false positives from go-structure-linter~~ | ~~Medium~~ | ~~15 min~~ | ~~Build~~ | done (2026-12-17: .buildflow.yml budgets + AGENTS.md documentation of the CoC hook) |
+|| ~~9~~ | ~~Update CHANGELOG.md with panic removal~~ | ~~Medium~~ | ~~10 min~~ | ~~Documentation~~ | done — CHANGELOG carries the panic-removal entries from the 0.x releases |
+|| ~~10~~ | ~~Update FEATURES.md — remove MustRender entry~~ | ~~Low~~ | ~~10 min~~ | ~~Documentation~~ | Won't implement — MustRender stays intentionally (tests/examples helper) and FEATURES documents it as FULLY_FUNCTIONAL with that scope |
+|| ~~11~~ | ~~Update AGENTS.md — remove MustRender references~~ | ~~Low~~ | ~~10 min~~ | ~~Documentation~~ | Won't implement — AGENTS.md keeps MustRender documented as the tests-only escape hatch (the render naming convention) |
+|| ~~12~~ | ~~Add compilation tests for examples module~~ | ~~Low~~ | ~~30 min~~ | ~~CI~~ | done — the examples module compiles in every build/test leg of CI and pre-tag-check |
+|| ~~13~~ | ~~Add streaming API for CSV/TSV/JSONL consumers~~ | ~~Low~~ | ~~4h~~ | ~~Feature~~ | done — v0.30.0 CQRS streaming encoders (ADR 012) |
+|| ~~14~~ | ~~Polish README.md for community launch~~ | ~~Medium~~ | ~~2h~~ | ~~Marketing~~ | done — README refreshed repeatedly across the 0.2x-0.3x releases (sales-page framing per the docs model) |
+|| ~~15~~ | ~~Create gif demos for README~~ | ~~Medium~~ | ~~1h~~ | ~~Marketing~~ | → routed to TODO_LIST "Website & Release Engineering", the "Produce the demo video" row (the HyperFrames video supersedes the gif ask) |
+|| ~~16~~ | ~~Submit to Awesome Go~~ | ~~Low~~ | ~~30 min~~ | ~~Community~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
+|| ~~17~~ | ~~Post to r/golang~~ | ~~Low~~ | ~~30 min~~ | ~~Community~~ | → routed to TODO_LIST "Community (owner-dependent)", the "Post to r/golang, submit to Awesome Go" row |
+|| ~~18~~ | ~~Add `gomod2nix` for Nix reproducibility~~ | ~~Low~~ | ~~30 min~~ | ~~Build~~ | Won't implement — superseded: the go-standard flake module + vendorHash own Nix reproducibility |
+|| ~~19~~ | ~~Add fuzz tests for ParseFormat, ParseShape~~ | ~~Low~~ | ~~1h~~ | ~~Test quality~~ | Won't implement — the enum parsers are exhaustively unit-tested over the AllFormats/AllShapes tables; no fuzz demand materialized |
+|| ~~20~~ | ~~Review pkg.go.dev rendered docs~~ | ~~Low~~ | ~~1h~~ | ~~Documentation~~ | done — pkg.go.dev serves the released tags (16 submodule tags per release; parity gate verified 2026-12-17) |
+|| ~~21~~ | ~~Add cross-module version consistency check in CI~~ | ~~Medium~~ | ~~1h~~ | ~~CI~~ | done — superseded by the tag-family parity gate (pre-tag-check step 10) + BuildFlow go-mod-update pin maintenance |
+| 22 | Consider `Go 1.27` compatibility test                           | Low    | 30 min         | Future-proofing |
+|| ~~23~~ | ~~Add `//go:build ignore` integration test for real-world usage~~ | ~~Low~~ | ~~1h~~ | ~~Test quality~~ | Won't implement — the ask never materialized into a concrete scenario |
+|| ~~24~~ | ~~Evaluate `go-error-family` adoption (revisit from research doc)~~ | ~~Low~~ | ~~2h~~ | ~~Architecture~~ | done — evaluated and REJECTED: docs/research/go-error-family-adoption-report.html (ADR 013) |
+|| ~~25~~ | ~~Clean up `docs/research/` — archive stale research docs~~ | ~~Low~~ | ~~15 min~~ | ~~Housekeeping~~ | done — docs/research holds exactly the cited decision artifact (go-error-family-adoption-report.html, referenced by ADR 013) |
 
 ---
 

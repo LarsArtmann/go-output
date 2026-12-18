@@ -13,6 +13,7 @@
   "excludes": [
     "vendor/**",
     ".git/**",
+    "docs/status/archived/**",
     "node_modules/**",
     "**/CHANGELOG.md"
   ]

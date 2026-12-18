@@ -125,53 +125,53 @@ Sorted by impact / effort (highest ROI first):
 
 ### P0 — Bugs / Safety (Must Fix)
 
-| # | Task                                                                         | Effort                                                                                     | Impact    |
-| - | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------- |
-|   | ~~1~~                                                                        | ~~Fix data race: `GetDependencyTree()` should return copy or document unsafe~~             | ~~30min~~ |
-|   | ~~2~~                                                                        | ~~Add lock to `GetTimingCache()`~~                                                         | ~~5min~~  |
-| 3 | Fix unused param `renderHelpOverlay(content string)` → `renderHelpOverlay()` | 10min                                                                                      | Cleanup   |
-|   | ~~4~~                                                                        | ~~Replace 4× `//nolint:errcheck` in `integration/nom_tui_test.go` with `require.NoError`~~ | ~~10min~~ |
-|   | ~~5~~                                                                        | ~~Replace `scrollOffset = 9999` with computed `maxOffset`~~                                | ~~15min~~ |
+| # | Task                                                                                   | Effort | Impact      |
+| - | -------------------------------------------------------------------------------------- | ------ | ----------- |
+|| ~~1~~ | ~~Fix data race: `GetDependencyTree()` should return copy or document unsafe~~ | ~~30min~~ | ~~Critical~~ | done — the snapshot model shipped (v0.22): the subscriber hands out immutable ActivitySnapshot copies, never shared mutable pointers |
+|| ~~2~~ | ~~Add lock to `GetTimingCache()`~~ | ~~5min~~ | ~~Critical~~ | done — the timing cache shipped atomic writes + quiescent Flush (v0.38.0) |
+| 3 | Fix unused param `renderHelpOverlay(content string)` → `renderHelpOverlay()`           | 10min  | Cleanup     |
+|| ~~4~~ | ~~Replace 4× `//nolint:errcheck` in `integration/nom_tui_test.go` with `require.NoError`~~ | ~~10min~~ | ~~Correctness~~ | done — the whole tree lints at 0 issues (golangci-lint, verified 2026-12-17) |
+|| ~~5~~ | ~~Replace `scrollOffset = 9999` with computed `maxOffset`~~ | ~~15min~~ | ~~Correctness~~ | done — scrollToBottomSentinel = 1<<30 clamped to maxOffset at render (AGENTS.md TUI scroll model) |
 
 ### P1 — Architecture (High Value)
 
-| # | Task   | Effort                                                                                        | Impact    |
-| - | ------ | --------------------------------------------------------------------------------------------- | --------- |
-|   | ~~6~~  | ~~Consolidate `ActivityDisplayState` + `TreeNode` timing fields into single source of truth~~ | ~~2h~~    |
-|   | ~~7~~  | ~~Generic `Registry[T]` to deduplicate two marshaler registries~~                             | ~~1h~~    |
-|   | ~~8~~  | ~~Add `TableData.AddRow` column count validation~~                                            | ~~15min~~ |
-|   | ~~9~~  | ~~Modernize `min()` in `tui/view.go:62`~~                                                     | ~~5min~~  |
-|   | ~~10~~ | ~~Use `slices.Contains` in `nom/tree.go:82-89`~~                                              | ~~5min~~  |
+| #  | Task                                                                                      | Effort | Impact       |
+| -- | ----------------------------------------------------------------------------------------- | ------ | ------------ |
+|| ~~6~~ | ~~Consolidate `ActivityDisplayState` + `TreeNode` timing fields into single source of truth~~ | ~~2h~~ | ~~Architecture~~ | done — ActivityDisplayState was eliminated (2026-06-18 elimination-complete report) |
+|| ~~7~~ | ~~Generic `Registry[T]` to deduplicate two marshaler registries~~ | ~~1h~~ | ~~DRY~~ | done — the generic formatRegistry[T] backs shape/table/unknown registries (AGENTS.md) |
+|| ~~8~~ | ~~Add `TableData.AddRow` column count validation~~ | ~~15min~~ | ~~Robustness~~ | done — ErrColumnMismatch sentinel + AddRowChecked (root) |
+|| ~~9~~ | ~~Modernize `min()` in `tui/view.go:62`~~ | ~~5min~~ | ~~Style~~ | done — the builtin min() is in use (tui/view.go:59, verified 2026-12-17) |
+|| ~~10~~ | ~~Use `slices.Contains` in `nom/tree.go:82-89`~~ | ~~5min~~ | ~~Style~~ | done — the modernize gate enforces slices.Contains; lint is at 0 issues (verified 2026-12-17) |
 
 ### P2 — Test Coverage (Closing Gaps)
 
-| # | Task   | Effort                                                                                            | Impact    |
-| - | ------ | ------------------------------------------------------------------------------------------------- | --------- |
-|   | ~~11~~ | ~~Add tests for `plantuml` (81.4% → 90%+)~~                                                       | ~~30min~~ |
-|   | ~~12~~ | ~~Add tests for `serialization` (82.3% → 90%+)~~                                                  | ~~30min~~ |
-|   | ~~13~~ | ~~Add tests for `graph` (86.8% → 90%+)~~                                                          | ~~20min~~ |
-|   | ~~14~~ | ~~Add tests for `RenderAnyData()`, `RegisteredTableDataFormats()`, `RegisteredAnyDataFormats()`~~ | ~~20min~~ |
-|   | ~~15~~ | ~~Add direct tests for `tui/Subscriber()`, `SetCancelFunc()`, `SetDisplayMode()`~~                | ~~15min~~ |
+| #  | Task                                                                                          | Effort | Impact   |
+| -- | --------------------------------------------------------------------------------------------- | ------ | -------- |
+|| ~~11~~ | ~~Add tests for `plantuml` (81.4% → 90%+)~~ | ~~30min~~ | ~~Coverage~~ | done — plantuml sits at 93.0% coverage (2026-12-17 pre-tag-check) |
+|| ~~12~~ | ~~Add tests for `serialization` (82.3% → 90%+)~~ | ~~30min~~ | ~~Coverage~~ | done — serialization sits at 90.1% coverage (2026-12-17 pre-tag-check) |
+|| ~~13~~ | ~~Add tests for `graph` (86.8% → 90%+)~~ | ~~20min~~ | ~~Coverage~~ | done — graph sits at 91.0% coverage (2026-12-17 pre-tag-check) |
+|| ~~14~~ | ~~Add tests for `RenderAnyData()`, `RegisteredTableDataFormats()`, `RegisteredAnyDataFormats()`~~ | ~~20min~~ | ~~Coverage~~ | done — the RenderUnknown family has full registry tests (serialization/registry_test.go) |
+|| ~~15~~ | ~~Add direct tests for `tui/Subscriber()`, `SetCancelFunc()`, `SetDisplayMode()`~~ | ~~15min~~ | ~~Coverage~~ | done — the teatest/v2 + VT suites cover the TUI surface (tui/teatest_*_test.go) |
 
 ### P3 — Further Deduplication (Diminishing Returns)
 
-| # | Task   | Effort                                                                                     | Impact    |
-| - | ------ | ------------------------------------------------------------------------------------------ | --------- |
-|   | ~~16~~ | ~~Extract `assertErrorContains` helper across integration/serialization/root error tests~~ | ~~20min~~ |
-|   | ~~17~~ | ~~Convert remaining `nom/types_test.go` ActivityID/WorkflowID to parameterized tests~~     | ~~20min~~ |
-|   | ~~18~~ | ~~Extract `assertFooterLineCountContains` across delimited/integration/root footer tests~~ | ~~30min~~ |
-|   | ~~19~~ | ~~Extract round-trip parse helpers in `integration/roundtrip_test.go`~~                    | ~~30min~~ |
-|   | ~~20~~ | ~~Convert `tui/view_test.go` Contains pairs to table-driven~~                              | ~~10min~~ |
+| #  | Task                                                                                   | Effort | Impact   |
+| -- | -------------------------------------------------------------------------------------- | ------ | -------- |
+|| ~~16~~ | ~~Extract `assertErrorContains` helper across integration/serialization/root error tests~~ | ~~20min~~ | ~~Test DRY~~ | done — testhelpers ships the shared assertion family; module-local idioms accepted (ADR 005/008) |
+|| ~~17~~ | ~~Convert remaining `nom/types_test.go` ActivityID/WorkflowID to parameterized tests~~ | ~~20min~~ | ~~Test DRY~~ | done — superseded: the event model moved to the sealed sum type with exhaustive switches (v0.17) |
+|| ~~18~~ | ~~Extract `assertFooterLineCountContains` across delimited/integration/root footer tests~~ | ~~30min~~ | ~~Test DRY~~ | done — the footer helpers shipped (root NewTableWithRow family; ADR 004) |
+|| ~~19~~ | ~~Extract round-trip parse helpers in `integration/roundtrip_test.go`~~ | ~~30min~~ | ~~Test DRY~~ | done — integration/roundtrip_test.go ships the helpers |
+|| ~~20~~ | ~~Convert `tui/view_test.go` Contains pairs to table-driven~~ | ~~10min~~ | ~~Test DRY~~ | done — table-driven assertions shipped across the tui tests |
 
 ### P4 — Nice-to-Have
 
-| # | Task   | Effort                                                                  | Impact    |
-| - | ------ | ----------------------------------------------------------------------- | --------- |
-|   | ~~21~~ | ~~Add type-safe event constants (replace string-based routing in nom)~~ | ~~1h~~    |
-|   | ~~22~~ | ~~Fix unused struct field writes in `tui/messages_test.go:30-31`~~      | ~~5min~~  |
-|   | ~~23~~ | ~~Add `nom/configuration.go` direct tests~~                             | ~~15min~~ |
-|   | ~~24~~ | ~~Add `tui/lifecycle.go` direct tests~~                                 | ~~15min~~ |
-|   | ~~25~~ | ~~Review shape registration coupling with marshaler registration~~      | ~~30min~~ |
+| #  | Task                                                                | Effort | Impact       |
+| -- | ------------------------------------------------------------------- | ------ | ------------ |
+|| ~~21~~ | ~~Add type-safe event constants (replace string-based routing in nom)~~ | ~~1h~~ | ~~Safety~~ | done — the sealed Event sum type with an exhaustive type switch (v0.17.0, AGENTS.md) |
+|| ~~22~~ | ~~Fix unused struct field writes in `tui/messages_test.go:30-31`~~ | ~~5min~~ | ~~Cleanup~~ | done — the whole tree lints at 0 issues (verified 2026-12-17) |
+|| ~~23~~ | ~~Add `nom/configuration.go` direct tests~~ | ~~15min~~ | ~~Coverage~~ | done — nom sits at 88.9% coverage with the option families tested (2026-12-17) |
+|| ~~24~~ | ~~Add `tui/lifecycle.go` direct tests~~ | ~~15min~~ | ~~Coverage~~ | done — the teatest lifecycle suites cover quit/ctrl-c/window-size (TestTeatest_*) |
+|| ~~25~~ | ~~Review shape registration coupling with marshaler registration~~ | ~~30min~~ | ~~Architecture~~ | done — ADR 002 records the shape matrix decision; registration is init()-driven per module |
 
 ---
 
