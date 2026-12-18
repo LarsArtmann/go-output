@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/larsartmann/go-branded-id v0.8.0
-	github.com/larsartmann/go-output/testhelpers v0.38.7
+	github.com/larsartmann/go-output/testhelpers v0.39.0
 	golang.org/x/term v0.47.0
 )
 
