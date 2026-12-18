@@ -54,6 +54,7 @@ require (
 replace (
 	github.com/larsartmann/go-output => ../
 	github.com/larsartmann/go-output/d2 => ../d2
+	github.com/larsartmann/go-output/daghtml => ../daghtml
 	github.com/larsartmann/go-output/delimited => ../delimited
 	github.com/larsartmann/go-output/graph => ../graph
 	github.com/larsartmann/go-output/markup => ../markup
