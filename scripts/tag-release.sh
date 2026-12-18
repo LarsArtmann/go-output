@@ -17,7 +17,8 @@
 #   1. Fetch tags + verify remote state (avoid clobbering existing tags)
 #   2. Verify working tree is clean
 #   3. Verify the version does not already exist locally or on origin
-#   4. Run pre-tag-check.sh (build + test + race + coverage + bench all modules)
+#   4. Run pre-tag-check.sh vX.Y.Z (clean tree, CI green, sibling pins at
+#      vX.Y.Z, then build + test + race + coverage + bench all modules)
 #   5. Create 1 root + 16 submodule annotated tags on HEAD
 #   6. Verify tag family parity (17 tags, all annotated, all on same commit)
 #   7. With --push: root tag alone, then submodule batches ≤3
@@ -122,8 +123,8 @@ pass "no $VERSION tags exist locally"
 # ---------------------------------------------------------------------------
 # 4. Run pre-tag-check.sh (build + test + race)
 # ---------------------------------------------------------------------------
-info "running pre-tag checks (build + test + race all modules)"
-bash "$SCRIPT_DIR/pre-tag-check.sh"
+info "running pre-tag checks for $VERSION (clean tree, CI green, sibling pins, build + test + race)"
+bash "$SCRIPT_DIR/pre-tag-check.sh" "$VERSION"
 echo
 
 # ---------------------------------------------------------------------------
