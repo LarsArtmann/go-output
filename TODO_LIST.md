@@ -1,7 +1,7 @@
 # TODO_LIST.md — go-output
 
 **Last updated:** 2026-12-17
-**Open items:** 16
+**Open items:** 17
 
 ---
 
@@ -110,3 +110,4 @@ The umbrella row is #31 above; these are its per-item rows, one per open §f ite
 | 74 | Decide the graph.js `new Array(n).fill()` style (oxlint no-new-array: Array.from vs literal) |
 | 75 | Fix or suppress the 3 oxlint unused-import warnings in daghtml jstest files |
 | 76 | Watch z.ai subagent limits per the fallback rule when fan-out resumes |
+| 77 | Periodic omitzero/omitempty audit for encoding/json/v2 struct fields whenever new structs land |

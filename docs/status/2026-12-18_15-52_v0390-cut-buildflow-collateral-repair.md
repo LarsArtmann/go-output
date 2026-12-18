@@ -103,7 +103,7 @@ Owner-gated items marked ⛔.
 3. Triage the 18 strict art-dupl t=1 groups (row 67, 45 min).
 4. ⛔ Demo video for the launch (row 1).
 5. ⛔ Fleet stragglers launch/de-list via Firebase console (row 4).
-6. ⛔ Community posts → TODO_LIST row 8.
+6. ⛔ Community posts → TODO_LIST "Post to r/golang, submit to Awesome Go".
 7. ⛔ Drop BuildFlow #72/#73 interim workarounds when upstream lands (row 15).
 8. Add `GOTOOLCHAIN=go1.27.5` to the flake devShell (b.2).
 9. Re-run `scripts/pre-deploy-check.sh` + website build after the prettier rewrites (b.3).
@@ -160,7 +160,7 @@ Owner-gated items marked ⛔.
 48. When BuildFlow lands finding-suppression UX, replace `.buildflow.yml` budgets
     with inline suppressions where a comment explains the false positive.
 49. Verify pkg.go.dev shows all 17 v0.39.0 modules after proxy propagation.
-50. ⛔ Answer §g — unblocks 1, 10, 8 above → TODO_LIST row 65.
+50. ⛔ Answer §g — unblocks 1, 10, 8 above → TODO_LIST "Owner decisions pending (asked 2026-12-18)".
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 
