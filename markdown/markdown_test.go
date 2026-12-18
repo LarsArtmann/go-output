@@ -117,32 +117,61 @@ func TestMarkdownAlignmentMarkers(t *testing.T) {
 func TestMarkdownSeparatorMatchesCellWidth(t *testing.T) {
 	t.Parallel()
 
-	m := NewMarkdownTable()
-	m.SetHeaders([]string{"repo", "module", "files"}).
-		SetAlign(2, AlignRight).
-		AddRow([]string{"go-output", "github.com/larsartmann/go-output", "1200"})
-
-	got, err := m.Render()
-	if err != nil {
-		t.Fatalf("Render() error = %v", err)
+	tests := []struct {
+		name       string
+		alignments []Alignment
+	}{
+		{"left (default)", []Alignment{AlignLeft, AlignLeft, AlignLeft}},
+		{"right", []Alignment{AlignRight, AlignRight, AlignRight}},
+		{"center", []Alignment{AlignCenter, AlignCenter, AlignCenter}},
+		{"mixed left and right", []Alignment{AlignLeft, AlignLeft, AlignRight}},
 	}
 
-	lines := strings.Split(strings.TrimRight(got, "\n"), "\n")
-	if len(lines) < 2 {
-		t.Fatalf("expected header + separator, got:\n%s", got)
-	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 
+			m := NewMarkdownTable()
+			m.SetHeaders([]string{"repo", "module", "files"}).
+				AddRow([]string{"go-output", "github.com/larsartmann/go-output", "1200"}).
+				SetFooter([]string{"total", "3 repos", "4800"})
+
+			for col, alignment := range tt.alignments {
+				m.SetAlign(col, alignment)
+			}
+
+			got, err := m.Render()
+			if err != nil {
+				t.Fatalf("Render() error = %v", err)
+			}
+
+			assertUniformCellWidths(t, got)
+		})
+	}
+}
+
+// assertUniformCellWidths asserts that every line of a rendered table splits
+// into as many cells as the header line, each exactly as wide as the header's
+// cell. The separator rows must line up with the content rows for every
+// alignment, markers included.
+func assertUniformCellWidths(t *testing.T, table string) {
+	t.Helper()
+
+	lines := strings.Split(strings.TrimRight(table, "\n"), "\n")
 	headerCells := strings.Split(strings.Trim(lines[0], "|"), "|")
-	separatorCells := strings.Split(strings.Trim(lines[1], "|"), "|")
 
-	if len(headerCells) != len(separatorCells) {
-		t.Fatalf("separator has %d cells, header has %d:\n%s", len(separatorCells), len(headerCells), got)
-	}
+	for n, line := range lines[1:] {
+		cells := strings.Split(strings.Trim(line, "|"), "|")
 
-	for i := range headerCells {
-		if len(separatorCells[i]) != len(headerCells[i]) {
-			t.Errorf("column %d separator %q (%d) != header cell %q (%d):\n%s",
-				i, separatorCells[i], len(separatorCells[i]), headerCells[i], len(headerCells[i]), got)
+		if len(cells) != len(headerCells) {
+			t.Fatalf("line %d has %d cells, header has %d:\n%s", n+1, len(cells), len(headerCells), table)
+		}
+
+		for i := range headerCells {
+			if len(cells[i]) != len(headerCells[i]) {
+				t.Errorf("line %d column %d is %q (%d wide), header cell is %q (%d wide):\n%s",
+					n+1, i, cells[i], len(cells[i]), headerCells[i], len(headerCells[i]), table)
+			}
 		}
 	}
 }
