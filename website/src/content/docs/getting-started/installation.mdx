@@ -46,17 +46,19 @@ func main() {
 }
 ```
 
-## Sub-Modules (Advanced)
+## Sub-Modules
 
-Sub-modules (diagram renderers, progress visualization, terminal tables) are build-boundary optimizations within this repo. They are **not** independently `go get`-able. To use them:
+Every format lives in its own Go module. Each one installs like any other dependency, and importing it is what activates its formats:
 
 ```bash
-git clone https://github.com/larsartmann/go-output.git
-cd go-output
-nix run .#setup-workspace   # generates go.work from go.work.example
+go get github.com/larsartmann/go-output/serialization
 ```
 
-Then import what you need:
+Until a format's module is imported, the dispatcher refuses it with an error that names the missing import:
+
+```
+render table data: format "json" is not activated: import "github.com/larsartmann/go-output/serialization" to register its renderer
+```
 
 | What you want                 | Import path                                      |
 | ----------------------------- | ------------------------------------------------ |
@@ -73,7 +75,15 @@ Then import what you need:
 | NOM-style progress            | `github.com/larsartmann/go-output/nom`           |
 | Bubble Tea TUI                | `github.com/larsartmann/go-output/tui`           |
 
-See [ADR 009](https://github.com/larsartmann/go-output/blob/master/docs/adr/009-pattern-b-versioning.md) for the rationale behind this versioning model.
+Cloning the repository is only needed to work on go-output itself (see [Contributing](/contributing/)): the `replace` directives in the sub-modules' `go.mod` files apply inside such a clone only. [ADR 009](https://github.com/larsartmann/go-output/blob/master/docs/adr/009-pattern-b-versioning.md) explains the versioning model.
+
+> **Known issue in v0.39.0.** The `d2`, `markdown`, `table` and `tui` sub-modules published as v0.39.0 still pin their sibling modules at v0.38.7, so `go get github.com/larsartmann/go-output/<module>@v0.39.0` alone does not compile (`d2` does not resolve at all). Until v0.39.1 lands, require the root module at the same version:
+>
+> ```bash
+> go get github.com/larsartmann/go-output@v0.39.0 github.com/larsartmann/go-output/markdown@v0.39.0
+> ```
+>
+> For `tui` also require `github.com/larsartmann/go-output/daghtml@v0.39.0`; for `d2` also `github.com/larsartmann/go-output/escape@v0.39.0`.
 
 ## Verify Installation
 
