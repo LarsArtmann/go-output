@@ -84,6 +84,7 @@ func treeToDAGHTML(tree *nom.DependencyTree) daghtml.DAG {
 			filtered = append(filtered, e)
 		}
 	}
+
 	out.Edges = filtered
 
 	return out

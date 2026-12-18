@@ -63,7 +63,7 @@ func (m *ProgressModel) handleWindowSize(msg tea.WindowSizeMsg) (tea.Model, tea.
 	return m, nil
 }
 
-func (m *ProgressModel) handleKeyPress( //nolint:cyclop // key dispatch switch
+func (m *ProgressModel) handleKeyPress( //nolint:cyclop,gocyclo // key dispatch switch
 	msg tea.KeyPressMsg,
 ) (tea.Model, tea.Cmd) {
 	switch msg.String() {

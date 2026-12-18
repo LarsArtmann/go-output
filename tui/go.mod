@@ -4,10 +4,10 @@ go 1.27
 
 require (
 	charm.land/bubbletea/v2 v2.3.0
+	charm.land/cvt v1.0.1
 	charm.land/lipgloss/v2 v2.1.1
-	github.com/charmbracelet/x/ansi v0.12.0
+	github.com/charmbracelet/x/ansi v0.12.1
 	github.com/charmbracelet/x/exp/teatest/v2 v2.0.0-20260629091435-9c70f75e26a4
-	github.com/charmbracelet/x/vt v0.1.2
 	github.com/larsartmann/go-output/daghtml v0.38.7
 	github.com/larsartmann/go-output/nom v0.38.7
 )

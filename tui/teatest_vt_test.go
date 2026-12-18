@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"charm.land/cvt"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/charmbracelet/x/vt"
 )
 
 // vtScreenFromBytes feeds raw bytes into a VT emulator and returns the
@@ -17,7 +17,7 @@ import (
 // This is a pure function (no *testing.T dependency) so it can be safely
 // called from any context, including teatest polling callbacks.
 func vtScreenFromBytes(raw []byte, width, height int) (string, error) {
-	term := vt.NewEmulator(width, height)
+	term := cvt.NewEmulator(width, height)
 
 	// The emulator answers terminal queries (DA1, DECRQM, DSR) on an internal
 	// io.Pipe whose writes block until read, and captured Bubble Tea output
