@@ -9,7 +9,7 @@ Every format declares which data shapes (table, tree, graph) it supports via `Re
 
 | Format     | Table | Tree | Graph | Module        | Notes                                |
 | ---------- | :---: | :--: | :---: | ------------- | ------------------------------------ |
-| `json`     |  ✅   |  ✅  |  ✅   | root          | Shape-agnostic serialization         |
+| `json`     |  ✅   |  ✅  |  ✅   | serialization | Shape-agnostic serialization         |
 | `yaml`     |  ✅   |  ✅  |  ✅   | serialization | Shape-agnostic serialization         |
 | `toml`     |  ✅   |  ✅  |  ✅   | serialization | Shape-agnostic serialization         |
 | `csv`      |  ✅   |      |       | delimited     | Streaming writer with auto-quoting   |
@@ -18,9 +18,9 @@ Every format declares which data shapes (table, tree, graph) it supports via `Re
 | `xml`      |  ✅   |      |       | markup        | Structured with XML escaping         |
 | `html`     |  ✅   |  ✅  |       | markup        | Styled tables, collapsible trees     |
 | `asciidoc` |  ✅   |      |       | markup        | Pipe-bordered tables                 |
-| `markdown` |  ✅   |      |       | root          | Auto column widths, alignment        |
+| `markdown` |  ✅   |      |       | markdown      | Auto column widths, alignment        |
 | `table`    |  ✅   |      |       | table         | Lipgloss terminal tables             |
-| `tree`     |       |  ✅  |       | root          | ASCII box-drawing with color cycling |
+| `tree`     |       |  ✅  |       | tree          | ASCII box-drawing with color cycling |
 | `d2`       |  ✅   |  ✅  |  ✅   | d2            | SQL tables, 20 node shapes           |
 | `mermaid`  |  ✅   |  ✅  |  ✅   | graph         | Flowcharts with 8 node shapes        |
 | `dot`      |  ✅   |  ✅  |  ✅   | graph         | Graphviz directed graphs             |
@@ -45,7 +45,7 @@ for _, f := range output.FormatsForShape(output.ShapeGraph) {
 
 ## Module Map
 
-The root module (`github.com/larsartmann/go-output`) contains core types, enums, registries, and the `json`/`yaml`/`toml`/`markdown`/`tree` renderers. All other formats live in opt-in sub-modules.
+The root module (`github.com/larsartmann/go-output`) contains core types, enums, registries, and builders — and registers no format itself. Every format's renderer lives in an opt-in sub-module: importing that module is what activates the format (see the Module column above).
 
 | Module           | Purpose                                              |
 | ---------------- | ---------------------------------------------------- |
