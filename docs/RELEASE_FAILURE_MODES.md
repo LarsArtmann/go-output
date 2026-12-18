@@ -4,7 +4,7 @@ Companion to `RELEASE_CHECKLIST.md`. Every entry here is a failure this repo has
 actually hit, with the evidence that proved it and the command that recovers it.
 Read this before a tag push and after any red Release run.
 
-Last verified: 2026-10-20 (v0.38.7 release).
+Last verified: 2026-10-20 (v0.38.7 release); mode 8 added 2026-12-18 (v0.39.0).
 
 ## The one-line summary
 
@@ -24,6 +24,7 @@ redeploy. Always assert the artifacts, not the run colour.
 | 5 | **CI-only gate red at the tag**                     | A gate that exists only in CI (e.g. the 80% coverage threshold) can fail a tag's check permanently.                                                                                                     | v0.38.6 tagged at `daghtml` 77.2%; the fix landed after (`#c3a9094`), so only `v0.38.7` shows green.                                                  |
 | 6 | **Website blocked independently of the Go release** | `Website`/`Build Website` fails while the Go release is fine (e.g. `astro check` rejects `typescript@7`, or `pnpm install --frozen-lockfile` fails because the manifest was bumped without re-locking). | v0.38.6/7: TS 7 rejection; BuildFlow `pnpm-update` manifest bump.                                                                                     |
 | 7 | **Transient network failure mid-run**               | A module zip download fails (`stream error: … INTERNAL_ERROR`), failing the build step.                                                                                                                 | v0.38.7 first attempt, `charmbracelet/x/exp/teatest/v2`.                                                                                              |
+| 8 | **Stale sibling pins at the tag**                    | Every in-repo check and the whole `Release` run are green, yet `go get github.com/larsartmann/go-output/<module>@vX.Y.Z` fails in a consumer: `undefined: output.<NewAPI>` for a sub-module compiled against the previous root, or `invalid version: unknown revision 000000000000` when a sentinel pin shipped. | v0.39.0 (2026-12-18): every pin still at v0.38.7, two sentinels in `d2`; `scripts/verify-consumer-build.sh v0.39.0` reports 13 of 17 modules not consumable. The `replace` directives hide the pins inside the clone, so nothing in-repo can see it. |
 
 ## Publish order (avoids mode 1 by construction)
 
@@ -49,6 +50,7 @@ git push origin 'refs/tags/*vX.Y.Z'   # many tags at once is fine here — no wo
 | Website redeploy     | `gh workflow run website.yml --ref vX.Y.Z` (use `--ref master` if the tag's tree is itself broken)           |
 | Transient failure    | `gh run rerun <run-id> --failed`                                                                             |
 | A red check on a tag | Nothing — cut the next patch release (mode 4/5). Do **not** plan to re-tag.                                  |
+| Broken consumer modules (mode 8) | Cut the next patch release with `scripts/bump-sibling-pins.sh vX.Y.(Z+1)` run BEFORE tagging (checklist step 2b). Until it ships, consumers require the root module and every used sub-module at `vX.Y.Z` explicitly. |
 
 ## Post-release assertions (run these, do not assume)
 
@@ -59,6 +61,7 @@ gh release view "$VERSION" --json tagName --jq .tagName
 gh run list --workflow=release.yml --limit 3        # inspect the CONCLUSION, not the step list
 gh workflow run website.yml --ref "$VERSION"        # then confirm Build + Deploy both succeed
 go list -m -versions github.com/larsartmann/go-output/daghtml | tr ' ' '\n' | grep -qx "$VERSION"  # proxy serves it
+scripts/verify-consumer-build.sh "$VERSION"        # a scratch consumer can go get + compile every module (mode 8)
 ```
 
 Any missing item means the release is not published, regardless of how the
@@ -72,3 +75,6 @@ Any missing item means the release is not published, regardless of how the
   the Release before the tags.
 - v0.38.6 — the newest tag showed a red `Build & Test` check (mode 5) until
   v0.38.7 superseded it.
+- v0.39.0 — tagged with every sibling pin still at v0.38.7 and two sentinels
+  in `d2`; `d2`, `markdown`, `table` and `tui` do not work for consumers
+  (mode 8) until a patch release cut with the pins bumped before tagging.
