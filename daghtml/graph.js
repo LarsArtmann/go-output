@@ -4,11 +4,22 @@
 //
 // options is optional and may set:
 //   direction: "TB" (top-to-bottom, default) or "LR" (left-to-right)
-//   edgeLabels: true to draw Edge.Label text on the edge (default: tooltip only)
+//   showEdgeLabels: true to draw Edge.Label text on the edge (default: tooltip only)
 //   label: accessible name for the graph
 //
 // The function is idempotent: calling it multiple times on the same container
 // is a no-op (it checks for an existing <svg> child).
+// Layout constants (tune these to change the visual density):
+//   nodeH        — node box height in SVG units (32)
+//   padX/padY    — whitespace between the graph and its viewBox edge (50/50)
+//   gapX         — horizontal gap between nodes in the same layer (24)
+//   gapAcross    — gap between layer baselines (48)
+//   narrowCharW  — estimated width of a normal text glyph (7.2)
+//   wideCharW    — estimated width of a CJK/emoji glyph (11)
+//   baryPasses   — adaptive barycenter sweep count: 2 when the graph is
+//                  large (>300 nodes or >800 edges), else 4. Crossing
+//                  reduction quality saturates quickly; large graphs trade
+//                  the last two sweeps for speed.
 function initDAGGraph(containerId, dataScriptId, options) {
   var options = options || {};
   var dir = options.direction || "TB";
@@ -450,7 +461,7 @@ function initDAGGraph(containerId, dataScriptId, options) {
       var title = document.createElementNS(ns, "title");
       title.textContent = chain.label;
       g.appendChild(title);
-      if (options.edgeLabels) {
+      if (options.showEdgeLabels) {
         var a = points[Math.floor((points.length - 1) / 2)],
           b = points[Math.floor((points.length - 1) / 2) + 1];
         var text = document.createElementNS(ns, "text");
