@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/charmbracelet/x/ansi"
 	"charm.land/cvt"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // vtHarness wraps a cvt.Emulator as an io.Writer and provides screen assertion
