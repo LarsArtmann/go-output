@@ -7,75 +7,45 @@ Thank you for your interest in contributing to go-output!
 1. Fork the repository
 2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/go-output.git`
 3. Add the upstream remote: `git remote add upstream https://github.com/larsartmann/go-output.git`
-4. Create a feature branch: `git checkout -b feature/your-feature-name`
+4. Create a feature branch: `git switch -c feature/your-feature-name`
 
 ## Development Setup
 
-This project uses a Go multi-module workspace with 14 independent modules.
+This project is a Go multi-module workspace: 19 modules (the root library plus 18 sub-modules), each with its own `go.mod`.
 
 ### Initial Setup
 
-```bash
-# Create go.work for local development (gitignored)
-cat > go.work << 'EOF'
-go 1.26.3
+The workspace file is generated from the committed template and is gitignored:
 
-use (
-  .
-  ./delimited
-  ./d2
-  ./enum
-  ./escape
-  ./graph
-  ./markup
-  ./plantuml
-  ./serialization
-  ./testhelpers
-  ./testhelpers/graphtest
-  ./table
-  ./integration
-  ./examples
-)
-EOF
+```bash
+nix run .#setup-workspace   # generates go.work from go.work.example
 ```
+
+Without Nix, copy the template by hand: `cp go.work.example go.work`. Every sub-module pins a released sibling version and carries `replace` directives, so with `go.work` present the local tree always wins.
 
 ### Build & Test
 
+Nix is the source of truth. `go build ./...` run from the repository root builds only the root module; the flake apps iterate every module:
+
 ```bash
-# Build all modules (from project root with go.work)
-go build ./...
-
-# Test all modules
-go test ./...
-
-# Test a specific module
-go test ./enum/...
-
-# Test with race detector
-go test -race ./...
-
-# Test with coverage
-go test -cover ./...
-
-# Lint all modules
-golangci-lint run ./...
+nix develop       # Dev shell (Go 1.27, golangci-lint, gopls)
+nix run .#build   # Build all 19 modules
+nix run .#test    # Test all 19 modules
+nix run .#lint    # golangci-lint across all modules
 ```
 
-### Per-Module Commands (without go.work)
-
-Each module is standalone and can be built/tested independently:
+Without Nix, run `go` from inside the module you are changing (with `go.work` present):
 
 ```bash
-cd table && go test ./... && cd ..
+cd table && go test ./...
 ```
 
 ### Tidy Dependencies
 
-After changing imports, tidy each affected module:
+After changing imports, tidy every module at once:
 
 ```bash
-go mod tidy                    # Root module
-cd enum && go mod tidy && cd ..    # Sub-module
+nix run .#tidy   # go mod tidy across all 19 modules
 ```
 
 ## Making Changes
@@ -111,27 +81,21 @@ Examples:
 All changes must pass tests:
 
 ```bash
-# Run all tests
-go test ./...
+nix run .#test             # all 19 modules
+nix run .#test-race        # race detector on nom + tui (the concurrency-sensitive modules)
+nix run .#test-race-all    # race detector on every module (slower)
 
-# Run tests with coverage
-go test -cover ./...
-
-# Run race detector
-go test -race ./...
-
-# Run fuzz tests
-go test -fuzz=FuzzParseOutputFormat -fuzztime=1m .
-go test -fuzz=FuzzMarkdownTable -fuzztime=1m .
+# Fuzz one target (run inside its module, here markdown/)
+go test -fuzz=FuzzMarkdownTable -fuzztime=1m
 ```
 
 ## Code Quality
 
-- All code must pass `golangci-lint run`
-- File size limit: 350 lines
-- Test coverage target: 90%+
-- No code duplication (threshold: 30 tokens)
-- Sub-modules must not import `internal/` packages from root
+- All code must pass `nix run .#lint` (golangci-lint across every module)
+- Test coverage floor: 80% per module (enforced in CI and by `scripts/pre-tag-check.sh`)
+- No production-code duplication at the `art-dupl -t 4` gate ([ADR 005](docs/adr/005-duplication-thresholds.md))
+- File size: 800 lines is a warn-only threshold; split a file when it carries two responsibilities, not because of its line count
+- Sub-modules must not import `internal/` packages from root (Go forbids it)
 
 ## Pull Request Process
 

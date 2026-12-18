@@ -49,6 +49,9 @@ func getTableMarshaler(format Format) (TableMarshaler, bool) {
 // It supports all registered formats when respective sub-modules are imported.
 // With all sub-modules imported, all 16 formats are available:
 // table, json, csv, tsv, markdown, xml, d2, yaml, html, tree, mermaid, dot, jsonl, asciidoc, toml, plantuml.
+//
+// A format whose sub-module was not imported returns an
+// *UnsupportedFormatError that names the import which registers it.
 func RenderTable(data *Table, format Format, opts RenderOptions) error {
 	if data == nil {
 		return nil
@@ -70,13 +73,46 @@ func RenderTable(data *Table, format Format, opts RenderOptions) error {
 	return &UnsupportedFormatError{Format: format}
 }
 
-// UnsupportedFormatError is returned when RenderTable cannot handle a format.
+// UnsupportedFormatError is returned when RenderTable or RenderUnknown finds
+// no renderer for a format. For a built-in format that normally means the
+// sub-module providing it was not imported, and Error names that import.
+// Consumers extract it with errors.AsType[*UnsupportedFormatError](err).
 type UnsupportedFormatError struct {
 	Format Format
+
+	// unknownData marks errors raised by RenderUnknown, whose calls only a
+	// format that renders arbitrary data can ever serve.
+	unknownData bool
 }
 
+// Error describes what is missing and, for built-in formats, the import
+// that fixes it.
 func (e *UnsupportedFormatError) Error() string {
-	return fmt.Sprintf("render table data: format %q not supported", e.Format)
+	subject := "table data"
+	if e.unknownData {
+		subject = "data"
+	}
+
+	return fmt.Sprintf("render %s: %s", subject, e.diagnosis())
+}
+
+func (e *UnsupportedFormatError) diagnosis() string {
+	provider, known := formatProviders[e.Format]
+	if !known {
+		return fmt.Sprintf("format %q is not supported: no renderer is registered", e.Format)
+	}
+
+	if e.unknownData && provider.unknown == "" {
+		return fmt.Sprintf("format %q does not render arbitrary data; build a Table and call RenderTable", e.Format)
+	}
+
+	module := provider.table
+	if e.unknownData {
+		module = provider.unknown
+	}
+
+	return fmt.Sprintf("format %q is not activated: import %q to register its renderer",
+		e.Format, moduleImportPath(module))
 }
 
 // UnknownRenderer renders arbitrary data (any) in a specific format to a writer.
@@ -96,8 +132,10 @@ func getUnknownRenderer(format Format) (UnknownRenderer, bool) {
 }
 
 // RenderUnknown renders arbitrary data in the given format and writes to w (or os.Stdout).
-// Supports formats that registered an UnknownRenderer (typically JSON, YAML, TOML).
-// Returns UnsupportedFormatError if no renderer is registered for the format.
+// It supports the formats that registered an UnknownRenderer when their
+// sub-module is imported: json, yaml, toml and jsonl (all from serialization).
+// A format that cannot render arbitrary data, or one whose sub-module was not
+// imported, returns an *UnsupportedFormatError explaining which.
 func RenderUnknown(data any, format Format, opts RenderOptions) error {
 	w := opts.Writer
 	if w == nil {
@@ -108,7 +146,7 @@ func RenderUnknown(data any, format Format, opts RenderOptions) error {
 		return m(w, data, opts)
 	}
 
-	return &UnsupportedFormatError{Format: format}
+	return &UnsupportedFormatError{Format: format, unknownData: true}
 }
 
 // RegisteredTableMarshalFormats returns all formats with registered TableMarshalers.
