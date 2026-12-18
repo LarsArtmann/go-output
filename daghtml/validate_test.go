@@ -9,7 +9,9 @@ import (
 func TestValidate_Clean(t *testing.T) {
 	t.Parallel()
 
-	if issues := sampleDAG().Validate(); len(issues) != 0 {
+	issues := sampleDAG().Validate()
+
+	if len(issues) != 0 {
 		t.Errorf("sampleDAG should validate clean, got %v", issues)
 	}
 }
@@ -19,6 +21,7 @@ func TestValidate_DuplicateNode(t *testing.T) {
 
 	dag := DAG{Nodes: []Node{{ID: "a", Label: "A"}, {ID: "a", Label: "A2"}}}
 	issues := dag.Validate()
+
 	if len(issues) != 1 || issues[0].Kind != "duplicate-node" || issues[0].Subject != "a" {
 		t.Fatalf("expected one duplicate-node issue for a, got %v", issues)
 	}
@@ -32,6 +35,7 @@ func TestValidate_UnknownEndpoint(t *testing.T) {
 		Edges: []Edge{{From: "a", To: "ghost"}},
 	}
 	issues := dag.Validate()
+
 	if len(issues) != 1 || issues[0].Kind != "unknown-endpoint" {
 		t.Fatalf("expected one unknown-endpoint issue, got %v", issues)
 	}
@@ -49,6 +53,7 @@ func TestValidate_SelfLoopAndDuplicateEdge(t *testing.T) {
 		Edges: []Edge{{From: "a", To: "a"}, {From: "a", To: "b"}, {From: "a", To: "b"}},
 	}
 	kinds := map[string]int{}
+
 	for _, issue := range dag.Validate() {
 		kinds[issue.Kind]++
 	}
@@ -117,8 +122,8 @@ func TestRender_InvalidOptions(t *testing.T) {
 			continue
 		}
 
-		var optErr *InvalidOptionError
-		if !errors.As(err, &optErr) {
+		optErr, ok := errors.AsType[*InvalidOptionError](err)
+		if !ok {
 			t.Errorf("%s: expected *InvalidOptionError, got %T", tc.name, err)
 		} else if !strings.Contains(optErr.Error(), tc.want) {
 			t.Errorf("%s: error %q should name %q", tc.name, optErr.Error(), tc.want)
