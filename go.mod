@@ -2,6 +2,8 @@ module github.com/larsartmann/go-output
 
 go 1.27
 
+toolchain go1.27.5
+
 require (
 	github.com/larsartmann/go-branded-id v0.8.0
 	github.com/larsartmann/go-output/testhelpers v0.38.7

@@ -2,6 +2,8 @@ module github.com/larsartmann/go-output/markdown
 
 go 1.27
 
+toolchain go1.27.5
+
 require (
 	github.com/larsartmann/go-output v0.38.7
 	github.com/larsartmann/go-output/escape v0.38.7
