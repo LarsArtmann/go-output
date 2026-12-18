@@ -42,4 +42,34 @@
 // [GraphHTML] instead of [Render]. The host page must define the CSS
 // custom properties (--bg, --surface, --accent, etc.) or include the
 // graph CSS via [StyleSheet].
+//
+// # Content Security Policy
+//
+// [Render] and [GraphHTML] emit executable inline scripts, so a host page
+// whose policy has no 'unsafe-inline' needs nonce-based CSP. Pass the
+// per-response nonce the page's other inline scripts already carry:
+//
+//	section, err := daghtml.GraphHTML(dag, daghtml.WithNonce(nonce))
+//
+// Both executable scripts (and, in [Render]'s page, the <style> element)
+// then carry nonce="…", and [Render]'s own policy allows 'nonce-…' instead
+// of 'unsafe-inline'. A nonce outside the CSP grammar (base64 characters
+// plus at most two trailing '=') is rejected with an [*InvalidOptionError]
+// instead of producing a page the browser silently refuses to initialize.
+// The JSON data block is a non-executing script element and needs no nonce.
+//
+// # Static asset instead of an inline script
+//
+// A page that embeds several graphs pays the library script once per graph
+// while it is inlined. Serve [Script] from a cacheable URL and pass that
+// URL to [WithScriptSrc]: the section then references the file and still
+// owns the data block and the init call, nonce included.
+//
+//	mux.HandleFunc("/static/dag.js", func(w http.ResponseWriter, _ *http.Request) {
+//		_, _ = io.WriteString(w, daghtml.Script())
+//	})
+//	section, err := daghtml.GraphHTML(dag,
+//		daghtml.WithScriptSrc("/static/dag.js"), daghtml.WithNonce(nonce))
+//
+// Nothing of the graph section has to be rebuilt by hand.
 package daghtml

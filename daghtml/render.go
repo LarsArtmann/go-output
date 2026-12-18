@@ -124,6 +124,7 @@ func prepareRender(opts []Option, dag DAG) (pageData, error) {
 		Height:      cfg.height,
 		Footer:      cfg.footer,
 		Nonce:       cfg.nonce,
+		ScriptSrc:   cfg.scriptSrc,
 		Direction:   cfg.direction.jsDirection(),
 		ShowLabels:  cfg.showLabels,
 		EmptyHint:   cfg.emptyHint,
