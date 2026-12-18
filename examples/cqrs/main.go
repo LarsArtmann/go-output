@@ -37,6 +37,27 @@ func main() {
 		os.Exit(1)
 	}
 
+	// ── Typed cells: a number stays a number in data formats ──
+	timings := output.NewTableBuilder().
+		SetHeaders("Step", "Seconds").
+		AddRowCells(output.TextCell("Fetch"), output.NumberCell(0.3)).
+		AddRowCells(output.TextCell("Build"), output.NumberCell(2.1)).
+		Build()
+
+	fmt.Println("=== JSON (typed cells) ===")
+
+	if err := serialization.WriteJSON(os.Stdout, timings); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	fmt.Println("=== CSV (typed cells) ===")
+
+	if err := delimited.WriteCSV(os.Stdout, timings); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
 	// ── Tree: Build → Freeze → Render ──
 	root := output.NewTreeBuilder().
 		SetRoot("ci", "CI Pipeline").
