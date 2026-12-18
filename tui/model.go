@@ -106,6 +106,10 @@ func (m *ProgressModel) handleKeyPress( //nolint:cyclop // key dispatch switch
 		if m.displayMode == DisplayModeNOM && m.dependencyTree != nil {
 			m.dotExportPath = exportDOTToTemp(m.dependencyTree)
 		}
+	case "H":
+		if m.displayMode == DisplayModeNOM && m.dependencyTree != nil {
+			m.htmlExportPath = exportHTMLToTemp(m.dependencyTree)
+		}
 	}
 
 	return m, nil

@@ -229,6 +229,7 @@ func (m *ProgressModel) renderHelpOverlay() string {
 		"  L           Toggle tree / layered mode",
 		"  C           Toggle critical-path-only filter",
 		"  D           Export DAG to DOT file",
+		"  H           Export DAG as interactive HTML (daghtml)",
 		"  ?           Toggle this help",
 		"  q / ctrl+c  Quit",
 	}

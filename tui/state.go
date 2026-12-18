@@ -134,4 +134,7 @@ type ProgressModel struct {
 	criticalPathFilter bool
 	// dotExportPath holds the last DOT export path (for user feedback).
 	dotExportPath string
+
+	// htmlExportPath holds the last daghtml HTML export path.
+	htmlExportPath string
 }
