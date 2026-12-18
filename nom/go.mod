@@ -2,8 +2,6 @@ module github.com/larsartmann/go-output/nom
 
 go 1.27
 
-toolchain go1.27.5
-
 require (
 	charm.land/cvt v1.0.1
 	charm.land/lipgloss/v2 v2.1.1
