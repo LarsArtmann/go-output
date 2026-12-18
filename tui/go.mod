@@ -2,8 +2,6 @@ module github.com/larsartmann/go-output/tui
 
 go 1.27
 
-toolchain go1.27.5
-
 require (
 	charm.land/bubbletea/v2 v2.3.0
 	charm.land/cvt v1.0.1
