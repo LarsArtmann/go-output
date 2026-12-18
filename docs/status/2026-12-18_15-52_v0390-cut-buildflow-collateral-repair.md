@@ -76,7 +76,7 @@ the GitHub Release recovery, and the full BuildFlow auto-fix collateral repair.
    corpus was one formatting pass away from red the whole time. My restore fixed
    it, but the exclusion should have existed before the first archived report.
 5. **TODO header miscounted to 6** for one commit (strike-detection regex counted a
-   row whose ~~ sat in the status cell); caught and corrected to 7, but sloppy.
+   row whose double-tilde marker sat in the status cell); caught and corrected to 7, but sloppy.
 6. **Daemon commit-message mangling**: my restores landed under generated messages
    ("docs: annotate archived status reports…") — history is misleading though the
    content is correct.
