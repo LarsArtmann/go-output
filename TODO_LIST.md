@@ -1,7 +1,7 @@
 # TODO_LIST.md — go-output
 
 **Last updated:** 2026-12-17
-**Open items:** 6
+**Open items:** 7
 
 ---
 
