@@ -10,8 +10,8 @@ require (
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/x/ansi v0.12.1
 	github.com/charmbracelet/x/exp/golden v0.1.0
-	github.com/larsartmann/go-output v0.38.7
-	github.com/larsartmann/go-output/testhelpers v0.38.7
+	github.com/larsartmann/go-output v0.39.0
+	github.com/larsartmann/go-output/testhelpers v0.39.0
 	github.com/onsi/gomega v1.44.0
 	golang.org/x/term v0.47.0
 )
