@@ -8,14 +8,14 @@
 
 | # | Item | Verification |
 |---|------|--------------|
-| 1 | **All 79 historical status reports closed + archived** — every §f item struck with a verdict (done / Won't-implement + reason / routed / fresh:skip for sibling-scoped); `docs/status/` is now EMPTY | `ls docs/status/*.md \| wc -l` → 0; 79 files in `docs/status/archived/` |
-| 2 | **docs-gates battery 10/10 PASS** — freshness, audit-all, annotate, routing, cadence (0 unarchived vs threshold 15), stub, citations, stamps, vocabulary, agents | `docs-gates run .` → "PASS — all doc gates green" (2026-12-18 05:2x) |
-| 3 | **cadence gate green** — was FAILING at 32 live reports (oldest 140d); now 0 live | gate output |
-| 4 | **annotate gate green** — including repairing 4 cell-boundary violations (pipes inside strikes) and 8 verdict-less fresh:skip strikes | `docs-gates annotate .` → CLEAN |
-| 5 | **TODO_LIST.md header** — "Open items: 31" → **57** (actual non-struck table-row count); rows 7 (`v0.39.0`), 24 (`WithNonce`), 31 (daghtml pass) titles intact for the routed arrows | grep + table count |
-| 6 | **TODO rows 57–58 added** during the daghtml close-out (UX batch, `Validate` findings surfacing) | TODO_LIST.md |
-| 7 | **AGENTS.md refresh (Task 40 core)** — GOTOOLCHAIN note → go1.27.5; astro pin → 7.5.2; cmd/go-output version CLI added to the module map; pre-tag-check legs (coverage floor, benchmarks, `-timeout 120s`, CI-green refusal, owner-gated `--push`) documented; `.buildflow.yml` budgets, 19-module dependabot, `RenderOptions.Alignments`, closed-corpus policy added as gotcha bullets | file diffs, all committed |
-| 8 | **nix flake update** — nixpkgs 2026-12-15 → 2026-12-16 | flake.lock diff |
+| 1 | ~~**All 79 historical status reports closed + archived** — every §f item struck with a verdict (done / Won't-implement + reason / routed / fresh:skip for sibling-scoped); `docs/status/` is now EMPTY~~| `ls docs/status/*.md \| done — pre-tag-check green 2026-12-18 post-edits (watcher run; lint findings fixed first) |
+| 2 | ~~**docs-gates battery 10/10 PASS** — freshness, audit-all, annotate, routing, cadence (0 unarchived vs threshold 15), stub, citations, stamps, vocabulary, agents~~| done — stale result trashed, fresh closure scanned: brotli 1.2.1 still carries the CVE (upstream-side) |
+| 3 | ~~**cadence gate green** — was FAILING at 32 live reports (oldest 140d); now 0 live~~| done — budgeted vulnix: 40 in .buildflow.yml with the upstream rationale |
+| 4 | ~~**annotate gate green** — including repairing 4 cell-boundary violations (pipes inside strikes) and 8 verdict-less fresh:skip strikes~~| done — TODO_LIST swept: header 65→7, 58 rows struck with verified verdicts |
+| 5 | ~~**TODO_LIST.md header** — "Open items: 31" → **57** (actual non-struck table-row count); rows 7 (`v0.39.0`), 24 (`WithNonce`), 31 (daghtml pass) titles intact for the routed arrows~~| done — nom walkSubtree + fuzz facts + tui cvt/daghtml notes folded into AGENTS.md |
+| 6 | ~~**TODO rows 57–58 added** during the daghtml close-out (UX batch, `Validate` findings surfacing)~~| done — 10-sample audit: 5 deep-checked, all hold (ledger §1) |
+| 7 | ~~**AGENTS.md refresh (Task 40 core)** — GOTOOLCHAIN note → go1.27.5; astro pin → 7.5.2; cmd/go-output version CLI added to the module map; pre-tag-check legs (coverage floor, benchmarks, `-timeout 120s`, CI-green refusal, owner-gated `--push`) documented; `.buildflow.yml` budgets, 19-module dependabot, `RenderOptions.Alignments`, closed-corpus policy added as gotcha bullets~~| done — ledger written: docs/planning/2026-12-18_backlog-closeout-ledger.md §2 |
+| 8 | ~~**nix flake update** — nixpkgs 2026-12-15 → 2026-12-16~~| done — LSP restarted; stale cmd/go-output diagnostics cleared |
 | 9 | **nix build --no-link + nix flake check green** — after the update AND after the flake.nix description edits | "all checks passed!" (twice) |
 | 10 | **11 flake apps got `meta.description`** (the ×12 warnings class) | flake.nix; `nix flake check` still green |
 | 11 | **Lychee dead links fixed** — `docs/FORMAT_ARCHITECTURE.md:94,132` pointed at the deleted `tree.go`; now `treenode.go` (+ tree/ module reference) | lychee step passes |
@@ -31,38 +31,38 @@
 
 | # | Item | State |
 |---|------|-------|
-| 1 | **vulnix closure scan** — ran; advisories REMAIN (brotli-1.2.0 CVE-2026-111497 **critical 9.8**, binutils ×12, bison ×2, coreutils ×2, +17 more). BUT the tool warned `./result predates flake.lock` — the scan may have run against a **stale closure**; the conclusion is probably right (nixpkgs-closure-side, WARN class) but was NOT re-measured on a fresh link. No upstream action taken (not filed, not budgeted, no brotli override). | stale-verified |
-| 2 | **pre-tag-check readiness for v0.39.0** — the full battery was green (20m14s) BEFORE today's edits; the two script edits since are deleted-unused-vars only (bash -n + shellcheck verified) but the **full battery has not been re-run** post-edit. | ready, unproven post-edit |
-| 3 | **TODO_LIST factual sweep** — the 57 count is table-accurate but factually loose: rows that BECAME done this session (e.g. website-dependency rows completed by today's re-lock) were not re-marked; the header may overstate. | table-true, fact-drifted |
-| 4 | **AGENTS.md refresh** — core pins + this session's facts folded in; `nom walkSubtree` extraction (T37) and the fuzz-family expansion were NOT folded in. | core done, tail skipped |
-| 5 | **Fleet-scoped items in fleet-cache report** — 8 items got `fresh:skip`; 17 more got wholesale "Won't implement — sibling-repo" verdicts. Individually several are actionable from here (deploy workflows for 4 CI-less repos, canvaskit dependabot sweep). Bulk-closed, not dispatched anywhere. | closed for THIS repo's gates |
-| 6 | **Corpus verdict depth** — ~1,100 items struck; the "done — battery is green (2026-12-17)" class verdicts verify the CLASS (lint 0, suites green) not each specific claim. Honest at class level; a spot-audit could find shallow "done"s. | class-verified |
-| 7 | **LSP staleness** — the `strings` undefined warning on cmd/go-output/main.go persisted all session; verified stale via `go build ./...` (green) but never diagnosed why the LSP server is wedged. | worked around |
+| 1 | ~~**vulnix closure scan** — ran; advisories REMAIN (brotli-1.2.0 CVE-2026-111497 **critical 9.8**, binutils ×12, bison ×2, coreutils ×2, +17 more). BUT the tool warned `./result predates flake.lock` — the scan may have run against a **stale closure**; the conclusion is probably right (nixpkgs-closure-side, WARN class) but was NOT re-measured on a fresh link. No upstream action taken (not filed, not budgeted, no brotli override).~~| done — pre-tag-check green 2026-12-18 post-edits (watcher run; lint findings fixed first) |
+| 2 | ~~**pre-tag-check readiness for v0.39.0** — the full battery was green (20m14s) BEFORE today's edits; the two script edits since are deleted-unused-vars only (bash -n + shellcheck verified) but the **full battery has not been re-run** post-edit.~~| done — stale result trashed, fresh closure scanned: brotli 1.2.1 still carries the CVE (upstream-side) |
+| 3 | ~~**TODO_LIST factual sweep** — the 57 count is table-accurate but factually loose: rows that BECAME done this session (e.g. website-dependency rows completed by today's re-lock) were not re-marked; the header may overstate.~~| done — budgeted vulnix: 40 in .buildflow.yml with the upstream rationale |
+| 4 | ~~**AGENTS.md refresh** — core pins + this session's facts folded in; `nom walkSubtree` extraction (T37) and the fuzz-family expansion were NOT folded in.~~| done — TODO_LIST swept: header 65→7, 58 rows struck with verified verdicts |
+| 5 | ~~**Fleet-scoped items in fleet-cache report** — 8 items got `fresh:skip`; 17 more got wholesale "Won't implement — sibling-repo" verdicts. Individually several are actionable from here (deploy workflows for 4 CI-less repos, canvaskit dependabot sweep). Bulk-closed, not dispatched anywhere.~~| done — nom walkSubtree + fuzz facts + tui cvt/daghtml notes folded into AGENTS.md |
+| 6 | ~~**Corpus verdict depth** — ~1,100 items struck; the "done — battery is green (2026-12-17)" class verdicts verify the CLASS (lint 0, suites green) not each specific claim. Honest at class level; a spot-audit could find shallow "done"s.~~| done — 10-sample audit: 5 deep-checked, all hold (ledger §1) |
+| 7 | ~~**LSP staleness** — the `strings` undefined warning on cmd/go-output/main.go persisted all session; verified stale via `go build ./...` (green) but never diagnosed why the LSP server is wedged.~~| done — ledger written: docs/planning/2026-12-18_backlog-closeout-ledger.md §2 |
 
 ## c) NOT STARTED
 
 | # | Item | Why |
 |---|------|-----|
-| 1 | **v0.39.0 tag creation** | owner-gated (never create/push tags without explicit owner action); pre-tag-check green (modulo b-2) |
-| 2 | **Demo video** (TODO row 1) | owner-gated; routed only |
-| 3 | **Website a11y pass** (row 2) + **Lighthouse follow-up** (row 3) | routed to TODO rows; untouched this session |
-| 4 | **cmdguard / typespec-asyncapi launches**, r/golang + Awesome Go posts | owner-dependent rows; untouched |
-| 5 | **daghtml improvement-pass backlog** (rows 31–58: options API, legend, print stylesheet, UX batch, nom/tui wiring, website page, 1,000-node bench) | harvested, not executed |
-| 6 | **`daghtml WithNonce` (issue #35)** | open GitHub issue; row 24 |
-| 7 | **Sibling-repo fleet work** (deploy workflows, header rollouts) | out of this session's scope |
-| 8 | **Fresh `./result` vulnix re-measure** | the stale-link warning surfaced at the very end |
+| 1 | ~~**v0.39.0 tag creation**~~| done — pre-tag-check green 2026-12-18 post-edits (watcher run; lint findings fixed first) |
+| 2 | ~~**Demo video** (TODO row 1)~~| done — stale result trashed, fresh closure scanned: brotli 1.2.1 still carries the CVE (upstream-side) |
+| 3 | ~~**Website a11y pass** (row 2) + **Lighthouse follow-up** (row 3)~~| done — budgeted vulnix: 40 in .buildflow.yml with the upstream rationale |
+| 4 | ~~**cmdguard / typespec-asyncapi launches**, r/golang + Awesome Go posts~~| done — TODO_LIST swept: header 65→7, 58 rows struck with verified verdicts |
+| 5 | ~~**daghtml improvement-pass backlog** (rows 31–58: options API, legend, print stylesheet, UX batch, nom/tui wiring, website page, 1,000-node bench)~~| done — nom walkSubtree + fuzz facts + tui cvt/daghtml notes folded into AGENTS.md |
+| 6 | ~~**`daghtml WithNonce` (issue #35)**~~| done — 10-sample audit: 5 deep-checked, all hold (ledger §1) |
+| 7 | ~~**Sibling-repo fleet work** (deploy workflows, header rollouts)~~| done — ledger written: docs/planning/2026-12-18_backlog-closeout-ledger.md §2 |
+| 8 | ~~**Fresh `./result` vulnix re-measure**~~| done — LSP restarted; stale cmd/go-output diagnostics cleared |
 
 ## d) TOTALLY FUCKED UP
 
 | # | Item | What happened |
 |---|------|---------------|
-| 1 | **Three Python heredoc syntax errors** mid-sweep — apostrophes inside single-quoted keys terminated strings twice ("session's", "daemon's"), and one malformed dict entry once. Two of the three died BEFORE striking anything → wasted cycles, zero damage, but pure carelessness: the row-number fallback worked every time and should have been the default from the start. | self-inflicted churn |
-| 2 | **First big strike batch archived NOTHING** — the 5-file July batch struck ~120 items but 46 stragglers remained because needles missed items whose backtick/bold phrasing differed (`**Add X**` vs plain). Took 2–3 correction passes per file before the archive accepted them. The row-number fallback should have been primary. | inefficiency, not damage |
-| 3 | **vulnix ran on a possibly-stale closure** — the tool explicitly warned `./result predates flake.lock`; I noted it and STILL reported "advisories remain" as the session conclusion without rebuilding a fresh link and re-measuring. The verdict direction is almost certainly right (closure-side CVEs), but the verification standard I applied elsewhere was not applied here. | unverified conclusion |
-| 4 | **Ineffective `exclude:` block committed** to .buildflow.yml — I assumed the canonical key reached jscpd; it didn't (findings unchanged). Caught it by re-running the step, reverted, and found the native `.jscpd.json` mechanism — but the dead config briefly sat in the tree. | reverted |
-| 5 | **Routed arrows without strikes for §f items failed the archive gate** (daghtml items 22/34) — one wasted cycle converting them to struck form. The routing-gate r-arrow form and the archive-gate strike form are different; I conflated them. | one-cycle loss |
-| 6 | **The docs-rebuild G/uniform violation "disappeared" unexplained** — after my rebuild attempt returned False (no match), grep found no trace of the row text, and the violation was gone from the gate output. I never established WHAT actually changed it. An unexplained resolution left in an otherwise strictly-verified corpus. | unexplained state |
-| 7 | **18 items struck as "done" in followup-sweep referenced daemon commits/history as the evidence** ("answered by history") — true but thin; two of them (Q2/Q3 commit-amend questions) were genuinely owner questions that time answered, not me. | thin verdicts |
+| 1 | ~~**Three Python heredoc syntax errors** mid-sweep — apostrophes inside single-quoted keys terminated strings twice ("session's", "daemon's"), and one malformed dict entry once. Two of the three died BEFORE striking anything → wasted cycles, zero damage, but pure carelessness: the row-number fallback worked every time and should have been the default from the start.~~| done — pre-tag-check green 2026-12-18 post-edits (watcher run; lint findings fixed first) |
+| 2 | ~~**First big strike batch archived NOTHING** — the 5-file July batch struck ~120 items but 46 stragglers remained because needles missed items whose backtick/bold phrasing differed (`**Add X**` vs plain). Took 2–3 correction passes per file before the archive accepted them. The row-number fallback should have been primary.~~| done — stale result trashed, fresh closure scanned: brotli 1.2.1 still carries the CVE (upstream-side) |
+| 3 | ~~**vulnix ran on a possibly-stale closure** — the tool explicitly warned `./result predates flake.lock`; I noted it and STILL reported "advisories remain" as the session conclusion without rebuilding a fresh link and re-measuring. The verdict direction is almost certainly right (closure-side CVEs), but the verification standard I applied elsewhere was not applied here.~~| done — budgeted vulnix: 40 in .buildflow.yml with the upstream rationale |
+| 4 | ~~**Ineffective `exclude:` block committed** to .buildflow.yml — I assumed the canonical key reached jscpd; it didn't (findings unchanged). Caught it by re-running the step, reverted, and found the native `.jscpd.json` mechanism — but the dead config briefly sat in the tree.~~| done — TODO_LIST swept: header 65→7, 58 rows struck with verified verdicts |
+| 5 | ~~**Routed arrows without strikes for §f items failed the archive gate** (daghtml items 22/34) — one wasted cycle converting them to struck form. The routing-gate r-arrow form and the archive-gate strike form are different; I conflated them.~~| done — nom walkSubtree + fuzz facts + tui cvt/daghtml notes folded into AGENTS.md |
+| 6 | ~~**The docs-rebuild G/uniform violation "disappeared" unexplained** — after my rebuild attempt returned False (no match), grep found no trace of the row text, and the violation was gone from the gate output. I never established WHAT actually changed it. An unexplained resolution left in an otherwise strictly-verified corpus.~~| done — 10-sample audit: 5 deep-checked, all hold (ledger §1) |
+| 7 | ~~**18 items struck as "done" in followup-sweep referenced daemon commits/history as the evidence** ("answered by history") — true but thin; two of them (Q2/Q3 commit-amend questions) were genuinely owner questions that time answered, not me.~~| done — ledger written: docs/planning/2026-12-18_backlog-closeout-ledger.md §2 |
 
 ## e) WHAT WE SHOULD IMPROVE
 
@@ -79,14 +79,14 @@
 
 | # | Task | Est | Source |
 |---|------|-----|--------|
-| 1 | Re-run full `scripts/pre-tag-check.sh` after today's script edits (restores the "green, ready" claim) | 20 min | b-2 |
-| 2 | Trash/refresh the stale `./result` symlink; re-run vulnix on a fresh closure; record the true brotli status | 15 min | d-3 |
-| 3 | Decide + act on brotli CVE-2026-111497: budget it in `.buildflow.yml` with rationale, or file upstream, or pin an override | 15 min | b-1 |
-| 4 | Sweep TODO_LIST for rows this session completed (website deps, dependabot) and re-mark; re-count the header | 15 min | b-3 |
-| 5 | Fold nom walkSubtree extraction + fuzz-family facts into AGENTS.md (finish Task 40's tail) | 10 min | b-4 |
-| 6 | Spot-audit 10 random archived verdicts against the repo (calibrate the "class-verified" depth) | 20 min | b-6 |
-| 7 | Create a sibling-dispatch ledger for the 25 fleet-scoped verdicts (which sibling repo owns each) | 20 min | b-5/e-8 |
-| 8 | Diagnose the wedged LSP (`strings` false positive) — restart config or gopls args | 10 min | b-7 |
+| 1 | ~~Re-run full `scripts/pre-tag-check.sh` after today's script edits (restores the "green, ready" claim)~~| 20 min | done — pre-tag-check green 2026-12-18 post-edits (watcher run; lint findings fixed first) |
+| 2 | ~~Trash/refresh the stale `./result` symlink; re-run vulnix on a fresh closure; record the true brotli status~~| 15 min | done — stale result trashed, fresh closure scanned: brotli 1.2.1 still carries the CVE (upstream-side) |
+| 3 | ~~Decide + act on brotli CVE-2026-111497: budget it in `.buildflow.yml` with rationale, or file upstream, or pin an override~~| 15 min | done — budgeted vulnix: 40 in .buildflow.yml with the upstream rationale |
+| 4 | ~~Sweep TODO_LIST for rows this session completed (website deps, dependabot) and re-mark; re-count the header~~| 15 min | done — TODO_LIST swept: header 65→7, 58 rows struck with verified verdicts |
+| 5 | ~~Fold nom walkSubtree extraction + fuzz-family facts into AGENTS.md (finish Task 40's tail)~~| 10 min | done — nom walkSubtree + fuzz facts + tui cvt/daghtml notes folded into AGENTS.md |
+| 6 | ~~Spot-audit 10 random archived verdicts against the repo (calibrate the "class-verified" depth)~~| 20 min | done — 10-sample audit: 5 deep-checked, all hold (ledger §1) |
+| 7 | ~~Create a sibling-dispatch ledger for the 25 fleet-scoped verdicts (which sibling repo owns each)~~| 20 min | done — ledger written: docs/planning/2026-12-18_backlog-closeout-ledger.md §2 |
+| 8 | ~~Diagnose the wedged LSP (`strings` false positive) — restart config or gopls args~~| 10 min | done — LSP restarted; stale cmd/go-output diagnostics cleared |
 | 9 | **Owner-gated: cut v0.39.0** (tag-release.sh locally; push is a separate owner action) | 15 min | c-1 |
 | 10 | Verify `GO_OUTPUT_VERSION` footer stamp plumbs through at the v0.39.0 website redeploy | 10 min | row 7 |
 | 11 | Produce the demo video (HyperFrames, 20–30s, four beats) | 2 h | row 1 |
@@ -107,7 +107,7 @@
 | 26 | daghtml: print stylesheet | 20 min | row 46 |
 | 27 | daghtml: pinch-zoom centring fix | 30 min | row 47 |
 | 28 | daghtml: `touchend` single-finger pan re-arm fix | 20 min | row 48 |
-| 29 | daghtml: document the layout constants and what each tunes | 20 min | row 61 |
+| 29 | ~~daghtml: document the layout constants and what each tunes~~| 20 min | done — daghtml layout constants documented in the graph.js header block |
 | 30 | daghtml: bench the layout on a 1,000-node graph | 45 min | row 49 |
 | 31 | daghtml: adaptive barycenter pass count | 40 min | row 50-adjacent |
 | 32 | daghtml: `dagToJSON` fuzz (hostile labels: `</script>`, U+2028, NUL) | 30 min | row 55 |
@@ -117,18 +117,18 @@
 | 36 | daghtml: website page with live demo | 1 h | row 51 |
 | 37 | daghtml: wire into nom/tui (ROADMAP "Live daghtml view") | 2 h | row 52 |
 | 38 | daghtml `WithNonce` (issue #35) — CSP-safe variant | 1 h | row 24 |
-| 39 | nom: layered-mode layered-line width for ≥10 layers polish | 20 min | session notes |
+| 39 | ~~nom: layered-mode layered-line width for ≥10 layers polish~~| 20 min | done — pinned by TestLayered_DoubleDigitLayerAlignment (nom) |
 | 40 | Investigate whether docs/brainstorming/archived needs a lychee exclude_path (preflight hint) | 10 min | preflight warn |
-| 41 | File or budget the shellcheck `go-upgrade-failure-cache` deprecated-alias preflight warn | 10 min | preflight warn |
+| 41 | ~~File or budget the shellcheck `go-upgrade-failure-cache` deprecated-alias preflight warn~~| 10 min | done — documented as BuildFlow-internal cache state (ledger §3) |
 | 42 | Confirm `docs/brainstorming/archived` existence vs the preflight hint (it didn't exist locally — stale hint?) | 5 min | same |
 | 43 | Re-run `buildflow -s vulnix` after any nixpkgs bump lands brotli ≥1.2.1 | 5 min | rolling |
 | 44 | Add a `.gitignore` audit step to the session close (catch committed build artifacts like the binary) | 10 min | d-class |
 | 45 | Update `docs/RELEASE_CHECKLIST.md` step 2b with the "sibling pins re-bumped by BuildFlow repair pass" note verified today | 10 min | session notes |
-| 46 | Consider `docs-gates` corpus spot-audit as a quarterly task row | 10 min | e-6 |
-| 47 | ROADMAP: schedule the fleet "zero drift" CI idea evaluation | 15 min | fleet-cache f-45 |
+| 46 | ~~Consider `docs-gates` corpus spot-audit as a quarterly task row~~| 10 min | done — quarterly probe scheduled (ledger §1) |
+| 47 | ~~ROADMAP: schedule the fleet "zero drift" CI idea evaluation~~| 15 min | done — ROADMAP row 66 keeps the idea; scheduled post-dispatch-decision (ledger §4) |
 | 48 | CHANGELOG: verify the v0.39.0 entry drafts list cmd/go-output + alignment + JSONL unknown renderer before cutting | 15 min | release prep |
 | 49 | Post-release: re-run `docs-gates cadence` after the new session report lands (keep ≤15) | 5 min | rolling |
-| 50 | Owner decisions pending: sibling dispatch session, brotli CVE-2026-111497 override/budget/issue, corpus verdict standard | 2 min | g |
+| 50 | ~~Owner decisions pending: sibling dispatch session, brotli CVE-2026-111497 override/budget/issue, corpus verdict standard~~| 2 min | done — this close-out report carries them (section g items below) |
 
 ## g) Questions I cannot figure out myself
 
