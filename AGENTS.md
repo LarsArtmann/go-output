@@ -27,27 +27,27 @@ A reusable Go library for CLI output formatting (16 formats across table/tree/gr
 
 19 modules (root + 18 sub-modules). Each has its own `go.mod` with `replace` directives pointing to local sibling dirs.
 
-| Module                   | Purpose                                                                                            |
-| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| Module                   | Purpose                                                                                                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **root** (`output`)      | Core types, Format/Shape enums, registries, TreeNode, Graph state, Table, enum+envdetect utilities; `cmd/go-output` ships the version CLI (`nix build` targets `subPackages=["cmd/go-output"]`) |
-| `delimited/`             | CSV + TSV writers                                                                                  |
-| `serialization/`         | JSON + YAML + TOML + JSONL                                                                         |
-| `markup/`                | XML + HTML + AsciiDoc + Streaming HTML                                                             |
-| `table/`                 | Lipgloss terminal tables                                                                           |
-| `markdown/`              | Markdown table renderer (extracted from root)                                                      |
-| `tree/`                  | ASCII tree renderer (extracted from root; TreeNode stays in root)                                  |
-| `d2/`                    | D2 diagrams (rich domain model: shapes, arrows, SQL tables)                                        |
-| `graph/`                 | DOT + Mermaid renderers (share root's `GraphBuilder`)                                              |
-| `plantuml/`              | PlantUML diagrams                                                                                  |
-| `daghtml/`               | Interactive SVG DAG visualization for HTML (zero-dep; Sugiyama layout, pan/zoom, click-highlight)  |
-| `nom/`                   | NOM-style real-time progress (dependency tree, timing cache, inline renderer)                      |
-| `tui/`                   | Bubble Tea interactive TUI (depends on nom)                                                        |
-| `escape/`                | Format-specific escaping (zero deps)                                                               |
-| `testhelpers/`           | Shared test assertions (zero deps, like `daghtml`; independently published)                        |
-| `testhelpers/graphtest/` | Shared graph test fixtures                                                                         |
-| `bdd/`                   | BDD test suite (Ginkgo/Gomega, test-only)                                                          |
-| `integration/`           | Cross-module integration tests (including render dispatch + user journey)                          |
-| `examples/`              | Usage examples                                                                                     |
+| `delimited/`             | CSV + TSV writers                                                                                                                                                                               |
+| `serialization/`         | JSON + YAML + TOML + JSONL                                                                                                                                                                      |
+| `markup/`                | XML + HTML + AsciiDoc + Streaming HTML                                                                                                                                                          |
+| `table/`                 | Lipgloss terminal tables                                                                                                                                                                        |
+| `markdown/`              | Markdown table renderer (extracted from root)                                                                                                                                                   |
+| `tree/`                  | ASCII tree renderer (extracted from root; TreeNode stays in root)                                                                                                                               |
+| `d2/`                    | D2 diagrams (rich domain model: shapes, arrows, SQL tables)                                                                                                                                     |
+| `graph/`                 | DOT + Mermaid renderers (share root's `GraphBuilder`)                                                                                                                                           |
+| `plantuml/`              | PlantUML diagrams                                                                                                                                                                               |
+| `daghtml/`               | Interactive SVG DAG visualization for HTML (zero-dep; Sugiyama layout, pan/zoom, click-highlight)                                                                                               |
+| `nom/`                   | NOM-style real-time progress (dependency tree, timing cache, inline renderer)                                                                                                                   |
+| `tui/`                   | Bubble Tea interactive TUI (depends on nom)                                                                                                                                                     |
+| `escape/`                | Format-specific escaping (zero deps)                                                                                                                                                            |
+| `testhelpers/`           | Shared test assertions (zero deps, like `daghtml`; independently published)                                                                                                                     |
+| `testhelpers/graphtest/` | Shared graph test fixtures                                                                                                                                                                      |
+| `bdd/`                   | BDD test suite (Ginkgo/Gomega, test-only)                                                                                                                                                       |
+| `integration/`           | Cross-module integration tests (including render dispatch + user journey)                                                                                                                       |
+| `examples/`              | Usage examples                                                                                                                                                                                  |
 
 ## Commands
 
