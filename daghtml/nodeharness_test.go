@@ -20,7 +20,9 @@ func TestGraphJS(t *testing.T) {
 		t.Fatalf("jstest/harness.mjs missing: %v", err)
 	}
 
-	cmd := exec.Command(node, "--test", "jstest/graph.test.mjs", "jstest/feature.test.mjs", "jstest/bench.test.mjs")
+	args := []string{"--test", "jstest/graph.test.mjs", "jstest/feature.test.mjs", "jstest/bench.test.mjs"}
+	cmd := exec.CommandContext(t.Context(), node, args...)
+
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("the embedded-JS suite failed under %s:\n%s", node, out)

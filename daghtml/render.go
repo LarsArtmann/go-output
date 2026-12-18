@@ -209,9 +209,9 @@ func Script() string {
 // finding. Hosts that run [DAG.Validate] themselves can use it instead of
 // re-implementing the formatting.
 func FindingsText(issues []Issue) string {
-	lines := make([]string, len(issues))
-	for i, issue := range issues {
-		lines[i] = issue.String()
+	lines := make([]string, 0, len(issues))
+	for _, issue := range issues {
+		lines = append(lines, issue.String())
 	}
 
 	return strings.Join(lines, "\n")

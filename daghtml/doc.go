@@ -3,12 +3,23 @@
 //
 // The visualization includes:
 //   - SVG-based graph with cubic bezier edges
-//   - Sugiyama layout (Kahn's rank assignment + 4-pass barycenter crossing reduction)
-//   - Pan, zoom (wheel + pinch), and click-to-highlight connected subgraph
-//   - Touch support (1-finger pan, 2-finger pinch-zoom)
-//   - Layer depth labels
-//   - Node tooltips with arbitrary metadata
-//   - Dark theme with CSS custom properties (overridable)
+//   - Sugiyama layout (Kahn's rank assignment + adaptive-pass barycenter
+//     crossing reduction; 2 sweeps above 300 nodes / 800 edges, 4 below)
+//   - Four flow directions via [WithDirection] (down/right/left/up)
+//   - Pan, zoom (wheel + pinch around the gesture midpoint), arrow-key node
+//     navigation, keyboard +/- zoom, and click-to-highlight connected subgraph
+//   - Touch support (1-finger pan, 2-finger pinch-zoom, pan re-arms when one
+//     finger lifts)
+//   - Layer depth labels, an optional legend ([WithLegend]), visible edge
+//     labels ([WithEdgeLabels]), and a filter box ([WithSearchable])
+//   - Node tooltips with arbitrary metadata; labels wider than their box are
+//     clipped to an ellipsis with the full text kept in the tooltip
+//   - View-box deep-linking (restored from the URL hash on reload)
+//   - Dark theme with CSS custom properties (overridable), a
+//     prefers-color-scheme light palette, and a print stylesheet
+//   - Structural validation ([DAG.Validate]) with an optional in-page
+//     findings notice ([WithFindingsNotice]) and a nonce-based CSP variant
+//     ([WithNonce])
 //
 // # Quick start
 //

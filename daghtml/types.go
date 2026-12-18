@@ -78,6 +78,7 @@ func (i Issue) String() string { return i.Kind + ": " + i.Subject + " — " + i.
 // every finding is data, not a failure to render.
 func (d DAG) Validate() []Issue {
 	seen := make(map[string]int, len(d.Nodes))
+
 	var issues []Issue
 
 	for _, n := range d.Nodes {

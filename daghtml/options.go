@@ -1,6 +1,10 @@
 package daghtml
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+	"strconv"
+)
 
 // Direction is the flow direction of the layered layout. Down (the
 // default) places layer 0 at the top; Right places layer 0 at the left.
@@ -14,7 +18,10 @@ const (
 	DirectionUp    Direction = "up"
 )
 
-// AllDirections lists every accepted Direction value.
+// AllDirections lists every accepted Direction value. Exported per the
+// ADR 013 error contract (it populates Allowed-style listings).
+//
+//nolint:gochecknoglobals // canonical All* enumeration, project convention
 var AllDirections = []Direction{DirectionDown, DirectionRight, DirectionLeft, DirectionUp}
 
 // String returns the direction's literal form (used in error messages).
@@ -24,6 +31,8 @@ func (d Direction) String() string { return string(d) }
 // understands ("TB"/"LR"/"RL"/"BT").
 func (d Direction) jsDirection() string {
 	switch d {
+	case DirectionDown:
+		return "TB"
 	case DirectionRight:
 		return "LR"
 	case DirectionLeft:
@@ -97,7 +106,7 @@ func (c config) validate() error {
 	if c.height <= 0 {
 		return &InvalidOptionError{
 			Option: "WithHeight",
-			Value:  fmt.Sprintf("%d", c.height),
+			Value:  strconv.Itoa(c.height),
 			Reason: "height must be positive",
 		}
 	}
@@ -126,10 +135,8 @@ func (c config) validate() error {
 		}
 	}
 
-	for _, d := range AllDirections {
-		if c.direction == d {
-			return nil
-		}
+	if slices.Contains(AllDirections, c.direction) {
+		return nil
 	}
 
 	return &InvalidOptionError{

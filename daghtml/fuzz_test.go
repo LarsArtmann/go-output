@@ -58,7 +58,7 @@ func FuzzDagToJSON(f *testing.F) {
 // containsRawLt reports whether s contains "<" outside JSON string escapes.
 // EscapeForHTML guarantees none, so a plain scan is the assertion.
 func containsRawLt(s string) bool {
-	for i := 0; i < len(s); i++ {
+	for i := range len(s) {
 		if s[i] == '<' {
 			return true
 		}
