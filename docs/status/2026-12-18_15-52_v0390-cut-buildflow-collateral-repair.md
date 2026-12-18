@@ -178,6 +178,6 @@ Owner-gated items marked ⛔.
 
 ---
 
-*Session ground truth: HEAD `8cab73a`; 17×v0.39.0 annotated tags pushed; Release live
+_Session ground truth: HEAD `8cab73a`; 17×v0.39.0 annotated tags pushed; Release live
 at github.com/LarsArtmann/go-output/releases/tag/v0.39.0; website deploy success
-(run 50306373753); docs-gates PASS; 19/19 modules test-ok; ruff 186 files clean.*
+(run 50306373753); docs-gates PASS; 19/19 modules test-ok; ruff 186 files clean._
