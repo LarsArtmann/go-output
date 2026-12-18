@@ -67,22 +67,22 @@ func (e *InvalidOptionError) Error() string {
 type Option func(*config)
 
 type config struct {
-	title       string
-	subtitle    string
-	containerID string
-	dataID      string
-	height      int
-	footer      string
-	direction   Direction
-	showLabels  bool
-	legend      []LegendEntry
-	nonce       string
-	nonceSet    bool
-	scriptSrc   string
+	title        string
+	subtitle     string
+	containerID  string
+	dataID       string
+	height       int
+	footer       string
+	direction    Direction
+	showLabels   bool
+	legend       []LegendEntry
+	nonce        string
+	nonceSet     bool
+	scriptSrc    string
 	scriptSrcSet bool
-	emptyHint   string
-	searchable  bool
-	findings    bool
+	emptyHint    string
+	searchable   bool
+	findings     bool
 }
 
 func defaultConfig() config {
