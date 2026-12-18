@@ -28,27 +28,15 @@ type pageData struct {
 	Findings    []string
 }
 
-// nonceAttr renders the nonce="..." attribute value (empty when unset).
-func (p pageData) NonceAttr() string {
-	if p.Nonce == "" {
-		return ""
-	}
-
-	return template.HTMLEscapeString(p.Nonce)
-}
-
-// hasNonce reports whether a nonce-based CSP is active.
-func (p pageData) hasNonce() bool { return p.Nonce != "" }
-
 const pageTemplate = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-{{if .hasNonce}}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-{{.Nonce}}'; script-src 'nonce-{{.Nonce}}'; base-uri 'none'; frame-ancestors 'none';">
+{{if .Nonce}}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-{{.Nonce}}'; script-src 'nonce-{{.Nonce}}'; base-uri 'none'; frame-ancestors 'none';">
 {{else}}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none';">
 {{end}}<title>{{.Title}}</title>
-<style{{with .NonceAttr}} nonce="{{.}}"{{end}}>
+<style{{if .Nonce}} nonce="{{.Nonce}}"{{end}}>
 {{.CSS}}
 </style>
 </head>
@@ -81,20 +69,20 @@ const graphSectionTemplate = `{{define "graphSection"}}<div id="{{.ContainerID}}
   <div class="graph-live" aria-live="polite" role="status"></div>
 </div>
 <script type="application/json" id="{{.DataID}}">{{.JSON}}</script>
-<script{{with .NonceAttr}} nonce="{{.}}"{{end}}>{{.JS}}</script>
-<script{{with .NonceAttr}} nonce="{{.}}"{{end}}>initDAGGraph("{{.ContainerID}}", "{{.DataID}}", { direction: "{{.Direction}}", showEdgeLabels: {{.ShowLabels}}, emptyHint: "{{.EmptyHint}}" });</script>
+<script{{if .Nonce}} nonce="{{.Nonce}}"{{end}}>{{.JS}}</script>
+<script{{if .Nonce}} nonce="{{.Nonce}}"{{end}}>initDAGGraph("{{.ContainerID}}", "{{.DataID}}", { direction: "{{.Direction}}", showEdgeLabels: {{.ShowLabels}}, emptyHint: "{{.EmptyHint}}" });</script>
 {{if .Legend}}<div class="graph-legend">
   <ul>{{range .Legend}}
     <li><span class="graph-legend-swatch" style="background:{{.Color}}"></span>{{.Label}}</li>{{end}}
   </ul>
 </div>{{end}}{{end}}`
 
-var (
-	//nolint:gochecknoglobals // Package-level compiled template (parsed once at init).
-	compiledPage = template.Must(template.New("page").Parse(pageTemplate))
-	//nolint:gochecknoglobals // Package-level compiled template (parsed once at init).
-	compiledGraphSection = template.Must(template.New("graph").Parse(graphSectionTemplate + `{{template "graphSection" .}}`))
-)
+// The page and the graph section share one template namespace: the page
+// invokes the {{define "graphSection"}} body that the section templates
+// carry, so both stay in sync by construction.
+//
+//nolint:gochecknoglobals // Package-level compiled template (parsed once at init).
+var compiledPage = template.Must(template.New("page").Parse(pageTemplate + graphSectionTemplate))
 
 // prepareRender applies options to the default config, validates the
 // result, runs the findings pass, and serializes the DAG to JSON. Used by
@@ -114,6 +102,10 @@ func prepareRender(opts []Option, dag DAG) (pageData, error) {
 		return pageData{}, fmt.Errorf("serialize DAG: %w", err)
 	}
 
+	if !dag.IsEmpty() {
+		cfg.emptyHint = ""
+	}
+
 	var findings []string
 	if cfg.findings {
 		for _, issue := range dag.Validate() {
@@ -129,7 +121,7 @@ func prepareRender(opts []Option, dag DAG) (pageData, error) {
 		Height:      cfg.height,
 		Footer:      cfg.footer,
 		Nonce:       cfg.nonce,
-		Direction:   cfg.direction.String(),
+		Direction:   cfg.direction.jsDirection(),
 		ShowLabels:  cfg.showLabels,
 		EmptyHint:   cfg.emptyHint,
 		Searchable:  cfg.searchable,
@@ -194,7 +186,7 @@ func GraphHTML(dag DAG, opts ...Option) (string, error) {
 	data.JS = template.JS(graphJS) //nolint:gosec // G203: trusted embedded JS, not user input
 
 	var buf bytes.Buffer
-	if err := compiledGraphSection.Execute(&buf, data); err != nil {
+	if err := compiledPage.ExecuteTemplate(&buf, "graphSection", data); err != nil {
 		return "", fmt.Errorf("render graph section: %w", err)
 	}
 
