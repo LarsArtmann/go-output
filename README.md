@@ -60,7 +60,7 @@ for _, row := range data.GetRows() { _ = csv.WriteRow(row) }
 csv.Flush()
 ```
 
-> **Sub-module imports** (e.g., `delimited`, `markdown`, `serialization`) require cloning the repo and setting up the workspace — see [Installation](#installation). Root-only usage works with just `go get`.
+> **Sub-module imports** (e.g., `delimited`, `markdown`, `serialization`) install like any other Go dependency: `go get github.com/larsartmann/go-output/serialization` resolves the published release. Root-only usage is the same with just the root path — see [Installation](#installation).
 
 Use the `Format` enum for runtime format selection — perfect for CLI flags:
 
@@ -219,7 +219,13 @@ Run `go run ./examples/basic <format>` to see them all.
 go get github.com/larsartmann/go-output
 ```
 
-Sub-modules (diagram renderers, progress visualization, etc.) are build-boundary optimizations within this repo. Their `go.mod` files pin released versions plus committed `replace` directives — external `go get` resolves the published release, but the intended consumption path (matching how this repo develops and tests them) is cloning the workspace:
+Sub-modules (diagram renderers, progress visualization, etc.) are build-boundary optimizations within this repo. Each one is a normal, independently versioned Go module, so using one is a plain `go get`:
+
+```bash
+go get github.com/larsartmann/go-output/serialization
+```
+
+Their `go.mod` files pin released versions, and those pins are what `go get` resolves. Cloning the workspace is **recommended, not required**: it is how this repo develops and tests across modules, because the committed `replace` directives then resolve siblings locally:
 
 ```bash
 git clone https://github.com/larsartmann/go-output.git
@@ -227,7 +233,7 @@ cd go-output
 nix run .#setup-workspace   # generates go.work from go.work.example
 ```
 
-Then import what you need. The `replace` directives in each module's `go.mod` resolve siblings locally. See [ADR 009](docs/adr/009-pattern-b-versioning.md) for the rationale.
+Then import what you need. The `replace` directives in each module's `go.mod` only take effect inside the clone; a consumer that `go get`s a sub-module resolves the pinned releases instead. See [ADR 009](docs/adr/009-pattern-b-versioning.md) for the rationale.
 
 | What you want                 | Import path                                      |
 | ----------------------------- | ------------------------------------------------ |
@@ -268,10 +274,10 @@ Then import what you need. The `replace` directives in each module's `go.mod` re
 | `markdown` |  ✅   |      |       | markdown      | Auto column widths, alignment, bold headers             |
 | `table`    |  ✅   |      |       | table         | Lipgloss terminal tables with rounded borders           |
 | `tree`     |       |  ✅  |       | tree          | ASCII box-drawing (`├──`, `└──`) with color cycling     |
-| `d2`       |  ✅   |      |  ✅   | d2            | SQL tables, 20 node shapes, grid layouts, style classes |
-| `mermaid`  |  ✅   |      |  ✅   | graph         | Flowcharts with 8 node shapes                           |
-| `dot`      |  ✅   |      |  ✅   | graph         | Graphviz directed graphs                                |
-| `plantuml` |  ✅   |      |  ✅   | plantuml      | Component diagrams with Table→graph conversion          |
+| `d2`       |  ✅   |  ✅  |  ✅   | d2            | SQL tables, 20 node shapes, grid layouts, style classes |
+| `mermaid`  |  ✅   |  ✅  |  ✅   | graph         | Flowcharts with 8 node shapes                           |
+| `dot`      |  ✅   |  ✅  |  ✅   | graph         | Graphviz directed graphs                                |
+| `plantuml` |  ✅   |  ✅  |  ✅   | plantuml      | Component diagrams with Table→graph conversion          |
 
 ### Data Shape Capabilities
 
