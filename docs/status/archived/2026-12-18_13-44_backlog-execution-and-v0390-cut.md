@@ -1,4 +1,11 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Backlog Execution + v0.39.0 Cut — 2026-12-18 (grind session)
+
+> **Live remainder:** none — every actionable item is a TODO_LIST row (1, 4, 8, 9, 15, 65, 67); the release cut is done locally and awaits the owner's push.
 
 Closes the "get your WHOLE back list done" directive. The full TODO_LIST
 (65 open rows at session start) was worked to **7 remaining rows**, all
