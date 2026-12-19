@@ -4,10 +4,10 @@ go 1.27
 
 require (
 	github.com/charmbracelet/x/exp/golden v0.1.0
-	github.com/larsartmann/go-output v0.39.0
-	github.com/larsartmann/go-output/escape v0.39.0
-	github.com/larsartmann/go-output/testhelpers v0.39.0
-	github.com/larsartmann/go-output/testhelpers/graphtest v0.39.0
+	github.com/larsartmann/go-output v0.39.1
+	github.com/larsartmann/go-output/escape v0.39.1
+	github.com/larsartmann/go-output/testhelpers v0.39.1
+	github.com/larsartmann/go-output/testhelpers/graphtest v0.39.1
 )
 
 require (
