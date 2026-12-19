@@ -1,7 +1,7 @@
 # TODO_LIST.md — go-output
 
 **Last updated:** 2026-12-19
-**Open items:** 19
+**Open items:** 21
 
 ---
 
@@ -113,3 +113,12 @@ The umbrella row is #31 above; these are its per-item rows, one per open §f ite
 | 77 | Periodic omitzero/omitempty audit for encoding/json/v2 struct fields whenever new structs land |
 | 78 | **Cut `v0.39.1` to repair the v0.39.0 sibling pins (issue #56)** — published `d2`, `markdown`, `table` and `tui@v0.39.0` do not compile for consumers (every pin at v0.38.7, d2 at two sentinels). Run `scripts/bump-sibling-pins.sh v0.39.1` FIRST, commit, wait for green CI, then `scripts/tag-release.sh v0.39.1`, push the root tag alone, and require a green `scripts/verify-consumer-build.sh v0.39.1`. Afterwards remove the "Known issue in v0.39.0" callouts from `README.md` and `website/src/content/docs/getting-started/installation.mdx`. Owner action: the push |
 | 79 | daghtml nonce pages are pinned by unit tests only; run one headless-browser check (a `WithNonce` page initializes its graph, the same page without the nonce attributes does not) to close the last unchecked step of #35 |
+
+## Issue-list closeout (from the 2026-12-19 status report)
+
+Only the two §f items of `docs/status/2026-12-19_09-36_issue-list-closeout-release-integrity-and-website-deploy.md` that no living doc covered; every other §f item matched an existing row.
+
+| #  | Task                                                                                                                                                                                                                                                |
+| -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 80 | (repo: BuildFlow) Reinstall the BuildFlow binary so the `env/binary-freshness` preflight warning stops: the binary is built at `0e03d48` while its repo is ahead (`nix build . && nix run .#reinstall`); source: the 2026-12-19 status report §f 23 |
+| 81 | **Owner: tick the review box on issue #56 and BuildFlow #146** after reading both filings; source: the 2026-12-19 status report §f 25                                                                                                               |
