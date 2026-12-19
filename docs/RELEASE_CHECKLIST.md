@@ -130,7 +130,14 @@ auto-creates any missing submodule tags as a safety net.
 ### 7. Verify GitHub Release
 
 - Go to the repository Releases page.
-- Confirm a release for `vX.Y.Z` exists with auto-generated notes.
+- Confirm a release for `vX.Y.Z` exists. Its generated body is only a compare
+  link (the commits are auto-commits), so replace it with the release's
+  CHANGELOG section: `gh release edit vX.Y.Z --notes-file <file>`.
+- Confirm the release run's `Redeploy Website / Deploy Website` job is
+  `success`, not `skipped` (`gh run view <run-id> --json jobs`). A skipped job
+  means the live site was not redeployed from the tag; redeploy it by hand
+  with `gh workflow run website.yml --ref vX.Y.Z` (RELEASE_FAILURE_MODES
+  mode 9).
 - If missing, the `release.yml` step failed — check the Actions tab, then follow
   `RELEASE_FAILURE_MODES.md` (recovery is a `gh release create`, never a re-tag).
 
