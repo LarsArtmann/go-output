@@ -47,7 +47,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "html-validate": "^11.29.0",
-    "typescript": "6.0.3"
+    "typescript": "7.1.2"
   },
   "packageManager": "pnpm@11.20.0"
 }
