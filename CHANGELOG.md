@@ -76,7 +76,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `.buildflow.yml` sets `max_file_size: 800` and `.buildflow-baseline.json`
   accepts the file-size rule, so the findings gate applies the 800-line
   warn-only policy instead of the 350-line error default; `lychee.toml`
-  excludes `docs/brainstorming/archived` from the link check.
+  excludes `docs/brainstorming/archived` from the link check; the
+  `tailwind-build` step is skipped and the unused
+  `website/src/styles/global.out.css` artifact is removed (the site compiles
+  Tailwind through `@tailwindcss/vite`; the step rewrote the file on every
+  run and `prettier-format` expanded it on the next format pass).
 
 ## [v0.39.0] - 2026-12-18
 

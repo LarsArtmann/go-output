@@ -1,6 +1,6 @@
 # TODO_LIST.md — go-output
 
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-19
 **Open items:** 19
 
 ---
@@ -111,5 +111,5 @@ The umbrella row is #31 above; these are its per-item rows, one per open §f ite
 | 75 | Fix or suppress the 3 oxlint unused-import warnings in daghtml jstest files |
 | 76 | Watch z.ai subagent limits per the fallback rule when fan-out resumes |
 | 77 | Periodic omitzero/omitempty audit for encoding/json/v2 struct fields whenever new structs land |
-| 78 | **Cut `v0.39.1` to repair the v0.39.0 sibling pins** — published `d2`, `markdown`, `table` and `tui@v0.39.0` do not compile for consumers (every pin at v0.38.7, d2 at two sentinels). Run `scripts/bump-sibling-pins.sh v0.39.1` FIRST, commit, wait for green CI, then `scripts/tag-release.sh v0.39.1`, push the root tag alone, and require a green `scripts/verify-consumer-build.sh v0.39.1`. Afterwards remove the "Known issue in v0.39.0" callouts from `README.md` and `website/src/content/docs/getting-started/installation.mdx`. Owner action: the push |
+| 78 | **Cut `v0.39.1` to repair the v0.39.0 sibling pins (issue #56)** — published `d2`, `markdown`, `table` and `tui@v0.39.0` do not compile for consumers (every pin at v0.38.7, d2 at two sentinels). Run `scripts/bump-sibling-pins.sh v0.39.1` FIRST, commit, wait for green CI, then `scripts/tag-release.sh v0.39.1`, push the root tag alone, and require a green `scripts/verify-consumer-build.sh v0.39.1`. Afterwards remove the "Known issue in v0.39.0" callouts from `README.md` and `website/src/content/docs/getting-started/installation.mdx`. Owner action: the push |
 | 79 | daghtml nonce pages are pinned by unit tests only; run one headless-browser check (a `WithNonce` page initializes its graph, the same page without the nonce attributes does not) to close the last unchecked step of #35 |

@@ -38,3 +38,11 @@ warnings_budget:
 # nom/inline_renderer.go) are single-responsibility renderers, verdict "no split now".
 max_file_size: 800 # lines
 baseline: .buildflow-baseline.json
+
+# The site compiles Tailwind through @tailwindcss/vite (website/astro.config.mjs)
+# and consumes no CLI artifact. Without this skip the tailwind-build step wrote
+# website/src/styles/global.out.css from global.css on every run, prettier-format
+# expanded it on the next format pass, and each pass left a commit (three between
+# 2026-12-18 14:38 and 2026-12-19 08:36). The artifact was removed with the skip.
+skip_steps:
+  - tailwind-build
