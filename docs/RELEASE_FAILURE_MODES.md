@@ -4,14 +4,16 @@ Companion to `RELEASE_CHECKLIST.md`. Every entry here is a failure this repo has
 actually hit, with the evidence that proved it and the command that recovers it.
 Read this before a tag push and after any red Release run.
 
-Last verified: 2026-10-20 (v0.38.7 release); mode 8 added 2026-12-18 (v0.39.0).
+Last verified: 2026-12-19 (v0.39.1 release, the first `Release` run green end to end on
+a fresh tag push); mode 8 added 2026-12-18 (v0.39.0), mode 9 added 2026-12-19 (v0.39.1).
 
 ## The one-line summary
 
 **A green `Release` run is not the same as a published release.** For v0.36.0,
 v0.37.0, v0.38.0, v0.38.5, v0.38.6, and v0.38.7 every build/test/lint/benchmark
 step passed, and multiple of them still produced no GitHub Release and no website
-redeploy. Always assert the artifacts, not the run colour.
+redeploy. A green run can also skip a job: v0.39.1's website redeploy was
+`skipped` (mode 9). Always assert the artifacts, not the run colour.
 
 ## Failure modes
 
@@ -47,7 +49,7 @@ git push origin 'refs/tags/*vX.Y.Z'   # many tags at once is fine here — no wo
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | GitHub Release                   | `gh release create vX.Y.Z --generate-notes --latest`                                                                                                                                                                  |
 | Submodule tags                   | `git push origin 'refs/tags/*vX.Y.Z'` from a clone that has the family (`scripts/tag-release.sh` creates it)                                                                                                          |
-| Website redeploy                 | `gh workflow run website.yml --ref vX.Y.Z` (use `--ref master` if the tag's tree is itself broken)                                                                                                                    |
+| Website redeploy                 | `gh workflow run website.yml --ref vX.Y.Z` (use `--ref master` if the tag's tree is itself broken; also the recovery when the Release run's deploy job was skipped, mode 9)                       |
 | Transient failure                | `gh run rerun <run-id> --failed`                                                                                                                                                                                      |
 | A red check on a tag             | Nothing — cut the next patch release (mode 4/5). Do **not** plan to re-tag.                                                                                                                                           |
 | Broken consumer modules (mode 8) | Cut the next patch release with `scripts/bump-sibling-pins.sh vX.Y.(Z+1)` run BEFORE tagging (checklist step 2b). Until it ships, consumers require the root module and every used sub-module at `vX.Y.Z` explicitly. |
@@ -55,10 +57,11 @@ git push origin 'refs/tags/*vX.Y.Z'   # many tags at once is fine here — no wo
 ## Post-release assertions (run these, do not assume)
 
 ```bash
-VERSION=v0.38.7
+VERSION=v0.39.1
 git ls-remote --tags origin | grep -c "$VERSION"   # expect 34 (17 tags + 17 peeled)
 gh release view "$VERSION" --json tagName --jq .tagName
 gh run list --workflow=release.yml --limit 3        # inspect the CONCLUSION, not the step list
+gh run view <release-run-id> --json jobs --jq '.jobs[] | "\(.name): \(.conclusion)"'  # no `skipped` on Redeploy Website / Deploy Website (mode 9)
 gh workflow run website.yml --ref "$VERSION"        # then confirm Build + Deploy both succeed
 go list -m -versions github.com/larsartmann/go-output/daghtml | tr ' ' '\n' | grep -qx "$VERSION"  # proxy serves it
 scripts/verify-consumer-build.sh "$VERSION"        # a scratch consumer can go get + compile every module (mode 8)
@@ -78,3 +81,7 @@ Any missing item means the release is not published, regardless of how the
 - v0.39.0 — tagged with every sibling pin still at v0.38.7 and two sentinels
   in `d2`; `d2`, `markdown`, `table` and `tui` do not work for consumers
   (mode 8) until a patch release cut with the pins bumped before tagging.
+- v0.39.1 (2026-12-19) — the first `Release` run that completed on a fresh tag
+  push: pins bumped and committed before the tag, root tag pushed alone,
+  `verify-consumer-build.sh` green for all 17 modules. Its website redeploy job
+  was skipped (mode 9); the manual dispatch redeployed the site.
