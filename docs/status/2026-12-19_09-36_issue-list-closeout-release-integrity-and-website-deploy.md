@@ -134,8 +134,7 @@ pushed by this session).
    on a browser.
 2. Automated guards that would have caught this session's problems at pull
    request time: a test that no `go.mod` carries a sentinel or a stale sibling
-   pin, a test that the website's `typescript` pin stays below 7, and coverage of
-   `go.work.example` by the Go-version drift test. None written.
+   pin, a test that the website's `typescript` pin stays below 7. Neither written.
 3. Tests for the four release scripts (scratch-copy cases for a stale pin, a
    sentinel, a BROKEN and a STALE module). The scripts were validated by hand in
    scratch copies; nothing repeatable exists.
