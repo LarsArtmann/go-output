@@ -60,7 +60,8 @@ for file in $(sibling_pin_files); do
 
 	(cd "$(dirname "$file")" && go get "${specs[@]}" >/dev/null)
 
-	echo "pinned ${file#./} to $VERSION: ${siblings[*]}"
+	module_dir="${file%/*}"
+	echo "pinned ${module_dir#./} to $VERSION: ${siblings[*]}"
 	UPDATED=$((UPDATED + 1))
 done
 
