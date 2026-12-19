@@ -72,8 +72,11 @@ jobs:
     name: Deploy Website
     needs: build-website
     # Deploys on master pushes, version-tag releases (workflow_call from
-    # release.yml), and manual dispatches — never on pull requests.
-    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/master')
+    # release.yml), and manual dispatches — never on pull requests. Inside a
+    # called workflow github.event_name is the CALLER's event (`push`) and
+    # github.ref is the tag, so the tag case needs its own clause; without it
+    # every release's redeploy was skipped (v0.39.1, run 50491122543).
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
