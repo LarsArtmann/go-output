@@ -20,7 +20,12 @@ func TestActivatingModule(t *testing.T) {
 			}
 
 			if !strings.HasPrefix(importPath, modulePath+"/") || importPath == modulePath {
-				t.Errorf("ActivatingModule(%q) = %q, want a sub-module import path below %q", format, importPath, modulePath)
+				t.Errorf(
+					"ActivatingModule(%q) = %q, want a sub-module import path below %q",
+					format,
+					importPath,
+					modulePath,
+				)
 			}
 		}
 	})

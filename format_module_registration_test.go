@@ -284,7 +284,12 @@ func TestFormatProviders_MatchRegistrationSites(t *testing.T) {
 			case !known:
 				t.Errorf("%s registers a Table marshaler for %q, but formatProviders has no entry for it", dir, format)
 			case provider.table != dir:
-				t.Errorf("formatProviders[%q].table = %q, but %s registers the Table marshaler", format, provider.table, dir)
+				t.Errorf(
+					"formatProviders[%q].table = %q, but %s registers the Table marshaler",
+					format,
+					provider.table,
+					dir,
+				)
 			}
 		}
 
@@ -294,15 +299,30 @@ func TestFormatProviders_MatchRegistrationSites(t *testing.T) {
 			provider, known := formatProviders[format]
 			switch {
 			case !known:
-				t.Errorf("%s registers an unknown-data renderer for %q, but formatProviders has no entry for it", dir, format)
+				t.Errorf(
+					"%s registers an unknown-data renderer for %q, but formatProviders has no entry for it",
+					dir,
+					format,
+				)
 			case provider.unknown != dir:
-				t.Errorf("formatProviders[%q].unknown = %q, but %s registers the unknown-data renderer", format, provider.unknown, dir)
+				t.Errorf(
+					"formatProviders[%q].unknown = %q, but %s registers the unknown-data renderer",
+					format,
+					provider.unknown,
+					dir,
+				)
 			}
 		}
 
 		for format, shapes := range registrations.shapes {
 			if !slices.Equal(shapes, format.Shapes()) {
-				t.Errorf("%s declares shapes %v for %q, but root's registry says %v", dir, shapes, format, format.Shapes())
+				t.Errorf(
+					"%s declares shapes %v for %q, but root's registry says %v",
+					dir,
+					shapes,
+					format,
+					format.Shapes(),
+				)
 			}
 		}
 	}
@@ -315,11 +335,19 @@ func TestFormatProviders_MatchRegistrationSites(t *testing.T) {
 		}
 
 		if tableSites[format] == "" {
-			t.Errorf("formatProviders[%q].table = %q, but no module registers a Table marshaler for it", format, provider.table)
+			t.Errorf(
+				"formatProviders[%q].table = %q, but no module registers a Table marshaler for it",
+				format,
+				provider.table,
+			)
 		}
 
 		if provider.unknown != "" && unknownSites[format] == "" {
-			t.Errorf("formatProviders[%q].unknown = %q, but no module registers an unknown-data renderer for it", format, provider.unknown)
+			t.Errorf(
+				"formatProviders[%q].unknown = %q, but no module registers an unknown-data renderer for it",
+				format,
+				provider.unknown,
+			)
 		}
 	}
 }
