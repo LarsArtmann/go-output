@@ -214,11 +214,11 @@ type RenderOptions struct {
 
 All runtime dispatch is backed by a single generic, thread-safe container — `formatRegistry[T]` in [`registry.go`](../registry.go):
 
-| Registry               | Value type        | Populated by                                                                                       | Queried by                  |
-| ---------------------- | ----------------- | -------------------------------------------------------------------------------------------------- | --------------------------- |
-| `formatCapabilities`   | `[]Shape`         | root `init()` + each sub-module's `init()`                                                         | `Format.Supports/Shapes`    |
-| `tableDataRegistry`    | `TableMarshaler`  | delimited, serialization, markup, markdown, tree, d2, graph, plantuml, table                       | `RenderTable`               |
-| `unknownRegistry`      | `UnknownRenderer` | serialization (JSON, YAML, TOML, JSONL)                                                            | `RenderUnknown`             |
+| Registry             | Value type        | Populated by                                                                 | Queried by               |
+| -------------------- | ----------------- | ---------------------------------------------------------------------------- | ------------------------ |
+| `formatCapabilities` | `[]Shape`         | root `init()` + each sub-module's `init()`                                   | `Format.Supports/Shapes` |
+| `tableDataRegistry`  | `TableMarshaler`  | delimited, serialization, markup, markdown, tree, d2, graph, plantuml, table | `RenderTable`            |
+| `unknownRegistry`    | `UnknownRenderer` | serialization (JSON, YAML, TOML, JSONL)                                      | `RenderUnknown`          |
 
 `RegisterTableMarshaler`, `RegisterUnknownRenderer`, `RegisterFormatShapes`, and the read-only `RegisteredTableMarshalFormats` / `RegisteredUnknownFormats` helpers form the registration API. A marshaler is a plain function `func(w io.Writer, data *Table, opts RenderOptions) error`, so registry dispatch and the sub-modules' CQRS `WriteXxx` functions are the same code path and produce byte-for-byte identical output.
 
@@ -276,11 +276,11 @@ The **rendered output** is a tree, yes. But "just a fancy tree" undersells what 
 | ------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Data source         | Static `*output.TreeNode` graph     | Live `nom.Event` stream (`EventSubscriber.OnEvent`)                                                                                                                                                                                                            |
 | Node type           | `output.TreeNode`                   | `nom.ActivityNode` (separate type, no embedding, no conversion path)                                                                                                                                                                                           |
-| Ordering            | Insertion order                     | **Self-resorting**: by `Status.Interest()` (failed > running > pending > completed); ties by elapsed-then-ID (`tree_priority.go`)                                                                                                                                        |
+| Ordering            | Insertion order                     | **Self-resorting**: by `Status.Interest()` (failed > running > pending > completed); ties by elapsed-then-ID (`tree_priority.go`)                                                                                                                              |
 | Time-awareness      | None                                | Persistent cross-run CSV at `~/.cache/nom-timing.csv`; **median** of last ≤10 runs predicts pending durations                                                                                                                                                  |
 | State model         | Single (`TreeNode`)                 | `ActivityNode` holds only an `ActivityID` (no shared pointer). All mutable fields consumed via immutable `ActivitySnapshot` copies taken under subscriber read lock (`SnapshotActivities()`). Eliminates the data race of the former shared-`*Activity` model. |
 | Lifecycle           | One-shot `Render() (string, error)` | `InlineRenderer` with Start/Stop/Refresh, ANSI cursor-up redraw, 1s max-frame timer                                                                                                                                                                            |
-| Package dep on root | —                                   | **Yes** — nom/ imports `output` for `GraphNode`/`GraphEdge`/`NodeStyle` types (ADR 007), enabling live diagram export via `Store()`. Adds only stdlib-like deps (branded-id).                                                                                     |
+| Package dep on root | —                                   | **Yes** — nom/ imports `output` for `GraphNode`/`GraphEdge`/`NodeStyle` types (ADR 007), enabling live diagram export via `Store()`. Adds only stdlib-like deps (branded-id).                                                                                  |
 
 Strip the timing cache and the priority resorting and yes, you'd be left with a fancy real-time tree. Those two features — **time prediction** and **adaptive ordering** — are what make it NOM.
 
