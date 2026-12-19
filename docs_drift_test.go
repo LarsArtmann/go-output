@@ -67,6 +67,7 @@ func parseFormatTable(t *testing.T, path string) []docFormatRow {
 	t.Helper()
 
 	lines := strings.Split(readFile(t, path), "\n")
+
 	header := slices.IndexFunc(lines, func(line string) bool {
 		return strings.HasPrefix(line, "| Format") && strings.Contains(line, "| Module")
 	})
@@ -252,7 +253,12 @@ func TestDocs_ImportPathsResolveToDirectories(t *testing.T) {
 	} {
 		for _, match := range importPathPattern.FindAllStringSubmatch(readFile(t, filepath.Join(root, doc)), -1) {
 			if _, err := os.Stat(filepath.Join(root, match[1])); err != nil {
-				t.Errorf("%s documents import path %s/%s, but no such directory exists", doc, rootImportPathDocs, match[1])
+				t.Errorf(
+					"%s documents import path %s/%s, but no such directory exists",
+					doc,
+					rootImportPathDocs,
+					match[1],
+				)
 			}
 		}
 	}

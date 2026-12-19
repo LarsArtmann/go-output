@@ -46,6 +46,7 @@ func (b *TableBuilder) SetHeaders(headers ...string) *TableBuilder {
 func (b *TableBuilder) AddRow(row ...string) *TableBuilder {
 	b.appendTextRows(1)
 	b.rows = append(b.rows, row)
+
 	return b
 }
 
@@ -53,6 +54,7 @@ func (b *TableBuilder) AddRow(row ...string) *TableBuilder {
 func (b *TableBuilder) AddRows(rows ...[]string) *TableBuilder {
 	b.appendTextRows(len(rows))
 	b.rows = append(b.rows, rows...)
+
 	return b
 }
 
