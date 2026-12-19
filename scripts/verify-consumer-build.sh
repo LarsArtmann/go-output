@@ -24,7 +24,14 @@ export GOEXPERIMENT=
 
 VERSION="${1:?usage: scripts/verify-consumer-build.sh <version>  (e.g. v0.39.1)}"
 
-MODULE_PATH=github.com/larsartmann/go-output
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/lib/sibling-pins.sh"
+sibling_pins_self_test || {
+	echo "FAIL: the sibling-pin check cannot read go.mod pins (scripts/lib/sibling-pins.sh)" >&2
+	exit 1
+}
+
+MODULE_PATH="$SIBLING_MODULE_PATH"
 
 # Keep in sync with scripts/tag-release.sh TAGGED_SUBMODULES.
 MODULES=(
@@ -110,8 +117,7 @@ check_module() {
 	fi
 
 	local stale
-	stale="$(grep -E "^[[:space:]]*${MODULE_PATH}(/[a-z/-]+)? v[0-9]+\.[0-9]+\.[0-9]+" "$published_go_mod" |
-		grep -v " $VERSION" | tr -s ' \t' ' ' | tr '\n' ';' || true)"
+	stale="$(sibling_pins_stale "$VERSION" "$published_go_mod" | tr -s ' \t' ' ' | tr '\n' ';')"
 	if [ -n "$stale" ]; then
 		STALE+=("$name: $stale")
 

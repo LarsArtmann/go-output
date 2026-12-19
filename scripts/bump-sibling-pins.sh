@@ -35,17 +35,20 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR"
 
-MODULE_PATH=github.com/larsartmann/go-output
-PIN_PATTERN="${MODULE_PATH}(/[a-z/-]+)? v[0-9]+\.[0-9]+\.[0-9]+"
+. "$SCRIPT_DIR/lib/sibling-pins.sh"
+sibling_pins_self_test || {
+	echo "FAIL: the bump cannot read go.mod pins (scripts/lib/sibling-pins.sh)" >&2
+	exit 1
+}
 
 UPDATED=0
 for file in go.mod */go.mod */*/go.mod; do
 	[ -f "$file" ] || continue
 
-	mapfile -t siblings < <(grep -oE "$PIN_PATTERN" "$file" | cut -d' ' -f1 | sort -u)
+	mapfile -t siblings < <(sibling_pin_paths "$file")
 	[ "${#siblings[@]}" -gt 0 ] || continue
 
-	if ! grep -E "$PIN_PATTERN" "$file" | grep -qv " $VERSION"; then
+	if [ -z "$(sibling_pins_stale "$VERSION" "$file")" ]; then
 		continue
 	fi
 

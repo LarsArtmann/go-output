@@ -16,6 +16,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR"
 
+. "$SCRIPT_DIR/lib/sibling-pins.sh"
+
 VERSION="${1:-}"
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -44,23 +46,16 @@ if [ -n "$VERSION" ]; then
 	fi
 	pass "tag $VERSION does not exist yet"
 
-	# Refuse to tag a commit whose sub-modules still pin the previous release.
+	# Refuse to tag a commit whose modules still pin the previous release.
 	# The pins are invisible inside the clone (the replace directives win),
 	# but they are what an external consumer resolves: v0.39.0 was tagged with
 	# every sub-module pinning root v0.38.7, so `go get .../markdown@v0.39.0`
 	# failed to compile in every consumer that did not pin the root itself.
 	info "checking that every sibling-module pin is $VERSION"
-	PIN_PATTERN="github.com/larsartmann/go-output(/[a-z/-]+)? v[0-9]+\.[0-9]+\.[0-9]+"
-	STALE_PINS=""
-	for file in go.mod */go.mod */*/go.mod; do
-		[ -f "$file" ] || continue
-		while IFS= read -r pin; do
-			STALE_PINS="$STALE_PINS
-  $file: $pin"
-		done < <(grep -E "$PIN_PATTERN" "$file" | grep -v " $VERSION" || true)
-	done
+	sibling_pins_self_test || fail "the sibling-pin gate cannot read go.mod pins (scripts/lib/sibling-pins.sh)"
+	STALE_PINS="$(sibling_pins_stale "$VERSION" go.mod */go.mod */*/go.mod)"
 	if [ -n "$STALE_PINS" ]; then
-		echo -e "sibling pins that differ from $VERSION:$STALE_PINS" >&2
+		printf 'sibling pins that differ from %s:\n%s\n' "$VERSION" "$STALE_PINS" >&2
 		fail "run scripts/bump-sibling-pins.sh $VERSION, commit it, and let CI go green on that commit before tagging (docs/RELEASE_CHECKLIST.md, step 2b)"
 	fi
 	pass "every sibling-module pin is $VERSION"
