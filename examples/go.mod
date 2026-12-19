@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/larsartmann/go-output v0.39.1
-	github.com/larsartmann/go-output/d2 v0.39.0
+	github.com/larsartmann/go-output/d2 v0.39.1
 	github.com/larsartmann/go-output/daghtml v0.39.1
 	github.com/larsartmann/go-output/delimited v0.39.1
 	github.com/larsartmann/go-output/graph v0.39.1
