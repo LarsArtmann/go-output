@@ -50,7 +50,7 @@ sibling_pins_self_test() {
 
 	local paths stale_modules
 	paths="$(sibling_pin_paths /dev/stdin <<<"$fixture" | tr '\n' ' ')"
-	stale_modules="$(sibling_pins_stale v9.9.9 /dev/stdin <<<"$fixture" | awk '{print $(NF - 1)}' | tr '\n' ' ')"
+	stale_modules="$(sibling_pins_stale v9.9.9 /dev/stdin <<<"$fixture" | tr -s ' \t' '\n' | grep "^$SIBLING_MODULE_PATH" | tr '\n' ' ')"
 
 	if [ "$paths" != "$want_paths " ]; then
 		echo "the sibling-pin pattern reads these modules: $paths(want: $want_paths)" >&2
@@ -58,8 +58,8 @@ sibling_pins_self_test() {
 		return 1
 	fi
 
-	if [ "$stale_modules" != 'github.com/larsartmann/go-output/graph github.com/larsartmann/go-output/markup github.com/larsartmann/go-output/nom ' ]; then
-		echo "the sibling-pin gate reports these stale pins at v9.9.9: $stale_modules(want: graph markup nom)" >&2
+	if [ "$stale_modules" != "${SIBLING_MODULE_PATH}/graph ${SIBLING_MODULE_PATH}/nom ${SIBLING_MODULE_PATH}/markup " ]; then
+		echo "the sibling-pin gate reports these stale pins at v9.9.9: $stale_modules(want: graph nom markup)" >&2
 
 		return 1
 	fi
