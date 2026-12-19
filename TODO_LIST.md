@@ -1,7 +1,7 @@
 # TODO_LIST.md — go-output
 
 **Last updated:** 2026-12-19
-**Open items:** 20
+**Open items:** 37
 
 ---
 
@@ -98,7 +98,7 @@ The umbrella row is #31 above; these are its per-item rows, one per open §f ite
 | 62 | ~~**nom: layered-mode line width for ≥10 layers** (double-digit layer number alignment polish).~~| 20 min | done — alignment verified + pinned by TestLayered_DoubleDigitLayerAlignment (separator logic already handled >=10) |
 | 63 | ~~**Budget or file the `go-upgrade-failure-cache` deprecated-alias preflight warn** (and re-check the lychee `docs/brainstorming/archived` hint).~~| 10 min | done — both preflight warns documented as deliberate non-fixes (ledger §3) |
 | 64 | ~~**`docs-gates` corpus spot-audit as a quarterly task** (decide + schedule).~~| 10 min | done — quarterly 10-sample probe scheduled (ledger §1) |
-| 65 | **Owner decisions pending (asked 2026-12-18)**: (a) sibling dispatch session vs sibling TODO ownership; (b) brotli CVE-2026-111497 override/budget/issue; (c) corpus verdict standard (class-level ok vs spot-audit regime). | 2 min | 2026-12-18 status report g |
+| 65 | **Owner decisions pending (asked 2026-12-18)**: (a) sibling dispatch session vs sibling TODO ownership; (b) brotli CVE-2026-111497 override/budget/issue; (c) corpus verdict standard (class-level ok vs spot-audit regime). (d) who pushes `master` in this clone, and whether a session may push its own commits; (e) cut `v0.39.2` soon or hold; (f) close #15 now that its non-breaking scope shipped; (g) consumer verification as a GitHub Actions job on every `v*` tag push; (d) to (g) asked 2026-12-19. | 2 min | 2026-12-18 status report g |
 | 66 | ~~**ROADMAP: schedule the fleet "zero drift" CI idea evaluation.**~~| 15 min | done — scheduled for fleet-planning post-dispatch-decision (ledger §4) |
 | 67 | **Triage the 18 new strict art-dupl t=1 groups** (daghtml pass fallout) and re-sync the AGENTS.md accepted-groups record. | 45 min | 2026-12-18 art-dupl scan |
 | 68 | Add per-module LICENSE files (or a go-licenses override config) so sub-modules stop reporting "no license found" in go-licenses |
@@ -122,3 +122,27 @@ Only the two §f items of `docs/status/2026-12-19_09-36_issue-list-closeout-rele
 | -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 80 | (repo: BuildFlow) Reinstall the BuildFlow binary so the `env/binary-freshness` preflight warning stops: the binary is built at `0e03d48` while its repo is ahead (`nix build . && nix run .#reinstall`); source: the 2026-12-19 status report §f 23 |
 | 81 | **Owner: tick the review box on issue #56 and BuildFlow #146** after reading both filings; source: the 2026-12-19 status report §f 25                                                                                                               |
+
+## Release follow-up (from the 2026-12-19 v0.39.1 release session)
+
+The §f items of `docs/status/2026-12-19_22-49_v0.39.1-release-closeout-pin-gate-gap.md` that no living doc covered; the items that match an existing row (67 to 81) are not repeated.
+
+| #  | Task                                                                                                                                                                                                  | Effort | Source                        |
+| -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------- |
+| 82 | Push the pin-gate fix and the corrected records (10 commits ahead of `origin/master` at report time) and confirm CI and Website on the new head                                                       | 5 min  | 2026-12-19 22:49 report §f 1  |
+| 83 | At the next tag confirm `Redeploy Website / Deploy Website` is `success`, not `skipped`: the first run of the corrected `website.yml` condition (fallback `gh workflow run website.yml --ref vX.Y.Z`) | 5 min  | 2026-12-19 22:49 report §f 2  |
+| 84 | `pre-tag-check.sh`: refuse to tag while `README.md` or `website/src` contain a time-bound note (`Known issue`, `Until v`), because pkg.go.dev freezes the README at the tag                           | 30 min | 2026-12-19 22:49 report §f 3  |
+| 85 | Triage PR #42 (`golang.org/x/term` 0.49.0, CI red with `go: updates to go.mod needed`): `@dependabot rebase` and `nix run .#tidy`, or close with the rationale                                        | 15 min | 2026-12-19 22:49 report §f 4  |
+| 86 | `scripts/post-release.sh vX.Y.Z`: assert the Release, 17 annotated tags on one commit, `verify-consumer-build.sh`, the deploy job and the pkg.go.dev pages; wire it into RELEASE_CHECKLIST step 7     | 2 h    | 2026-12-19 22:49 report §f 5  |
+| 87 | CI job for the release scripts: run `sibling_pins_self_test` and a bump against a fixture tree (`scripts/lib/sibling-pins.sh`)                                                                        | 30 min | 2026-12-19 22:49 report §f 6  |
+| 88 | One module list: move it to `scripts/lib/modules.sh` and source it from `tag-release.sh`, `verify-consumer-build.sh` and `pre-tag-check.sh` (three copies carry a "keep in sync" comment)             | 30 min | 2026-12-19 22:49 report §f 7  |
+| 89 | Self-test the remaining regex gates the way the pin gate does now (`pre-deploy-check.sh`, the uptime dedupe patterns)                                                                                 | 2 h    | 2026-12-19 22:49 report §f 8  |
+| 90 | Add one sentence to the v0.39.1 release notes about the two unpublished modules (`examples`, `integration`) that pinned `d2` at v0.39.0 in the tagged tree                                            | 5 min  | 2026-12-19 22:49 report §f 9  |
+| 91 | Open the 15 remaining pkg.go.dev module pages at v0.39.1 so their documentation is generated                                                                                                          | 5 min  | 2026-12-19 22:49 report §f 10 |
+| 92 | (repo: BuildFlow) File the `vendor/fod-hash-freshness` false positive upstream: it warns that `nix build` fails while `nix build . --no-link` exits 0                                                 | 30 min | 2026-12-19 22:49 report §f 12 |
+| 93 | (repo: BuildFlow) File the hold request upstream: a repair sweep must skip a repository with unpushed commits or an active release                                                                    | 30 min | 2026-12-19 22:49 report §f 13 |
+| 94 | `release.yml` publishes a prepared notes file instead of the bare compare link                                                                                                                        | 1 h    | 2026-12-19 22:49 report §f 14 |
+| 95 | Website: show the current version on the installation page (it names no version today)                                                                                                                | 1 h    | 2026-12-19 22:49 report §f 20 |
+| 96 | Trim `AGENTS.md` below 200 lines by moving release narrative into `docs/RELEASE_*`                                                                                                                    | 2 h    | 2026-12-19 22:49 report §f 19 |
+| 97 | Archive the two 2026-12-19 status reports once their live remainders are harvested                                                                                                                    | 15 min | 2026-12-19 22:49 report §f 28 |
+| 98 | (repo: projects-management-automation) Auto-commit daemon: stamp commits with the real time, not the file mtime, so `git log` timelines are true                                                      | 1 h    | 2026-12-19 22:49 report §f 23 |
