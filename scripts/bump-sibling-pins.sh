@@ -2,8 +2,8 @@
 # bump-sibling-pins.sh — point every sibling-module pin at the version about
 # to be released.
 #
-# Under Pattern B (ADR 009) a sub-module's go.mod both `replace`s each sibling
-# with the local checkout and pins a real published version for consumers.
+# Under Pattern B (ADR 009) a sub-module's go.mod both carries a `replace`
+# directive for each sibling and pins a real published version for consumers.
 # The pin is invisible inside the clone (the replace always wins), but it is
 # what an external consumer resolves. When the tagged commit still pins the
 # PREVIOUS release, `go get <sub-module>@<new>` compiles the new sub-module

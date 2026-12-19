@@ -3,7 +3,7 @@
 # external consumer.
 #
 # For the root module and every tagged sub-module it creates a scratch
-# consumer that `go get`s the module at VERSION and compiles it, then checks
+# consumer that runs `go get` for the module at VERSION and compiles it, then checks
 # that the published go.mod pins every sibling module at VERSION as well.
 #
 # This is the post-release check the in-repo gates cannot cover: the
