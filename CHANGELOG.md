@@ -4,7 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [v0.39.1] - 2026-12-19
+
+Repair release for v0.39.0 (#56): every sub-module now pins its siblings at
+v0.39.1, so `go get github.com/larsartmann/go-output/<module>@v0.39.1` compiles
+for consumers again without pinning the root module by hand. The additive work
+listed under Added ships with it.
 
 ### Added
 
@@ -86,7 +91,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `tailwind-build` step is skipped and the unused
   `website/src/styles/global.out.css` artifact is removed (the site compiles
   Tailwind through `@tailwindcss/vite`; the step rewrote the file on every
-  run and `prettier-format` expanded it on the next format pass).
+  run and `prettier-format` expanded it on the next format pass); the
+  `pnpm-update` step is skipped because every automated repair pass bumped
+  the website's `typescript` to 7 and turned the `Website` deploy red (three
+  times between 2026-12-18 and 2026-12-19). Website dependency updates go
+  through Dependabot pull requests instead.
 
 ## [v0.39.0] - 2026-12-18
 
