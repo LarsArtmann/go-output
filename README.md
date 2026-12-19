@@ -252,7 +252,7 @@ cd go-output
 nix run .#setup-workspace   # generates go.work from go.work.example
 ```
 
-Then import what you need. The `replace` directives in each module's `go.mod` only take effect inside the clone; a consumer that `go get`s a sub-module resolves the pinned releases instead. See [ADR 009](docs/adr/009-pattern-b-versioning.md) for the rationale.
+Then import what you need. The `replace` directives in each module's `go.mod` only take effect inside the clone; a consumer that runs `go get` for a sub-module resolves the pinned releases instead. See [ADR 009](docs/adr/009-pattern-b-versioning.md) for the rationale.
 
 | What you want                 | Import path                                      |
 | ----------------------------- | ------------------------------------------------ |

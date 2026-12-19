@@ -66,8 +66,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   module too. Three script changes close the gap: `scripts/bump-sibling-pins.sh
   vX.Y.Z` (new), a sibling-pin check in `scripts/pre-tag-check.sh vX.Y.Z` that
   refuses any pin differing from the release version, and
-  `scripts/verify-consumer-build.sh vX.Y.Z` (new), which after the push
-  `go get`s and compiles every published module from a scratch consumer.
+  `scripts/verify-consumer-build.sh vX.Y.Z` (new), which after the push runs
+  `go get` and compiles every published module from a scratch consumer.
   `scripts/tag-release.sh` now passes the version to the pre-tag check, so
   the CI-green and pin gates also run on the primary tagging path.
 
