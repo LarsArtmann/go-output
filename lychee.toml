@@ -1,0 +1,10 @@
+# Link-check config for BuildFlow's lychee step (the provider UNIONs these
+# values with its CLI flags, so repo-specific intent lives here).
+#
+# Point-in-time reports quote the links they fixed when they were written.
+# Archived directories are closed history and are never re-opened, so their
+# links are excluded from the scan instead of being re-verified (the
+# quality/lychee-archived-docs preflight names exactly these directories;
+# docs/status, docs/planning/archived and docs/reviews/archived are already
+# covered by the provider defaults).
+exclude_path = ['docs/brainstorming/archived']
