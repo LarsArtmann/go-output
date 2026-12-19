@@ -3,9 +3,9 @@ module github.com/larsartmann/go-output/markdown
 go 1.27
 
 require (
-	github.com/larsartmann/go-output v0.39.0
-	github.com/larsartmann/go-output/escape v0.39.0
-	github.com/larsartmann/go-output/testhelpers v0.39.0
+	github.com/larsartmann/go-output v0.39.1
+	github.com/larsartmann/go-output/escape v0.39.1
+	github.com/larsartmann/go-output/testhelpers v0.39.1
 )
 
 require (
