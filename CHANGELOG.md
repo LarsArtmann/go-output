@@ -56,6 +56,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   and two false claims (root owning the markdown and tree formats; `nom/`
   not depending on root); its shape matrix is now checked by
   `TestDocs_ArchitectureShapeMatrixMatchesRegistry`.
+- **Website deploy repaired** — the 2026-12-18 repair pass bumped the
+  website's `typescript` to 7.1.2, and `astro check` rejects TypeScript 7, so
+  three `Website` workflow runs failed and nothing deployed after the v0.39.0
+  release commit. Re-pinned `typescript` 6.0.3 with pnpm (lockfile updated,
+  the 22 `typescript@7.1.2` release-age exclusions removed from
+  `pnpm-workspace.yaml`); frozen install, build and typecheck are green.
 
 ### Changed
 
