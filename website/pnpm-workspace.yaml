@@ -5,7 +5,7 @@ minimumReleaseAgeExclude:
   - js-yaml@4.3.2
   - undici@8.10.2
   - smol-toml@1.8.1
-  - source-map-js@1.2.2
+  - source-map-js@1.2.1
   - postcss-selector-parser@7.1.6
   - sharp@0.35.5
   - "@astrojs/internal-helpers@0.13.3"
@@ -14,27 +14,5 @@ minimumReleaseAgeExclude:
   - "@astrojs/vite-plugin-astro@0.1.4"
   - astro@7.4.14 || 7.5.2
   - html-validate@11.27.0
-  - "@typescript/typescript-aix-ppc64@7.1.2"
-  - "@typescript/typescript-android-arm64@7.1.2"
-  - "@typescript/typescript-darwin-arm64@7.1.2"
-  - "@typescript/typescript-darwin-x64@7.1.2"
-  - "@typescript/typescript-freebsd-arm64@7.1.2"
-  - "@typescript/typescript-freebsd-x64@7.1.2"
-  - "@typescript/typescript-linux-arm64@7.1.2"
-  - "@typescript/typescript-linux-arm@7.1.2"
-  - "@typescript/typescript-linux-loong64@7.1.2"
-  - "@typescript/typescript-linux-mips64el@7.1.2"
-  - "@typescript/typescript-linux-ppc64@7.1.2"
-  - "@typescript/typescript-linux-riscv64@7.1.2"
-  - "@typescript/typescript-linux-s390x@7.1.2"
-  - "@typescript/typescript-linux-x64@7.1.2"
-  - "@typescript/typescript-netbsd-arm64@7.1.2"
-  - "@typescript/typescript-netbsd-x64@7.1.2"
-  - "@typescript/typescript-openbsd-arm64@7.1.2"
-  - "@typescript/typescript-openbsd-x64@7.1.2"
-  - "@typescript/typescript-sunos-x64@7.1.2"
-  - "@typescript/typescript-win32-arm64@7.1.2"
-  - "@typescript/typescript-win32-x64@7.1.2"
-  - typescript@7.1.2
 overrides:
   "css-what@<8.1.0": ">=8.1.0"
