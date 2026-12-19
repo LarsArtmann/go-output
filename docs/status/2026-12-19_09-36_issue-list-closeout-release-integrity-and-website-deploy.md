@@ -304,3 +304,18 @@ _Session ground truth: HEAD `7ba417a`, local master 7 commits ahead of
 Website workflow red on the last three runs, fix committed locally at `7b6b6a7`.
 BuildFlow findings gate green; docs-gates 10/10 PASS; open TODO items 21 (rows
 80 and 81 harvested from this report)._
+
+---
+
+_Update, 2026-12-19 16:50 CET: `v0.39.1` is cut and verified (tag `377d68e`, 17
+annotated tags)._ Section d) 1 is repaired: `scripts/verify-consumer-build.sh
+v0.39.1` reports all 17 modules install and compile for an external consumer,
+#56 is closed, TODO row 78 is struck, the known-issue callouts are gone. Section
+d) 2 and 3: an automated repair pass reverted the TypeScript pin once more at
+10:24 (four failed `Website` runs in total); `pnpm-update` is now skipped in
+`.buildflow.yml`, and the deploy is green again. Found during the cut: the
+release run's `Redeploy Website / Deploy Website` job is skipped on every tag
+release (`website.yml` deploy condition, RELEASE_FAILURE_MODES mode 9); fixed on
+master after the tag, the site was redeployed by dispatch (run 50506035802).
+Section f) done: 1, 3, 5; decided without an answer to question g1: `v0.39.1`
+cut from master as every document had recorded. Question g2 and g3 stay open._
