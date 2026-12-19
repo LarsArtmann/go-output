@@ -140,8 +140,8 @@ auto-creates any missing submodule tags as a safety net.
 scripts/verify-consumer-build.sh vX.Y.Z
 ```
 
-For the root module and every tagged sub-module this `go get`s the module at
-`vX.Y.Z` inside a scratch consumer, compiles it, and checks that the published
+For the root module and every tagged sub-module it runs `go get` for the
+module at `vX.Y.Z` inside a scratch consumer, compiles it, and checks that the published
 `go.mod` pins every sibling at `vX.Y.Z`. It needs network access to the module
 proxy; in-repo checks cannot cover this because the `replace` directives hide
 the pins inside the clone. A red result after the tags are pushed means a
