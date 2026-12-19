@@ -62,8 +62,6 @@ csv.Flush()
 
 > **Sub-module imports** (e.g., `delimited`, `markdown`, `serialization`) install like any other Go dependency: `go get github.com/larsartmann/go-output/serialization` resolves the published release. Root-only usage is the same with just the root path — see [Installation](#installation).
 
-> **Known issue in v0.39.0.** The `d2`, `markdown`, `table` and `tui` sub-modules published as v0.39.0 still pin their sibling modules at v0.38.7, so `go get github.com/larsartmann/go-output/<module>@v0.39.0` alone does not compile. Until v0.39.1 lands, require the root module at the same version, e.g. `go get github.com/larsartmann/go-output@v0.39.0 github.com/larsartmann/go-output/markdown@v0.39.0` (for `tui` also `github.com/larsartmann/go-output/daghtml@v0.39.0`, for `d2` also `github.com/larsartmann/go-output/escape@v0.39.0`).
-
 Use the `Format` enum for runtime format selection — perfect for CLI flags:
 
 ```go
