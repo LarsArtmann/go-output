@@ -13,6 +13,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   caller's `push` and the ref is the tag, which the deploy condition did not
   admit (v0.39.1, run 50491122543). The condition now admits `refs/tags/v*`.
 
+- **The release gates could not see the `d2` module's pins.**
+  `scripts/bump-sibling-pins.sh`, `scripts/pre-tag-check.sh` and
+  `scripts/verify-consumer-build.sh` shared a pattern whose module class had
+  no digit, so a `d2` pin was never bumped and never checked: v0.39.1 was
+  tagged with `examples/` and `integration/` (not published) still pinning
+  `d2` at v0.39.0 while both gates passed. The pattern lives in
+  `scripts/lib/sibling-pins.sh` now, reads any module name, any whitespace
+  and single-line `require` entries, and every script self-tests it first.
+
 ### Changed
 
 - The v0.39.0 known-issue notes are gone from the README and the installation
