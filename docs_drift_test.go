@@ -143,24 +143,34 @@ func TestDocs_FormatTablesMatchRegistry(t *testing.T) {
 
 				documented[row.format] = true
 
-				importPath, known := ActivatingModule(row.format)
-				if !known {
-					t.Errorf("%s:%d: lists format %q, which root does not define", doc, row.line, row.format)
-					continue
-				}
-
-				if want := strings.TrimPrefix(importPath, modulePath+"/"); row.module != want {
-					t.Errorf("%s:%d: module for %q is %q, want %q", doc, row.line, row.format, row.module, want)
-				}
-
-				for _, shape := range AllShapes {
-					if marked := slices.Contains(row.shapes, shape); marked != row.format.Supports(shape) {
-						t.Errorf("%s:%d: %s column for %q is marked %v, but the registry says %v",
-							doc, row.line, shape, row.format, marked, row.format.Supports(shape))
-					}
-				}
+				assertDocumentedFormat(t, doc, row)
 			}
 		})
+	}
+}
+
+// assertDocumentedFormat checks one format-table row against the registry:
+// the module column names the activating sub-module and every shape column
+// matches what the format declares.
+func assertDocumentedFormat(t *testing.T, doc string, row docFormatRow) {
+	t.Helper()
+
+	importPath, known := ActivatingModule(row.format)
+	if !known {
+		t.Errorf("%s:%d: lists format %q, which root does not define", doc, row.line, row.format)
+
+		return
+	}
+
+	if want := strings.TrimPrefix(importPath, modulePath+"/"); row.module != want {
+		t.Errorf("%s:%d: module for %q is %q, want %q", doc, row.line, row.format, row.module, want)
+	}
+
+	for _, shape := range AllShapes {
+		if marked := slices.Contains(row.shapes, shape); marked != row.format.Supports(shape) {
+			t.Errorf("%s:%d: %s column for %q is marked %v, but the registry says %v",
+				doc, row.line, shape, row.format, marked, row.format.Supports(shape))
+		}
 	}
 }
 

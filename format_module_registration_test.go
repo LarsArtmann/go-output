@@ -8,7 +8,6 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -131,11 +130,9 @@ func parseRegistrations(
 
 	fset := token.NewFileSet()
 
-	packages, err := parser.ParseDir(fset, dir, func(info fs.FileInfo) bool {
-		return !strings.HasSuffix(info.Name(), "_test.go") && !strings.HasSuffix(info.Name(), ".gen.go")
-	}, 0)
+	entries, err := os.ReadDir(dir)
 	if err != nil {
-		t.Fatalf("parse %s (%s): %v", dir, role, err)
+		t.Fatalf("read %s (%s): %v", dir, role, err)
 	}
 
 	registrations := sourceRegistrations{
@@ -144,40 +141,51 @@ func parseRegistrations(
 		shapes:  map[Format][]Shape{},
 	}
 
-	for _, pkg := range packages {
-		for _, file := range pkg.Files {
-			rootName := rootImportName(file)
-
-			ast.Inspect(file, func(node ast.Node) bool {
-				call, ok := node.(*ast.CallExpr)
-				if !ok || len(call.Args) == 0 {
-					return true
-				}
-
-				callee, ok := call.Fun.(*ast.SelectorExpr)
-				if !ok || !isPackageIdent(callee.X, rootName) {
-					return true
-				}
-
-				if !slices.Contains(registrationFunctions, callee.Sel.Name) {
-					return true
-				}
-
-				format := registeredFormat(t, call.Args[0], rootName, formatConstants, callee.Sel.Name,
-					fset.Position(call.Pos()).Filename)
-
-				switch callee.Sel.Name {
-				case "RegisterTableMarshaler":
-					registrations.table[format] = true
-				case "RegisterUnknownRenderer":
-					registrations.unknown[format] = true
-				case "RegisterFormatShapes":
-					registrations.shapes[format] = registeredShapes(t, call.Args[1:], rootName, shapeConstants, format)
-				}
-
-				return true
-			})
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, ".go") ||
+			strings.HasSuffix(name, "_test.go") || strings.HasSuffix(name, ".gen.go") {
+			continue
 		}
+
+		path := filepath.Join(dir, name)
+
+		file, err := parser.ParseFile(fset, path, nil, 0)
+		if err != nil {
+			t.Fatalf("parse %s (%s): %v", path, role, err)
+		}
+
+		rootName := rootImportName(file)
+
+		ast.Inspect(file, func(node ast.Node) bool {
+			call, ok := node.(*ast.CallExpr)
+			if !ok || len(call.Args) == 0 {
+				return true
+			}
+
+			callee, ok := call.Fun.(*ast.SelectorExpr)
+			if !ok || !isPackageIdent(callee.X, rootName) {
+				return true
+			}
+
+			if !slices.Contains(registrationFunctions, callee.Sel.Name) {
+				return true
+			}
+
+			format := registeredFormat(t, call.Args[0], rootName, formatConstants, callee.Sel.Name,
+				fset.Position(call.Pos()).Filename)
+
+			switch callee.Sel.Name {
+			case "RegisterTableMarshaler":
+				registrations.table[format] = true
+			case "RegisterUnknownRenderer":
+				registrations.unknown[format] = true
+			case "RegisterFormatShapes":
+				registrations.shapes[format] = registeredShapes(t, call.Args[1:], rootName, shapeConstants, format)
+			}
+
+			return true
+		})
 	}
 
 	return registrations

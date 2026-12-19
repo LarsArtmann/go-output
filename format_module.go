@@ -4,6 +4,10 @@ package output
 // provides a format lives directly beneath it.
 const modulePath = "github.com/larsartmann/go-output"
 
+// serializationModule is the sub-module behind json, yaml, toml and jsonl:
+// the only one that registers both dispatch paths for every format it owns.
+const serializationModule = "serialization"
+
 // formatProvider names the sub-modules whose import registers a built-in
 // format's dispatch paths. Root ships the registries but registers no format
 // itself (the Core Invariant), so a program that imports only root has no
@@ -11,9 +15,10 @@ const modulePath = "github.com/larsartmann/go-output"
 // point at the missing import instead of failing with a bare "not
 // supported".
 //
-// integration/format_docs_test.go pins this table against the registration
-// call sites in the sub-modules and against the format tables in README.md
-// and on the website.
+// format_module_registration_test.go pins this table against the
+// registration call sites in the sub-modules; docs_drift_test.go pins it
+// against the format tables in README.md, on the website and in
+// docs/FORMAT_ARCHITECTURE.md.
 type formatProvider struct {
 	// table is the sub-module whose init registers the Table marshaler
 	// (the RenderTable path). Every built-in format has one.
@@ -28,20 +33,20 @@ type formatProvider struct {
 //nolint:gochecknoglobals // Static lookup table; written once at init, never mutated.
 var formatProviders = map[Format]formatProvider{
 	FormatTable:    {table: "table"},
-	FormatJSON:     {table: "serialization", unknown: "serialization"},
+	FormatJSON:     {table: serializationModule, unknown: serializationModule},
 	FormatCSV:      {table: "delimited"},
 	FormatTSV:      {table: "delimited"},
 	FormatMarkdown: {table: "markdown"},
 	FormatXML:      {table: "markup"},
 	FormatD2:       {table: "d2"},
-	FormatYAML:     {table: "serialization", unknown: "serialization"},
+	FormatYAML:     {table: serializationModule, unknown: serializationModule},
 	FormatHTML:     {table: "markup"},
 	FormatTree:     {table: "tree"},
 	FormatMermaid:  {table: "graph"},
 	FormatDOT:      {table: "graph"},
-	FormatJSONL:    {table: "serialization", unknown: "serialization"},
+	FormatJSONL:    {table: serializationModule, unknown: serializationModule},
 	FormatAsciiDoc: {table: "markup"},
-	FormatTOML:     {table: "serialization", unknown: "serialization"},
+	FormatTOML:     {table: serializationModule, unknown: serializationModule},
 	FormatPlantUML: {table: "plantuml"},
 }
 
