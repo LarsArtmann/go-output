@@ -10,16 +10,19 @@
 
 SIBLING_MODULE_PATH="github.com/larsartmann/go-output"
 
-# A require line: the module path, an optional sub-path of any non-blank
-# characters, any whitespace, then a semantic version. Anchored at the line
-# start so that replace lines and comments are never pins.
-SIBLING_PIN_PATTERN="^[[:space:]]*${SIBLING_MODULE_PATH//./\\.}(/[^[:space:]]+)?[[:space:]]+v[0-9]+\.[0-9]+\.[0-9]+"
+# A require line: optional leading whitespace and the `require` keyword (a
+# module with one requirement writes it on a single line), the module path, an
+# optional sub-path of any non-blank characters, any whitespace, then a
+# semantic version. Anchored at the line start so that replace lines and
+# comments are never pins.
+SIBLING_MODULE_PATH_REGEX="${SIBLING_MODULE_PATH//./\\.}"
+SIBLING_PIN_PATTERN="^[[:space:]]*(require[[:space:]]+)?${SIBLING_MODULE_PATH_REGEX}(/[^[:space:]]+)?[[:space:]]+v[0-9]+\.[0-9]+\.[0-9]+"
 
 # sibling_pin_paths FILE — the sibling module paths pinned in a go.mod, one per
 # line, sorted and unique. FILE may be /dev/stdin.
 sibling_pin_paths() {
 	{ grep -oE "$SIBLING_PIN_PATTERN" "$1" || true; } |
-		awk '{print $1}' | LC_ALL=C sort -u
+		awk '{print $(NF - 1)}' | LC_ALL=C sort -u
 }
 
 # sibling_pins_stale VERSION FILE... — print "<file>: <line>" for every pin
@@ -47,7 +50,7 @@ sibling_pins_self_test() {
 
 	local paths stale_modules
 	paths="$(sibling_pin_paths /dev/stdin <<<"$fixture" | tr '\n' ' ')"
-	stale_modules="$(sibling_pins_stale v9.9.9 /dev/stdin <<<"$fixture" | awk '{print $2}' | tr '\n' ' ')"
+	stale_modules="$(sibling_pins_stale v9.9.9 /dev/stdin <<<"$fixture" | awk '{print $(NF - 1)}' | tr '\n' ' ')"
 
 	if [ "$paths" != "$want_paths " ]; then
 		echo "the sibling-pin pattern reads these modules: $paths(want: $want_paths)" >&2
