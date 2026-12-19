@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # sibling-pins.sh — the one definition of "a sibling-module pin", shared by
 # bump-sibling-pins.sh, pre-tag-check.sh and verify-consumer-build.sh.
 #
@@ -17,6 +18,13 @@ SIBLING_MODULE_PATH="github.com/larsartmann/go-output"
 # comments are never pins.
 SIBLING_MODULE_PATH_REGEX="${SIBLING_MODULE_PATH//./\\.}"
 SIBLING_PIN_PATTERN="^[[:space:]]*(require[[:space:]]+)?${SIBLING_MODULE_PATH_REGEX}(/[^[:space:]]+)?[[:space:]]+v[0-9]+\.[0-9]+\.[0-9]+"
+
+# sibling_pin_files — the repository's go.mod files that can pin a sibling: the
+# root's and every module's up to two directories deep. Unmatched globs stay
+# literal; sibling_pins_stale skips names that do not exist.
+sibling_pin_files() {
+	./go.mod ./*/go.mod ./*/*/go.mod
+}
 
 # sibling_pin_paths FILE — the sibling module paths pinned in a go.mod, one per
 # line, sorted and unique. FILE may be /dev/stdin.

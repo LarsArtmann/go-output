@@ -35,6 +35,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR"
 
+# shellcheck source=lib/sibling-pins.sh
 . "$SCRIPT_DIR/lib/sibling-pins.sh"
 sibling_pins_self_test || {
 	echo "FAIL: the bump cannot read go.mod pins (scripts/lib/sibling-pins.sh)" >&2
@@ -42,7 +43,7 @@ sibling_pins_self_test || {
 }
 
 UPDATED=0
-for file in go.mod */go.mod */*/go.mod; do
+for file in $(sibling_pin_files); do
 	[ -f "$file" ] || continue
 
 	mapfile -t siblings < <(sibling_pin_paths "$file")
@@ -59,7 +60,7 @@ for file in go.mod */go.mod */*/go.mod; do
 
 	(cd "$(dirname "$file")" && go get "${specs[@]}" >/dev/null)
 
-	echo "pinned $(dirname "$file") to $VERSION: ${siblings[*]}"
+	echo "pinned ${file#./} to $VERSION: ${siblings[*]}"
 	UPDATED=$((UPDATED + 1))
 done
 

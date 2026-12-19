@@ -16,6 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR"
 
+# shellcheck source=lib/sibling-pins.sh
 . "$SCRIPT_DIR/lib/sibling-pins.sh"
 
 VERSION="${1:-}"
@@ -53,7 +54,7 @@ if [ -n "$VERSION" ]; then
 	# failed to compile in every consumer that did not pin the root itself.
 	info "checking that every sibling-module pin is $VERSION"
 	sibling_pins_self_test || fail "the sibling-pin gate cannot read go.mod pins (scripts/lib/sibling-pins.sh)"
-	STALE_PINS="$(sibling_pins_stale "$VERSION" go.mod */go.mod */*/go.mod)"
+	STALE_PINS="$(sibling_pins_stale "$VERSION" $(sibling_pin_files))"
 	if [ -n "$STALE_PINS" ]; then
 		printf 'sibling pins that differ from %s:\n%s\n' "$VERSION" "$STALE_PINS" >&2
 		fail "run scripts/bump-sibling-pins.sh $VERSION, commit it, and let CI go green on that commit before tagging (docs/RELEASE_CHECKLIST.md, step 2b)"

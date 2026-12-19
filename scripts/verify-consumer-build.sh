@@ -25,6 +25,7 @@ export GOEXPERIMENT=
 VERSION="${1:?usage: scripts/verify-consumer-build.sh <version>  (e.g. v0.39.1)}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/sibling-pins.sh
 . "$SCRIPT_DIR/lib/sibling-pins.sh"
 sibling_pins_self_test || {
 	echo "FAIL: the sibling-pin check cannot read go.mod pins (scripts/lib/sibling-pins.sh)" >&2
