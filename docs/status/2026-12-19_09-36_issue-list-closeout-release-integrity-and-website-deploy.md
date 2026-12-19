@@ -302,4 +302,5 @@ Impact: C critical, H high, M medium, L low. Effort: S under 30 min, M 30 min to
 _Session ground truth: HEAD `7ba417a`, local master 7 commits ahead of
 `origin/master`, nothing pushed by this session. Open issues: #56, #35, #15.
 Website workflow red on the last three runs, fix committed locally at `7b6b6a7`.
-BuildFlow findings gate green; docs-gates 10/10 PASS; open TODO items 19._
+BuildFlow findings gate green; docs-gates 10/10 PASS; open TODO items 21 (rows
+80 and 81 harvested from this report)._
