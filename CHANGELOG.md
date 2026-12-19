@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- **A release never redeployed the website.** `website.yml`'s deploy job
+  skipped every tag release: inside the called workflow the event is the
+  caller's `push` and the ref is the tag, which the deploy condition did not
+  admit (v0.39.1, run 50491122543). The condition now admits `refs/tags/v*`.
+
+### Changed
+
+- The v0.39.0 known-issue notes are gone from the README and the installation
+  page: v0.39.1 repairs the consumer build (#56).
+
 ## [v0.39.1] - 2026-12-19
 
 Repair release for v0.39.0 (#56): every sub-module now pins its siblings at
