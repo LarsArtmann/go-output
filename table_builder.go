@@ -63,9 +63,10 @@ func (b *TableBuilder) AddRows(rows ...[]string) *TableBuilder {
 // NumberCell stays a number in JSON, YAML, TOML, and JSONL.
 func (b *TableBuilder) AddRowCells(cells ...Cell) *TableBuilder {
 	if b.cells == nil {
-		b.cells = make([][]Cell, len(b.rows))
+		b.cells = make([][]Cell, 0, len(b.rows)+1)
 	}
 
+	b.appendTextRows(len(b.rows) - len(b.cells))
 	b.cells = append(b.cells, cells)
 	b.rows = append(b.rows, cellTexts(cells))
 
@@ -103,18 +104,10 @@ func (b *TableBuilder) Build() *Table {
 		footer = slices.Clone(b.footer)
 	}
 
-	var cells [][]Cell
-	if b.cells != nil {
-		cells = make([][]Cell, len(b.cells))
-		for i, row := range b.cells {
-			cells[i] = slices.Clone(row)
-		}
-	}
-
 	return &Table{
 		Headers: headers,
 		Rows:    rows,
 		Footer:  footer,
-		cells:   cells,
+		cells:   cloneCells(b.cells),
 	}
 }
