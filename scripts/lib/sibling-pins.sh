@@ -20,10 +20,11 @@ SIBLING_MODULE_PATH_REGEX="${SIBLING_MODULE_PATH//./\\.}"
 SIBLING_PIN_PATTERN="^[[:space:]]*(require[[:space:]]+)?${SIBLING_MODULE_PATH_REGEX}(/[^[:space:]]+)?[[:space:]]+v[0-9]+\.[0-9]+\.[0-9]+"
 
 # sibling_pin_files — the repository's go.mod files that can pin a sibling: the
-# root's and every module's up to two directories deep. Unmatched globs stay
-# literal; sibling_pins_stale skips names that do not exist.
+# root's and every module's up to two directories deep, relative to the
+# working directory. Unmatched globs stay literal; sibling_pins_stale skips
+# names that do not exist.
 sibling_pin_files() {
-	./go.mod ./*/go.mod ./*/*/go.mod
+	printf '%s\n' ./go.mod ./*/go.mod ./*/*/go.mod
 }
 
 # sibling_pin_paths FILE — the sibling module paths pinned in a go.mod, one per
@@ -33,12 +34,18 @@ sibling_pin_paths() {
 		awk '{print $(NF - 1)}' | LC_ALL=C sort -u
 }
 
-# sibling_pins_stale VERSION FILE... — print "<file>: <line>" for every pin
-# whose version is not exactly VERSION. A longer version that merely starts
+# sibling_pins_stale VERSION [FILE...] — print "<file>: <line>" for every pin
+# whose version is not exactly VERSION. Without FILE every go.mod of the
+# repository is read (sibling_pin_files). A longer version that merely starts
 # with VERSION (v9.9.10 for v9.9.1) is stale.
 sibling_pins_stale() {
 	local version="$1"
 	shift
+	if [ "$#" -eq 0 ]; then
+		while IFS= read -r file; do
+			set -- "$@" "$file"
+		done < <(sibling_pin_files)
+	fi
 
 	local file
 	for file in "$@"; do

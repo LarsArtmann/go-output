@@ -35,7 +35,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR"
 
-# shellcheck source=lib/sibling-pins.sh
+# shellcheck source=scripts/lib/sibling-pins.sh
 . "$SCRIPT_DIR/lib/sibling-pins.sh"
 sibling_pins_self_test || {
 	echo "FAIL: the bump cannot read go.mod pins (scripts/lib/sibling-pins.sh)" >&2
