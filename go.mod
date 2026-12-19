@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/larsartmann/go-branded-id v0.8.0
-	github.com/larsartmann/go-output/testhelpers v0.39.0
+	github.com/larsartmann/go-output/testhelpers v0.39.1
 	golang.org/x/term v0.47.0
 )
 
