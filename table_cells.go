@@ -1,6 +1,9 @@
 package output
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // AddRowCells adds a row of typed cells to the table data. The row's text
 // form lands in Rows, so every tabular renderer shows it unchanged, while
@@ -114,8 +117,27 @@ func (d *Table) numberAt(row, col int) (float64, bool) {
 // indexes stay aligned from here on.
 func (d *Table) startCellAnnotations() {
 	if d.cells == nil {
-		d.cells = make([][]Cell, len(d.Rows))
+		d.cells = make([][]Cell, 0, len(d.Rows)+1)
 	}
+
+	for len(d.cells) < len(d.Rows) {
+		d.cells = append(d.cells, nil)
+	}
+}
+
+// cloneCells copies a table's typed-cell annotations, row by row, so a
+// built Table never shares them with its builder. A nil input stays nil.
+func cloneCells(cells [][]Cell) [][]Cell {
+	if cells == nil {
+		return nil
+	}
+
+	cloned := make([][]Cell, 0, len(cells))
+	for _, row := range cells {
+		cloned = append(cloned, slices.Clone(row))
+	}
+
+	return cloned
 }
 
 // appendTextRow adds a plain-text row, keeping the typed-cell annotations
