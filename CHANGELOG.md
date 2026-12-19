@@ -70,6 +70,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `go get` and compiles every published module from a scratch consumer.
   `scripts/tag-release.sh` now passes the version to the pre-tag check, so
   the CI-green and pin gates also run on the primary tagging path.
+- **Repository tooling applies its recorded policies** — `dprint.json` no
+  longer formats `docs/planning/**` (the markdown plugin rebuilds tables and
+  deleted the verdict cells of the v0.30.0 execution plan four times);
+  `.buildflow.yml` sets `max_file_size: 800` and `.buildflow-baseline.json`
+  accepts the file-size rule, so the findings gate applies the 800-line
+  warn-only policy instead of the 350-line error default; `lychee.toml`
+  excludes `docs/brainstorming/archived` from the link check.
 
 ## [v0.39.0] - 2026-12-18
 
