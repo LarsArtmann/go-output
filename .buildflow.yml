@@ -29,3 +29,12 @@ warnings_budget:
   # belongs upstream (brotli/nixpkgs) — an override pins to an equally
   # vulnerable version. Re-measure after any nixpkgs bump.
   vulnix: 40
+
+# File-size policy (docs/planning/2026-12-18_backlog-closeout-ledger.md §5,
+# AGENTS.md "File-size policy"): 800 lines per Go file, warn-only. A file earns
+# a split by carrying two responsibilities, not by its line count, so an
+# oversize file is rendered but never fails the gate; the rule accept lives in
+# .buildflow-baseline.json. The two files above the line (nom/tree_render.go,
+# nom/inline_renderer.go) are single-responsibility renderers, verdict "no split now".
+max_file_size: 800 # lines
+baseline: .buildflow-baseline.json
