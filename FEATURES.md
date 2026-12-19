@@ -50,16 +50,16 @@ Complete feature inventory for `go-output` — a Go library providing consistent
 
 ## Core Data Model
 
-| Feature                   | Status           | Notes                                                                                                                                                                    |
-| ------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Table**                 | FULLY_FUNCTIONAL | `Headers []string` + `Rows [][]string` + `Footer []string`. Central data type shared across all table renderers. Footer renders as totals/summary row in tabular formats |
+| Feature                   | Status           | Notes                                                                                                                                                                                                                                                       |
+| ------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Table**                 | FULLY_FUNCTIONAL | `Headers []string` + `Rows [][]string` + `Footer []string`. Central data type shared across all table renderers. Footer renders as totals/summary row in tabular formats                                                                                    |
 | **Typed Cells**           | FULLY_FUNCTIONAL | `TextCell(s)` / `NumberCell(f)` via `Table.AddRowCells`, `AddRowCellsChecked` or `TableBuilder.AddRowCells`. JSON/YAML/TOML/JSONL emit numbers natively; tabular formats show the text form; all-text tables render byte-identically (ADR 0015, v0.x scope) |
-| **TableStore**            | FULLY_FUNCTIONAL | Exported embedded struct providing `SetHeaders()`, `AddRow()`, `SetData()`, `Data()`, `SetFooter()`. Shared by JSON, YAML, TOML, HTML, AsciiDoc, Streaming renderers     |
-| **ToMapSlice()**          | FULLY_FUNCTIONAL | Converts `Table` to `[]map[string]string` (header→cell). Used by JSON/YAML table renderers                                                                               |
-| **CreateRowEdges()**      | FULLY_FUNCTIONAL | Generates directed edges between consecutive rows. Used by graph renderers for `Table`→graph conversion                                                                  |
-| **TreeNode**              | FULLY_FUNCTIONAL | Hierarchical node with `ID`, `Label`, `Children`, `Metadata`, `Parent()`, `Depth()`                                                                                      |
-| **GraphNode / GraphEdge** | FULLY_FUNCTIONAL | Generic graph model with `ID`, `Label`, `Shape`, `Style`, `Metadata`. Shared by DOT/Mermaid/JSON/YAML                                                                    |
-| **GraphBuilder**          | FULLY_FUNCTIONAL | Shared composition for all graph renderers (DOT, Mermaid, JSON, YAML, TOML, PlantUML). Provides `SetNodes()`, `SetEdges()`, `SetNodesFromTable()`, `AddRowEdges()`       |
+| **TableStore**            | FULLY_FUNCTIONAL | Exported embedded struct providing `SetHeaders()`, `AddRow()`, `SetData()`, `Data()`, `SetFooter()`. Shared by JSON, YAML, TOML, HTML, AsciiDoc, Streaming renderers                                                                                        |
+| **ToMapSlice()**          | FULLY_FUNCTIONAL | Converts `Table` to `[]map[string]string` (header→cell). Used by JSON/YAML table renderers                                                                                                                                                                  |
+| **CreateRowEdges()**      | FULLY_FUNCTIONAL | Generates directed edges between consecutive rows. Used by graph renderers for `Table`→graph conversion                                                                                                                                                     |
+| **TreeNode**              | FULLY_FUNCTIONAL | Hierarchical node with `ID`, `Label`, `Children`, `Metadata`, `Parent()`, `Depth()`                                                                                                                                                                         |
+| **GraphNode / GraphEdge** | FULLY_FUNCTIONAL | Generic graph model with `ID`, `Label`, `Shape`, `Style`, `Metadata`. Shared by DOT/Mermaid/JSON/YAML                                                                                                                                                       |
+| **GraphBuilder**          | FULLY_FUNCTIONAL | Shared composition for all graph renderers (DOT, Mermaid, JSON, YAML, TOML, PlantUML). Provides `SetNodes()`, `SetEdges()`, `SetNodesFromTable()`, `AddRowEdges()`                                                                                          |
 
 ---
 
@@ -254,7 +254,7 @@ Complete feature inventory for `go-output` — a Go library providing consistent
 | **Parallelism meter**                | FULLY_FUNCTIONAL | `ParallelismStats` reports running vs immediately-startable. `"parallel: N/M possible"` summary segment. `WithShowParallelism()`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | **Status registry**                  | FULLY_FUNCTIONAL | `StatusDef` registry replaces hardcoded status switches. `RegisterStatus()` for custom statuses. `LookupStatus()`, `AllActivityStatuses()`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | **DAG topology**                     | FULLY_FUNCTIONAL | True DAG topology (not fake tree). `AllNodes()` returns read-only `DAGNode` snapshots for external consumers (DOT export). TUI `D` key exports to DOT                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **daghtml module**                   | FULLY_FUNCTIONAL | Zero-dep Go SDK for interactive SVG DAG visualization in HTML. Pan/zoom/touch/click-highlight. `Render()`, `Write()`, `GraphHTML()`. Nonce-based CSP via `WithNonce` (malformed nonces rejected), external script reference via `WithScriptSrc`. Independently publishable                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **daghtml module**                   | FULLY_FUNCTIONAL | Zero-dep Go SDK for interactive SVG DAG visualization in HTML. Pan/zoom/touch/click-highlight. `Render()`, `Write()`, `GraphHTML()`. Nonce-based CSP via `WithNonce` (malformed nonces rejected), external script reference via `WithScriptSrc`. Independently publishable                                                                                                                                                                                                                                                                                                                                                                    |
 
 ### Bubble Tea Interactive TUI (`tui/` module)
 
@@ -331,43 +331,43 @@ Complete feature inventory for `go-output` — a Go library providing consistent
 
 ## Documentation
 
-| Feature                    | Status           | Notes                                                                        |
-| -------------------------- | ---------------- | ---------------------------------------------------------------------------- |
-| **README.md**              | FULLY_FUNCTIONAL | All examples verified correct after deprecated API removal                   |
-| **CHANGELOG.md**           | FULLY_FUNCTIONAL | Version history                                                              |
-| **CONTRIBUTING.md**        | FULLY_FUNCTIONAL | Contribution guidelines                                                      |
-| **ADR 001**                | FULLY_FUNCTIONAL | Multi-module workspace decision                                              |
-| **ADR 002**                | FULLY_FUNCTIONAL | Shape capability matrix decision                                             |
-| **ADR 003**                | FULLY_FUNCTIONAL | D2/graph module extraction decision                                          |
-| **ADR 004**                | FULLY_FUNCTIONAL | Footer row design decision                                                   |
-| **ADR 005**                | FULLY_FUNCTIONAL | Code duplication thresholds decision                                         |
-| **ADR 006**                | FULLY_FUNCTIONAL | Pre-v1 API stability guarantees                                              |
-| **ADR 007**                | FULLY_FUNCTIONAL | nom composition via root types                                               |
-| **ADR 008**                | FULLY_FUNCTIONAL | Dedup workflow decision (art-dupl threshold + checklist)                     |
-| **ADR 009**                | FULLY_FUNCTIONAL | Pattern B versioning (committed replace + released pins, bumped before tagging)  |
-| **ADR 010**                | FULLY_FUNCTIONAL | DAG topology design                                                          |
-| **ADR 011**                | FULLY_FUNCTIONAL | Status registry extensibility                                                |
-| **ADR 012**                | FULLY_FUNCTIONAL | CQRS streaming + registry rewire decision                                    |
-| **ADR 013**                | FULLY_FUNCTIONAL | Error system design (three-tier model: sentinels + typed structs + wrapping) |
-| **ADR 014**                | FULLY_FUNCTIONAL | API stability tiers (Frozen vs Experimental post-v0.30.0)                    |
-| **ADR 015**                | FULLY_FUNCTIONAL | Typed table cells (v0.x scope implemented; `Rows` becomes `[][]Cell` in v1)   |
+| Feature                    | Status           | Notes                                                                                                                                              |
+| -------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **README.md**              | FULLY_FUNCTIONAL | All examples verified correct after deprecated API removal                                                                                         |
+| **CHANGELOG.md**           | FULLY_FUNCTIONAL | Version history                                                                                                                                    |
+| **CONTRIBUTING.md**        | FULLY_FUNCTIONAL | Contribution guidelines                                                                                                                            |
+| **ADR 001**                | FULLY_FUNCTIONAL | Multi-module workspace decision                                                                                                                    |
+| **ADR 002**                | FULLY_FUNCTIONAL | Shape capability matrix decision                                                                                                                   |
+| **ADR 003**                | FULLY_FUNCTIONAL | D2/graph module extraction decision                                                                                                                |
+| **ADR 004**                | FULLY_FUNCTIONAL | Footer row design decision                                                                                                                         |
+| **ADR 005**                | FULLY_FUNCTIONAL | Code duplication thresholds decision                                                                                                               |
+| **ADR 006**                | FULLY_FUNCTIONAL | Pre-v1 API stability guarantees                                                                                                                    |
+| **ADR 007**                | FULLY_FUNCTIONAL | nom composition via root types                                                                                                                     |
+| **ADR 008**                | FULLY_FUNCTIONAL | Dedup workflow decision (art-dupl threshold + checklist)                                                                                           |
+| **ADR 009**                | FULLY_FUNCTIONAL | Pattern B versioning (committed replace + released pins, bumped before tagging)                                                                    |
+| **ADR 010**                | FULLY_FUNCTIONAL | DAG topology design                                                                                                                                |
+| **ADR 011**                | FULLY_FUNCTIONAL | Status registry extensibility                                                                                                                      |
+| **ADR 012**                | FULLY_FUNCTIONAL | CQRS streaming + registry rewire decision                                                                                                          |
+| **ADR 013**                | FULLY_FUNCTIONAL | Error system design (three-tier model: sentinels + typed structs + wrapping)                                                                       |
+| **ADR 014**                | FULLY_FUNCTIONAL | API stability tiers (Frozen vs Experimental post-v0.30.0)                                                                                          |
+| **ADR 015**                | FULLY_FUNCTIONAL | Typed table cells (v0.x scope implemented; `Rows` becomes `[][]Cell` in v1)                                                                        |
 | **Docs drift guard**       | FULLY_FUNCTIONAL | `docs_drift_test.go` + `format_module_registration_test.go` pin the format tables, the activation table and the documented Go versions to the code |
-| **ERROR_SYSTEM.md**        | FULLY_FUNCTIONAL | Consumer-facing error reference (`docs/ERROR_SYSTEM.md`)                     |
-| **RELEASE.md**             | FULLY_FUNCTIONAL | Release process for 19-module Pattern B workspace                            |
-| **ROADMAP.md**             | FULLY_FUNCTIONAL | Long-term direction and raw ideas                                            |
-| **DOMAIN_LANGUAGE.md**     | FULLY_FUNCTIONAL | Domain vocabulary                                                            |
-| **FORMAT_ARCHITECTURE.md** | FULLY_FUNCTIONAL | Format architecture documentation                                            |
+| **ERROR_SYSTEM.md**        | FULLY_FUNCTIONAL | Consumer-facing error reference (`docs/ERROR_SYSTEM.md`)                                                                                           |
+| **RELEASE.md**             | FULLY_FUNCTIONAL | Release process for 19-module Pattern B workspace                                                                                                  |
+| **ROADMAP.md**             | FULLY_FUNCTIONAL | Long-term direction and raw ideas                                                                                                                  |
+| **DOMAIN_LANGUAGE.md**     | FULLY_FUNCTIONAL | Domain vocabulary                                                                                                                                  |
+| **FORMAT_ARCHITECTURE.md** | FULLY_FUNCTIONAL | Format architecture documentation                                                                                                                  |
 
 ---
 
 ## Utility
 
-| Feature                    | Status           | Notes                                                                                                      |
-| -------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------- |
-| **FilledStrings()**        | REMOVED          | Replaced by `slices.Repeat` (stdlib). Zero external callers.                                               |
-| **InvalidFormatError**     | FULLY_FUNCTIONAL | Descriptive error with allowed values list                                                                 |
+| Feature                    | Status           | Notes                                                                                                                                         |
+| -------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **FilledStrings()**        | REMOVED          | Replaced by `slices.Repeat` (stdlib). Zero external callers.                                                                                  |
+| **InvalidFormatError**     | FULLY_FUNCTIONAL | Descriptive error with allowed values list                                                                                                    |
 | **UnsupportedFormatError** | FULLY_FUNCTIONAL | Returned by `RenderTable()`/`RenderUnknown()`. Says which sub-module to import when a built-in format is not activated (`ActivatingModule()`) |
-| **D2 utility methods**     | FULLY_FUNCTIONAL | `AddNodeSimple()`, `AddNodeWithShape()`, `AddEdgeSimple()`, `AddLabeledEdge()` — builder pattern shortcuts |
+| **D2 utility methods**     | FULLY_FUNCTIONAL | `AddNodeSimple()`, `AddNodeWithShape()`, `AddEdgeSimple()`, `AddLabeledEdge()` — builder pattern shortcuts                                    |
 
 ---
 

@@ -27,10 +27,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   is not activated: import "github.com/larsartmann/go-output/serialization" to
   register its renderer` instead of `format "json" not supported`. The static
   table behind it is exported as `output.ActivatingModule(format)`.
-- **Docs-as-code drift guard** — `docs_drift_test.go` in root pins the README
-  and website format tables (module and shape columns) to the registry, the
-  sibling-pin provider table to the real `Register*` call sites, and every
-  documented Go version to `go.mod`.
+- **Docs-as-code drift guard** — `docs_drift_test.go` and
+  `format_module_registration_test.go` in root pin the README, website and
+  architecture-doc shape matrices (module and shape columns) to the registry,
+  the activation table behind the unsupported-format error to the real
+  `Register*` call sites, and every documented Go version to `go.mod`.
 
 ### Fixed
 
