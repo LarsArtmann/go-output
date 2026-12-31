@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/larsartmann/go-branded-id v0.8.0
 	github.com/larsartmann/go-output/testhelpers v0.39.1
-	golang.org/x/term v0.47.0
+	golang.org/x/term v0.49.0
 )
 
 replace (
@@ -16,7 +16,7 @@ replace (
 	github.com/larsartmann/go-output/testhelpers/graphtest => ./testhelpers/graphtest
 )
 
-require golang.org/x/sys v0.49.0 // indirect
+require golang.org/x/sys v0.51.0 // indirect
 
 retract (
 	// Stale tag drift: sibling dep versions were misaligned at tag time; v0.35.0 realigned them the same day.
